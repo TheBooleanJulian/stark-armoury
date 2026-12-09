@@ -217,10 +217,26 @@ main {
 
 /* ── SUIT THUMBNAIL ── */
 .suit-thumb {
-  height: 108px; position: relative;
-  display: flex; align-items: center; justify-content: center;
+  height: 156px; position: relative;
+  display: flex; align-items: flex-end; justify-content: center;
   overflow: hidden;
 }
+.suit-thumb::after, .bay::after {
+  content: '';
+  position: absolute; left: 50%; bottom: -16px;
+  width: 120px; height: 36px; transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,214,140,0.22), transparent 70%);
+  pointer-events: none;
+}
+.suit-fig {
+  position: relative; z-index: 2;
+  height: 144px; width: auto; display: block;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.6));
+  transition: transform 0.3s;
+}
+.suit-card:hover .suit-fig, .suit-card:focus-visible .suit-fig { transform: translateY(-3px) scale(1.04); }
+.suit-card:focus-visible, .bay:focus-visible { outline: 1px solid var(--gold-light); outline-offset: 2px; }
 .suit-thumb::before {
   content: '';
   position: absolute; inset: 0;
@@ -230,24 +246,32 @@ main {
   );
 }
 .mark-display {
+  position: absolute; top: 8px; left: 11px;
   font-family: 'Orbitron', monospace;
   font-weight: 900; font-size: 20px;
-  z-index: 2; letter-spacing: 0.04em;
+  z-index: 1; letter-spacing: 0.04em;
   color: rgba(255,255,255,0.9);
+  opacity: 0.55;
   text-shadow: 0 0 24px currentColor;
 }
-.arc-ring {
-  position: absolute; border-radius: 50%;
-  border: 1.5px solid rgba(255,255,255,0.12);
-}
-.arc-core {
-  position: absolute; border-radius: 50%;
-  width: 14px; height: 14px;
-  background: rgba(255,255,255,0.25);
-  box-shadow: 0 0 10px rgba(255,255,255,0.3);
-  bottom: 12px; left: 50%; transform: translateX(-50%);
-  animation: pulse-core 3s ease-in-out infinite;
-}
+
+/* ── SUIT FIGURE (SVG) ── */
+.pt { stroke: rgba(0,0,0,0.55); stroke-width: 0.5; stroke-linejoin: round; }
+.ln { fill: none; stroke: rgba(0,0,0,0.45); stroke-width: 0.5; stroke-linecap: round; }
+.glow { filter: url(#glow); }
+.thrust { opacity: 0.6; }
+.nano-trace { fill: none; stroke-width: 0.55; stroke-dasharray: 2.5 4; opacity: 0.8; }
+.suit-card:hover .thrust, .bay:hover .thrust, .modal-fig .thrust { animation: thrust 1.4s ease-in-out infinite; }
+.suit-card:hover .nano-trace, .bay:hover .nano-trace, .modal-fig .nano-trace { animation: trace 1.8s linear infinite; }
+.modal-fig .reactor { animation: core 3s ease-in-out infinite; }
+@keyframes thrust { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes trace { to { stroke-dashoffset: -13; } }
+@keyframes core { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Schematic (wireframe) view */
+.wire .pt { fill: rgba(240,184,32,0.05); stroke: var(--gold-light); stroke-width: 0.35; }
+.wire .ln { stroke: rgba(240,184,32,0.55) !important; stroke-width: 0.35 !important; }
 
 /* Era backgrounds */
 .era-im1 { background: linear-gradient(135deg, #1c0800, #2e1004); }
@@ -344,7 +368,23 @@ main {
   font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700;
   position: relative; z-index: 1; flex-shrink: 0;
 }
-.ai-header-text { position: relative; z-index: 1; }
+.ai-ring {
+  position: absolute; inset: -6px;
+  width: calc(100% + 12px); height: calc(100% + 12px);
+  animation: spin 14s linear infinite;
+}
+.ai-wave {
+  position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+  display: flex; gap: 3px; align-items: center;
+  height: 28px; z-index: 1; opacity: 0.7;
+}
+.ai-wave i {
+  width: 3px; height: 25%; border-radius: 2px;
+  background: currentColor;
+  animation: wave 1.3s ease-in-out infinite;
+}
+@keyframes wave { 0%, 100% { height: 18%; } 50% { height: 100%; } }
+.ai-header-text { position: relative; z-index: 1; padding-right: 48px; }
 .ai-name-big {
   font-family: 'Orbitron', monospace;
   font-size: 14px; font-weight: 700;
@@ -384,27 +424,78 @@ main {
 .modal {
   background: var(--card);
   border: 1px solid var(--border-hover);
-  border-radius: 8px; max-width: 540px; width: 100%;
-  overflow: hidden; position: relative;
+  border-radius: 8px; max-width: 840px; width: 100%;
+  max-height: calc(100vh - 48px); overflow: auto;
+  position: relative;
+  display: grid; grid-template-columns: 1.1fr 1fr;
 }
-.modal-thumb {
-  height: 160px; position: relative;
+.modal-stage {
+  position: relative; min-height: 430px; padding-bottom: 46px;
   display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
 }
-.modal-thumb .mark-display { font-size: 52px; z-index: 2; }
-.modal-thumb .arc-ring-lg {
+.modal-stage .mark-display { font-size: 46px; top: 14px; left: 18px; opacity: 0.35; }
+.modal-stage::before {
+  content: '';
+  position: absolute; left: 0; right: 0; top: -60px; height: 60px;
+  background: linear-gradient(transparent, rgba(240,184,32,0.07), transparent);
+  animation: scan 4.5s linear infinite;
+  z-index: 3; pointer-events: none;
+}
+@keyframes scan { to { top: 100%; } }
+.stage-rings {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.stage-rings span {
   position: absolute; border-radius: 50%;
-  border: 1.5px solid rgba(255,255,255,0.12);
+  border: 1px dashed rgba(240,184,32,0.16);
+  animation: spin 40s linear infinite;
 }
-.modal-thumb .arc-core-lg {
-  position: absolute; border-radius: 50%;
-  width: 20px; height: 20px;
-  background: rgba(255,255,255,0.25);
-  box-shadow: 0 0 16px rgba(255,255,255,0.3);
-  bottom: 18px; left: 50%; transform: translateX(-50%);
-  animation: pulse-core 3s ease-in-out infinite;
+.stage-rings span:nth-child(2) { border-style: solid; border-color: rgba(255,255,255,0.05); }
+.stage-rings span:nth-child(3) { border-color: rgba(240,184,32,0.1); animation-duration: 26s; animation-direction: reverse; }
+.modal-fig { position: relative; z-index: 2; width: 100%; height: 380px; display: block; }
+.callout { opacity: 0.9; }
+.callout circle { fill: var(--gold-light); }
+.callout polyline { fill: none; stroke: rgba(240,184,32,0.6); stroke-width: 0.3; }
+.callout text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 3.6px; letter-spacing: 0.08em;
+  fill: var(--gold-light);
 }
-.modal-body { padding: 20px 24px 24px; }
+.view-toggle {
+  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; z-index: 4;
+  border: 1px solid var(--border-hover); border-radius: 3px; overflow: hidden;
+}
+.view-toggle button {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em;
+  padding: 5px 12px; border: none; cursor: pointer;
+  background: rgba(8,8,16,0.85); color: var(--text-muted);
+}
+.view-toggle button.active { background: var(--gold); color: #140c00; }
+.modal-body { padding: 34px 26px 24px; display: flex; flex-direction: column; }
+.spec {
+  display: grid; grid-template-columns: auto 1fr; gap: 7px 16px;
+  margin-top: 18px; padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-family: 'Share Tech Mono', monospace; font-size: 11px;
+}
+.spec dt { color: var(--text-dim); letter-spacing: 0.08em; }
+.spec dd { color: var(--text); }
+.swatch {
+  display: inline-block; width: 12px; height: 12px;
+  border-radius: 2px; vertical-align: -2px; margin-right: 4px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.modal-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-top: auto; padding-top: 20px;
+}
+.modal-nav .film-btn { font-size: 11px; padding: 6px 12px; }
+.modal-pos { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: 0.08em; }
 .modal-close {
   position: absolute; top: 12px; right: 14px;
   background: none; border: none;
@@ -424,6 +515,70 @@ main {
   margin-bottom: 12px; letter-spacing: 0.07em;
 }
 .modal-fn { font-size: 14px; color: var(--text-muted); line-height: 1.72; }
+
+/* ── HALL OF ARMOR ── */
+.hall-film { margin-bottom: 28px; }
+.hall-head {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 10px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.hall-title { font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--text); }
+.hall-meta { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: 0.07em; }
+.hall-row {
+  display: flex; gap: 6px; overflow-x: auto;
+  padding: 4px 2px 10px; scroll-snap-type: x proximity;
+}
+.bay {
+  flex: 0 0 96px; position: relative; overflow: hidden;
+  background: linear-gradient(180deg, #0b0b14, #13131f);
+  border: 1px solid var(--border); border-radius: 4px;
+  padding: 12px 4px 8px; text-align: center;
+  cursor: pointer; scroll-snap-align: start;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.bay::before {
+  content: '';
+  position: absolute; top: 0; left: 22%; right: 22%; height: 2px;
+  background: var(--gold-light); opacity: 0.4;
+  box-shadow: 0 0 14px 2px rgba(240,184,32,0.5);
+}
+.bay:hover { border-color: var(--gold); transform: translateY(-2px); }
+.bay .suit-fig { height: 150px; margin: 0 auto; }
+.bay-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-muted); margin-top: 6px; position: relative; z-index: 1; }
+.bay-name { font-size: 10px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1; min-height: 13px; }
+
+/* ── BOOT SEQUENCE ── */
+.boot {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  cursor: pointer; transition: opacity 0.5s;
+}
+.boot.done { opacity: 0; pointer-events: none; }
+.boot-arc { width: 120px; height: 120px; position: relative; }
+.boot-arc span {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid transparent; border-top-color: var(--gold-light);
+  animation: spin 1.2s linear infinite;
+}
+.boot-arc span:nth-child(2) { inset: 16px; border-top-color: transparent; border-right-color: var(--red-light); animation-duration: 0.9s; animation-direction: reverse; }
+.boot-arc span:nth-child(3) {
+  inset: 40px; border: none;
+  background: var(--gold-light); box-shadow: 0 0 30px var(--gold-light);
+  animation: core-in 1.3s ease-out both;
+}
+@keyframes core-in { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.boot-log {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px; letter-spacing: 0.14em; line-height: 1.7;
+  color: var(--text-muted); text-align: center; min-height: 76px;
+}
+.boot-log b { color: var(--gold-light); font-weight: 400; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 
 /* Highlight */
 .hl { background: rgba(200,150,10,0.28); border-radius: 2px; color: var(--gold-light); }
@@ -450,10 +605,26 @@ footer {
   .logo-sub { display: none; }
   .suit-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .ai-grid { grid-template-columns: 1fr; }
+  .tab-btn { padding: 13px 12px; }
+}
+@media (max-width: 720px) {
+  .modal { grid-template-columns: 1fr; }
+  .modal-stage { min-height: 300px; }
+  .modal-fig { height: 300px; }
+  .modal-body { padding-top: 18px; }
 }
 </style>
 </head>
 <body>
+
+<!-- BOOT SEQUENCE (once per session, click to skip) -->
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-arc"><span></span><span></span><span></span></div>
+  <div class="boot-log"></div>
+</div>
+
+<!-- Shared SVG defs: metal gradients + glow filter, filled in by buildDefs() -->
+<svg id="svg-defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 
 <!-- HEADER -->
 <header>
@@ -486,6 +657,7 @@ footer {
 <div class="nav-wrap">
   <div class="nav-tabs">
     <button class="tab-btn active" onclick="switchTab('suits', this)">IRON SUITS</button>
+    <button class="tab-btn" onclick="switchTab('hall', this)">HALL OF ARMOR</button>
     <button class="tab-btn" onclick="switchTab('ai', this)">AI SYSTEMS</button>
   </div>
 </div>
@@ -503,6 +675,12 @@ footer {
     <div class="suit-grid" id="suit-grid"></div>
   </div>
 
+  <!-- HALL OF ARMOR SECTION -->
+  <div id="section-hall" class="section">
+    <div class="results-count">EVERY REGISTERED MARK IN ORDER OF FIRST APPEARANCE · SELECT A BAY TO INSPECT</div>
+    <div id="hall"></div>
+  </div>
+
   <!-- AI SECTION -->
   <div id="section-ai" class="section">
     <div class="section-header">PRIMARY AI SYSTEMS</div>
@@ -515,20 +693,32 @@ footer {
 
 <!-- MODAL -->
 <div class="modal-overlay" id="modal" onclick="closeModal(event)">
-  <div class="modal" id="modal-box">
-    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
-    <div class="modal-thumb" id="modal-thumb">
-      <div class="arc-ring-lg" style="width:120px;height:120px;"></div>
-      <div class="arc-ring-lg" style="width:86px;height:86px;"></div>
-      <div class="arc-ring-lg" style="width:54px;height:54px;"></div>
-      <div class="arc-core-lg"></div>
+  <div class="modal" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <button class="modal-close" id="modal-close" onclick="hideModal()" aria-label="Close">✕</button>
+    <div class="modal-stage" id="modal-stage">
+      <div class="stage-rings">
+        <span style="width:300px;height:300px;"></span>
+        <span style="width:220px;height:220px;"></span>
+        <span style="width:360px;height:360px;"></span>
+      </div>
       <div class="mark-display" id="modal-mark-display"></div>
+      <div id="modal-fig-wrap" style="width:100%"></div>
+      <div class="view-toggle">
+        <button id="view-armor" class="active" onclick="setView(false)">ARMOR</button>
+        <button id="view-wire" onclick="setView(true)">SCHEMATIC</button>
+      </div>
     </div>
     <div class="modal-body">
       <div class="modal-name" id="modal-name"></div>
       <div class="modal-meta" id="modal-meta"></div>
       <div style="margin-bottom:14px;" id="modal-badge-wrap"></div>
       <div class="modal-fn" id="modal-fn"></div>
+      <dl class="spec" id="modal-spec"></dl>
+      <div class="modal-nav">
+        <button class="film-btn" onclick="stepModal(-1)" aria-label="Previous suit">◀ PREV</button>
+        <span class="modal-pos" id="modal-pos"></span>
+        <button class="film-btn" onclick="stepModal(1)" aria-label="Next suit">NEXT ▶</button>
+      </div>
     </div>
   </div>
 </div>
@@ -668,9 +858,197 @@ const ais = [
 ];
 
 // ================================================================
+//  SUIT LOOKS: original stylised renders, not film assets.
+//  p = primary plating, s = secondary/trim, build = frame size,
+//  helm = helmet style, core = reactor shape, extras: claws, nano, skel
+// ================================================================
+const RED = '#b3201b', GOLD = '#d4a017', SILVER = '#a9b0ba', CHROME = '#c9ccd2', STEEL = '#5f646c', JOINT = '#26282e';
+
+const BUILD = { slim: 0.88, std: 1, heavy: 1.14, bulk: 1.3, hulk: 1.6 };
+const BUILD_CLASS = { slim: 'LIGHT FRAME', std: 'STANDARD FRAME', heavy: 'HEAVY FRAME', bulk: 'SUPERHEAVY FRAME', hulk: 'EXO-SHELL · WORN OVER MK XLIII' };
+const CORE_NAME = { round: 'Circular arc reactor', tri: 'Triangular arc reactor', big: 'Oversized chest reactor', hex: 'Nano-housing reactor' };
+
+const looks = {
+  I:        { p:'#5b5f66', s:'#7a7f87', build:'heavy', helm:'box' },
+  II:       { p:'#b8c0ca', s:'#8d96a2' },
+  V:        { p:SILVER, s:RED, build:'slim' },
+  VI:       { core:'tri' },
+  VII:      { core:'tri' },
+  XIV:      { build:'heavy' },
+  XV:       { p:'#3a3f47', s:'#6c737d' },
+  XVI:      { p:'#1c1d22', s:'#8a919b', build:'slim' },
+  XVII:     { p:'#a51d1d', s:CHROME, build:'heavy', core:'big' },
+  XVIII:    { p:'#2a4f8f', s:CHROME },
+  XIX:      { p:'#c9a227', s:'#2a2a2a' },
+  XX:       { p:'#9e1c1c', s:'#7a7f87' },
+  XXI:      { p:GOLD, s:'#f0c94a' },
+  XXII:     { p:RED, s:CHROME, build:'slim' },
+  XXIII:    { p:'#8c2a14', s:'#d4731a' },
+  XXIV:     { p:'#6e1414', s:'#3a3a3a', build:'bulk' },
+  XXV:      { p:'#c98a1a', s:'#6a6f77', build:'heavy' },
+  XXVI:     { p:'#3f4a3a', s:'#c9b23a', build:'heavy' },
+  XXVII:    { p:RED, s:SILVER },
+  XXVIII:   { p:SILVER, s:'#3a3f47' },
+  XXIX:     { p:GOLD, s:'#7a1a1a' },
+  XXX:      { p:'#2d4f7c', s:SILVER },
+  XXXI:     { p:RED, s:STEEL, build:'heavy' },
+  XXXIII:   { p:'#c3c9d1', s:RED },
+  XXXIV:    { p:RED, s:SILVER },
+  XXXV:     { p:RED, s:SILVER, claws:true },
+  XXXVI:    { p:'#8f969f', s:RED, build:'heavy' },
+  XXXVII:   { p:'#4a5868', s:GOLD, build:'heavy' },
+  XXXVIII:  { p:'#7a6a2a', s:'#3a3a3a', build:'bulk' },
+  XXXIX:    { p:'#e4e8ee', s:'#9aa2ad', build:'heavy' },
+  XL:       { p:'#c3c9d1', s:'#2d6fb0', build:'slim' },
+  XLI:      { p:'#2a2d33', s:SILVER, build:'slim', skel:true },
+  XLII:     { p:GOLD, s:RED },
+  XLIV:     { build:'hulk' },
+  XLVII:    { p:RED, s:SILVER },
+  L:        { core:'hex', nano:true },
+  XLIX:     { p:'#2f5fae', s:'#7c4fb0', build:'slim', nano:true },
+  LXXXV:    { nano:true },
+};
+
+function lookOf(s) {
+  return Object.assign({ p:RED, s:GOLD, build:'std', helm:'std', core:'round', v:'#c8f6ff' }, looks[s.mark]);
+}
+
+// ================================================================
+//  SVG RENDERER
+// ================================================================
+const r1 = n => Math.round(n * 10) / 10;
+
+function shade(hex, f) { // f > 0 lightens, f < 0 darkens
+  const n = parseInt(hex.slice(1), 16);
+  const t = f < 0 ? 0 : 255, a = Math.abs(f);
+  const ch = c => Math.round(c + (t - c) * a);
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(c => ch(c).toString(16).padStart(2, '0')).join('');
+}
+
+const fill = c => `url(#m${c.slice(1)})`;
+const part = (d, f, cls = '') => `<path class="pt ${cls}" d="${d}" fill="${f}"/>`;
+// trapezoid limb segment: centre x / y / width at top and bottom
+const seg = (xa, ya, wa, xb, yb, wb) =>
+  `M${r1(xa - wa / 2)},${ya} L${r1(xa + wa / 2)},${ya} L${r1(xb + wb / 2)},${yb} L${r1(xb - wb / 2)},${yb} Z`;
+
+function buildDefs() {
+  const cols = new Set([JOINT]);
+  suits.forEach(s => { const L = lookOf(s); cols.add(L.p); cols.add(L.s); });
+  const grads = [...cols].map(c =>
+    `<linearGradient id="m${c.slice(1)}" x1="0" y1="0" x2="1" y2="0.35">` +
+    `<stop offset="0" stop-color="${shade(c, 0.4)}"/><stop offset="0.45" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.55)}"/>` +
+    `</linearGradient>`).join('');
+  document.getElementById('svg-defs').innerHTML =
+    `<defs>${grads}<filter id="glow" x="-150%" y="-150%" width="400%" height="400%">` +
+    `<feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+}
+
+// Returns the figure's SVG markup plus anchor points for HUD callouts.
+function figure(s) {
+  const L = lookOf(s), W = BUILD[L.build], limb = L.skel ? 0.62 : 1;
+  const cw = 12.5 * W;                                 // chest half-width
+  const aw = 7.2 * W * limb;                            // arm width
+  const tw = 9.6 * Math.min(W, 1.3) * limb;           // thigh width
+  const lx = Math.max(4.6, cw * 0.42);                // leg offset from centre
+  const ox = cw + 4;                                  // arm offset from centre
+  const hulk = L.build === 'hulk';
+  const hy = hulk ? 3 : 0;                            // hunched head on the Hulkbuster
+  const fist = hulk ? 1.35 : 1;                       // oversized Hulkbuster fists
+  const P = fill(L.p), S = fill(L.s), J = fill(JOINT), V = L.v;
+  let o = '';
+
+  // legs
+  for (const k of [-1, 1]) {
+    const x0 = 50 + k * lx, x1 = 50 + k * (lx + 0.6), x2 = 50 + k * (lx + 1.2), xf = x2 + k * 0.8;
+    o += part(seg(x0, 78, tw, x1, 107, tw * 0.82), P);
+    o += part(seg(x1, 105, tw * 0.78, x1, 114, tw * 0.72), S);
+    o += part(seg(x1, 113, tw * 0.8, x2, 140, tw * 0.66), P);
+    o += part(seg(x2, 139.5, tw * 0.7, xf, 150, tw * 0.95), P);
+    o += `<ellipse class="thrust glow" cx="${r1(xf)}" cy="151.6" rx="${r1(tw * 0.36)}" ry="1.1" fill="${V}"/>`;
+  }
+
+  // arms
+  for (const k of [-1, 1]) {
+    const a0 = 50 + k * ox, a1 = 50 + k * (ox + 1.6), a2 = 50 + k * (ox + 3.2);
+    o += part(seg(a0, 43, aw, a1, 61, aw * 0.86), S);
+    o += part(seg(a1, 59.5, aw * 0.8, a1, 64, aw * 0.8), J);
+    o += part(seg(a1, 62.5, aw * 0.98, a2, 79, aw * 0.82), P);
+    o += part(seg(a2, 78.5, aw * 0.78 * fist, a2, 86 + (fist - 1) * 8, aw * 0.86 * fist), P);
+    o += `<circle class="glow" cx="${r1(a2)}" cy="84" r="${r1(1.5 * Math.min(W, 1.3))}" fill="${V}"/>`;
+    if (L.claws) {
+      const c = r1(a2 + k);
+      o += `<path class="ln" style="stroke:${L.s};stroke-width:1.1" d="M${r1(a2)},86 L${c},104 l${-2 * k},4 M${c},104 l${2.5 * k},3.5"/>`;
+    }
+  }
+
+  // pelvis + belt
+  o += part(`M${r1(50 - cw * 0.62)},67 L${r1(50 + cw * 0.62)},67 L${r1(50 + cw * 0.74)},78 L50,83 L${r1(50 - cw * 0.74)},78 Z`, P);
+  o += `<path class="ln" style="stroke:${L.s};stroke-width:1.4" d="M${r1(50 - cw * 0.64)},70 L${r1(50 + cw * 0.64)},70"/>`;
+
+  // neck, chest, abs
+  o += part(`M46,${32 + hy} L54,${32 + hy} L55,39 L45,39 Z`, J);
+  o += part(`M${r1(50 - cw - 2)},39 Q50,${34 + hy / 2} ${r1(50 + cw + 2)},39 L${r1(50 + cw)},55 L${r1(50 + cw * 0.62)},68 L${r1(50 - cw * 0.62)},68 L${r1(50 - cw)},55 Z`, P);
+  o += `<path class="ln" d="M${r1(50 - cw + 1.5)},50 Q50,57 ${r1(50 + cw - 1.5)},50"/>`;
+  if (L.skel) {
+    o += `<path class="ln" style="stroke:${L.s};stroke-width:0.8" d="${[42, 46, 50, 54].map(y => `M${r1(50 - cw * 0.85)},${y} Q50,${y + 2} ${r1(50 + cw * 0.85)},${y}`).join(' ')}"/>`;
+  } else {
+    o += part(`M${r1(50 - cw * 0.52)},56.5 L${r1(50 + cw * 0.52)},56.5 L${r1(50 + cw * 0.46)},67.5 L${r1(50 - cw * 0.46)},67.5 Z`, S);
+    o += `<path class="ln" d="M50,56.5 V67.5 M${r1(50 - cw * 0.5)},60.2 H${r1(50 + cw * 0.5)} M${r1(50 - cw * 0.48)},63.9 H${r1(50 + cw * 0.48)}"/>`;
+  }
+
+  // arc reactor
+  if (L.core === 'tri') {
+    o += part('M44.4,42.4 L55.6,42.4 L50,51 Z', J);
+    o += `<path class="reactor glow" d="M45.8,43.4 L54.2,43.4 L50,49.6 Z" fill="${V}"/>`;
+  } else if (L.core === 'hex') {
+    const hex = r => [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 3 * i + Math.PI / 6; return `${r1(50 + r * Math.cos(a))},${r1(46 + r * Math.sin(a))}`; }).join(' ');
+    o += `<polygon class="pt" points="${hex(5)}" fill="${J}"/><polygon class="reactor glow" points="${hex(3.6)}" fill="${V}"/>`;
+  } else {
+    const cr = L.core === 'big' ? 5.6 : 3.4;
+    o += `<circle class="pt" cx="50" cy="46" r="${cr + 1.2}" fill="${J}"/><circle class="reactor glow" cx="50" cy="46" r="${cr}" fill="${V}"/>`;
+  }
+
+  // shoulders
+  for (const k of [-1, 1]) {
+    o += `<ellipse class="pt" cx="${r1(50 + k * (cw + 3))}" cy="41.5" rx="${r1(5.6 * W * (L.skel ? 0.8 : 1))}" ry="${r1(5 * Math.min(W, 1.25))}" fill="${P}"/>`;
+  }
+
+  // nanotech shimmer
+  if (L.nano) {
+    o += `<path class="nano-trace" stroke="${V}" d="M${r1(50 - cw - 2)},39 Q50,34 ${r1(50 + cw + 2)},39 M${r1(50 - cw)},55 L${r1(50 - cw * 0.62)},68 M${r1(50 + cw)},55 L${r1(50 + cw * 0.62)},68 M${r1(50 - lx)},80 L${r1(50 - lx - 1)},138 M${r1(50 + lx)},80 L${r1(50 + lx + 1)},138"/>`;
+  }
+
+  // helmet
+  o += `<g transform="translate(0,${hy})">`;
+  if (L.helm === 'box') {
+    o += part('M42,10 L58,10 L59,30 L54,34.5 L46,34.5 L41,30 Z', P);
+    o += `<rect class="glow" x="44" y="19" width="12" height="1.8" fill="${V}"/>`;
+    o += '<path class="ln" d="M46,26 H54 M46,28.2 H54 M46,30.4 H54"/>';
+    o += '<g fill="rgba(0,0,0,.45)"><circle cx="43.5" cy="12.5" r=".6"/><circle cx="56.5" cy="12.5" r=".6"/><circle cx="43.5" cy="24" r=".6"/><circle cx="56.5" cy="24" r=".6"/></g>';
+  } else {
+    o += part('M41.5,17 Q42,8 50,7.5 Q58,8 58.5,17 L58.5,26 Q58,32 54,34.5 L46,34.5 Q42,32 41.5,26 Z', P);
+    o += part('M44,16.5 Q50,14.5 56,16.5 L56.3,26.5 Q55,31.5 52.6,33 L47.4,33 Q45,31.5 43.7,26.5 Z', S);
+    o += `<path class="glow" fill="${V}" d="M44.8,20.6 L48.6,21.6 L48.4,23 L45,22.2 Z M55.2,20.6 L51.4,21.6 L51.6,23 L55,22.2 Z"/>`;
+    o += '<path class="ln" d="M47.6,29.2 L52.4,29.2"/>';
+  }
+  o += '</g>';
+
+  return {
+    inner: o,
+    anchors: { eye: [53.5, 21.8 + hy], core: [50, 46], palm: [r1(50 + ox + 3.2), 84], foot: [r1(50 - lx - 2), 151] },
+  };
+}
+
+function suitSVG(s) {
+  return `<svg class="suit-fig" viewBox="16 4 68 152" role="img" aria-label="${s.name}">${figure(s).inner}</svg>`;
+}
+
+// ================================================================
 //  STATE
 // ================================================================
 let activeFilm = 'all';
+let visibleSuits = suits;
+let modalList = suits, modalIdx = 0, wireView = false, lastFocus = null;
 
 // ================================================================
 //  FILM FILTERS
@@ -701,27 +1079,27 @@ function truncate(text, len) {
   return text.length > len ? text.substring(0, len) + '…' : text;
 }
 
+const nickname = s => (s.name.split(' — ')[1] || '');
+
 // ================================================================
 //  RENDER SUITS
 // ================================================================
 function renderSuits() {
   const q = document.getElementById('suit-search').value.trim().toLowerCase();
-  const filtered = suits.filter(s => {
+  visibleSuits = suits.filter(s => {
     const filmMatch = activeFilm === 'all' || s.movie === activeFilm;
     const textMatch = !q || s.name.toLowerCase().includes(q) || s.fn.toLowerCase().includes(q) || s.mark.toLowerCase().includes(q);
     return filmMatch && textMatch;
   });
 
   document.getElementById('suits-count').textContent =
-    `DISPLAYING ${filtered.length} OF ${suits.length} REGISTERED SUITS`;
+    `DISPLAYING ${visibleSuits.length} OF ${suits.length} REGISTERED SUITS`;
 
-  document.getElementById('suit-grid').innerHTML = filtered.map(s => `
-    <div class="suit-card" onclick="openModal('${s.mark.replace(/'/g,"\\'")}')">
+  document.getElementById('suit-grid').innerHTML = visibleSuits.map(s => `
+    <div class="suit-card" tabindex="0" role="button" data-mark="${s.mark}" data-scope="grid">
       <div class="suit-thumb era-${s.era} ${s.special}">
-        <div class="arc-ring" style="width:72px;height:72px;"></div>
-        <div class="arc-ring" style="width:48px;height:48px;"></div>
-        <div class="arc-core"></div>
         <div class="mark-display">${s.mark}</div>
+        ${suitSVG(s)}
       </div>
       <div class="suit-body">
         <div class="suit-mark-label">MARK ${s.mark} &nbsp;·&nbsp; ${s.year}</div>
@@ -734,24 +1112,108 @@ function renderSuits() {
 }
 
 // ================================================================
+//  HALL OF ARMOR
+// ================================================================
+function renderHall() {
+  document.getElementById('hall').innerHTML = films
+    .filter(f => f.key !== 'all')
+    .map(f => ({ f, list: suits.filter(s => s.movie === f.key) }))
+    .filter(g => g.list.length)
+    .map(g => `
+      <section class="hall-film">
+        <div class="hall-head">
+          <span class="hall-title">${g.f.key.toUpperCase()}</span>
+          <span class="hall-meta">${g.list[0].year} · ${g.list.length} SUIT${g.list.length > 1 ? 'S' : ''}</span>
+        </div>
+        <div class="hall-row">
+          ${g.list.map(s => `
+            <div class="bay" tabindex="0" role="button" data-mark="${s.mark}" data-scope="hall" title="${s.name}">
+              ${suitSVG(s)}
+              <div class="bay-label">MK ${s.mark}</div>
+              <div class="bay-name">${nickname(s)}</div>
+            </div>`).join('')}
+        </div>
+      </section>`).join('');
+}
+
+// ================================================================
 //  MODAL
 // ================================================================
-function openModal(mark) {
-  const s = suits.find(x => x.mark === mark);
-  if (!s) return;
-  const thumb = document.getElementById('modal-thumb');
-  thumb.className = `modal-thumb era-${s.era} ${s.special}`;
+function callouts(a) {
+  const right = (pt, y, label) =>
+    `<g class="callout"><circle cx="${pt[0]}" cy="${pt[1]}" r=".8"/><polyline points="${pt} 88,${y} 112,${y}"/><text x="112" y="${y - 1.4}" text-anchor="end">${label}</text></g>`;
+  const left = (pt, y, label) =>
+    `<g class="callout"><circle cx="${pt[0]}" cy="${pt[1]}" r=".8"/><polyline points="${pt} 12,${y} -12,${y}"/><text x="-12" y="${y - 1.4}">${label}</text></g>`;
+  return right(a.eye, 15, 'OPTICS') + left(a.core, 38, 'ARC REACTOR') + right(a.palm, 94, 'REPULSOR') + left(a.foot, 144, 'THRUSTERS');
+}
+
+function openModal(mark, list) {
+  modalList = list.length ? list : suits;
+  modalIdx = Math.max(0, modalList.findIndex(x => x.mark === mark));
+  lastFocus = document.activeElement;
+  showModal();
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('modal-close').focus();
+}
+
+function showModal() {
+  const s = modalList[modalIdx], L = lookOf(s), { inner, anchors } = figure(s);
+  document.getElementById('modal-stage').className = `modal-stage era-${s.era} ${s.special}`;
   document.getElementById('modal-mark-display').textContent = s.mark;
+  document.getElementById('modal-fig-wrap').innerHTML =
+    `<svg class="modal-fig ${wireView ? 'wire' : ''}" viewBox="-14 2 128 156" role="img" aria-label="${s.name}">${inner}${callouts(anchors)}</svg>`;
   document.getElementById('modal-name').textContent = s.name;
   document.getElementById('modal-meta').textContent = `MARK ${s.mark}  ·  ${s.movie.toUpperCase()}  ·  ${s.year}`;
   document.getElementById('modal-badge-wrap').innerHTML = `<span class="film-badge ${s.badge}">${s.movie}</span>`;
   document.getElementById('modal-fn').textContent = s.fn;
-  document.getElementById('modal').classList.add('open');
+  document.getElementById('modal-spec').innerHTML = `
+    <dt>FRAME</dt><dd>${L.skel ? 'SKELETAL FRAME' : BUILD_CLASS[L.build]}</dd>
+    <dt>CORE</dt><dd>${CORE_NAME[L.core]}</dd>
+    <dt>FINISH</dt><dd><span class="swatch" style="background:${L.p}"></span><span class="swatch" style="background:${L.s}"></span>${L.nano ? ' NANOTECH' : ''}</dd>
+    <dt>REGISTRY</dt><dd>${String(suits.indexOf(s) + 1).padStart(2, '0')} / ${suits.length}</dd>`;
+  document.getElementById('modal-pos').textContent = `${modalIdx + 1} / ${modalList.length}`;
+}
+
+function stepModal(d) {
+  modalIdx = (modalIdx + d + modalList.length) % modalList.length;
+  showModal();
+}
+
+function setView(wire) {
+  wireView = wire;
+  document.getElementById('view-armor').classList.toggle('active', !wire);
+  document.getElementById('view-wire').classList.toggle('active', wire);
+  const fig = document.querySelector('.modal-fig');
+  if (fig) fig.classList.toggle('wire', wire);
+}
+
+function hideModal() {
+  document.getElementById('modal').classList.remove('open');
+  if (lastFocus) lastFocus.focus();
 }
 
 function closeModal(e) {
-  if (e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+  if (e.target.id === 'modal') hideModal();
 }
+
+// open from cards and bays (click or Enter/Space)
+function openFromTarget(el) {
+  const card = el.closest('[data-mark]');
+  if (!card) return false;
+  openModal(card.dataset.mark, card.dataset.scope === 'hall' ? suits : visibleSuits);
+  return true;
+}
+document.addEventListener('click', e => openFromTarget(e.target));
+document.addEventListener('keydown', e => {
+  const open = document.getElementById('modal').classList.contains('open');
+  if (open) {
+    if (e.key === 'Escape') hideModal();
+    else if (e.key === 'ArrowLeft') stepModal(-1);
+    else if (e.key === 'ArrowRight') stepModal(1);
+    return;
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && openFromTarget(e.target)) e.preventDefault();
+});
 
 // ================================================================
 //  RENDER AI
@@ -765,12 +1227,17 @@ function renderAI() {
       <div class="ai-card">
         <div class="ai-header-band" style="background:${a.bandBg};">
           <div class="ai-avatar" style="background:${a.avatarBg};color:${a.avatarColor};border:1.5px solid ${a.avatarColor}55;">
+            <svg class="ai-ring" viewBox="0 0 60 60" aria-hidden="true">
+              <circle cx="30" cy="30" r="28" fill="none" stroke="${a.avatarColor}" stroke-width="1" stroke-dasharray="${a.type === 'primary' ? '6 5' : '2 7'}" opacity=".7"/>
+            </svg>
             ${a.initials}
           </div>
           <div class="ai-header-text">
             <div class="ai-name-big">${a.name}</div>
             <div class="ai-subtitle-small">${a.full}</div>
           </div>
+          ${a.type === 'primary' ? `<div class="ai-wave" style="color:${a.avatarColor}" aria-hidden="true">${
+            [0, 0.15, 0.3, 0.1, 0.25, 0.05, 0.2].map(d => `<i style="animation-delay:${d}s"></i>`).join('')}</div>` : ''}
         </div>
         <div class="ai-body">
           <div class="ai-tags">
@@ -796,12 +1263,33 @@ function switchTab(tab, btn) {
 }
 
 // ================================================================
+//  BOOT SEQUENCE: once per browser session, click to skip
+// ================================================================
+function boot() {
+  const el = document.getElementById('boot');
+  let seen = false;
+  try { seen = !!sessionStorage.getItem('stark-boot'); sessionStorage.setItem('stark-boot', '1'); } catch (_) {}
+  if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+
+  const lines = ['INITIALISING STARK ARCHIVE', `SUIT REGISTRY · ${suits.length} RECORDS`, `AI SUBSYSTEMS · ${ais.length} LINKED`, '<b>J.A.R.V.I.S. ONLINE</b>'];
+  const log = el.querySelector('.boot-log');
+  let i = 0;
+  const tick = setInterval(() => { if (i < lines.length) log.innerHTML += (i ? '<br>' : '') + lines[i++]; }, 360);
+  const done = () => { clearInterval(tick); el.classList.add('done'); setTimeout(() => el.remove(), 500); };
+  setTimeout(done, 1900);
+  el.addEventListener('click', done);
+}
+
+// ================================================================
 //  INIT
 // ================================================================
 document.getElementById('total-suits').textContent = suits.length;
+buildDefs();
 renderFilmFilters();
 renderSuits();
+renderHall();
 renderAI();
+boot();
 </script>
 </body>
 </html>

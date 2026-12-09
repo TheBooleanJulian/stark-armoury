@@ -26,8 +26,11 @@ Stark Industries Database is a single-file, zero-dependency web app cataloguing 
 - **7 AI systems** — J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U, and Butterfingers
 - Search suits by name, function, or mark number
 - Filter by film (Iron Man 1–3, Avengers, Age of Ultron, Civil War, Infinity War, Endgame, Homecoming)
-- Click any suit card for an expanded detail modal
-- Era-coloured arc reactor thumbnails with pulsing animations
+- **Rendered suit figures**: every Mark is drawn as a stylised SVG figure, built in code from a per-suit look table (plating colours, frame size, reactor shape, helmet, extras like nanotech or claws). These are original renders, not film assets
+- **Hall of Armor**: a display wall of every suit, grouped by film in order of first appearance
+- **Inspection view**: larger figure with HUD callouts, an Armor / Schematic (wireframe) toggle, frame and core specs, and prev/next browsing (arrow keys work too)
+- Animated AI cores and voice waveforms on the AI cards
+- Short boot sequence on first visit per session (click to skip; skipped entirely with reduced motion)
 - Fully responsive — works on mobile and desktop
 
 ## Tech Stack
@@ -86,10 +89,12 @@ stark-db/
 - [x] Full suit and AI system archive with search and filtering
 - [x] Detail modal per suit
 - [x] Responsive layout
-- [ ] Timeline/chronological view across films
+- [x] Timeline/chronological view across films (Hall of Armor)
+- [x] Rendered suit visuals
 
 ## Changelog
 
+- **2026-12-10**: Suit visuals: SVG figure for every Mark, Hall of Armor tab, inspection view with schematic mode, animated AI cores, boot sequence
 - **2026-04-08** — Initial release: full suit/AI archive, search, filtering, and detail modal
 
 <!-- tbj:license:start · managed by tbj-brand — edits inside are overwritten -->
