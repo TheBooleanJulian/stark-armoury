@@ -810,15 +810,15 @@ footer {
   <!-- ARMOURY SECTION: the screen is the viewer on a platform in front of one tall wall -->
   <div id="section-armoury" class="section active">
     <div class="armoury" id="armoury" tabindex="-1" aria-label="Armoury wall">
-      <div class="shaft-cap">ARMOURY CEILING &nbsp;·&nbsp; MAXIMUM ELEVATION</div>
+      <div class="shaft-cap">ARMOURY ENTRANCE &nbsp;·&nbsp; SCROLL OR PRESS ▼ TO DESCEND</div>
       <div class="wall" id="wall"></div>
-      <div class="shaft-floor">WORKSHOP FLOOR &nbsp;·&nbsp; LEVEL 00 &nbsp;·&nbsp; SCROLL OR PRESS ▲ TO ASCEND</div>
+      <div class="shaft-floor">SHAFT FLOOR &nbsp;·&nbsp; END OF ARCHIVE &nbsp;·&nbsp; PRESS ▲ TO RETURN</div>
     </div>
     <div class="platform">
       <div class="console" id="console">
         <button id="elev-down" onclick="movePlatform(-1)" aria-label="Lower platform">▼</button>
-        <span>LEVEL <b id="elev-lvl">00</b></span>
-        <span><b id="elev-m">0.0</b> M</span>
+        <span>LEVEL <b id="elev-lvl">01</b></span>
+        <span>DEPTH <b id="elev-m">0.0</b> M</span>
         <span class="era" id="elev-era"></span>
         <button id="elev-up" onclick="movePlatform(1)" aria-label="Raise platform">▲</button>
       </div>
@@ -1256,7 +1256,7 @@ function renderSuits() {
 }
 
 // ================================================================
-//  ARMOURY WALL: one tall wall, Mark I at the floor, rising upward.
+//  ARMOURY WALL: one tall wall, Mark I at the top left, descending.
 //  Big suits take a 2×2 bay and are drawn to scale against the rest.
 // ================================================================
 const COLS = 5;
@@ -1265,7 +1265,7 @@ let wallRows = 0, wallPlaced = [];
 const specialty = s => s.fn.split(' — ')[0];
 
 function layoutWall() {
-  const occ = [];                                   // occ[rowFromFloor][col]
+  const occ = [];                                   // occ[rowFromTop][col]
   const free = (r, c, n) => {
     if (c + n > COLS) return false;
     for (let i = r; i < r + n; i++) for (let j = c; j < c + n; j++) if (occ[i] && occ[i][j]) return false;
@@ -1290,7 +1290,7 @@ function renderWall() {
   layoutWall();
   let bay = 0;
   document.getElementById('wall').innerHTML = wallPlaced.map(({ s, r, c, n }) => {
-    const pos = `grid-row:${wallRows - r - n + 1} / span ${n};grid-column:${c + 1} / span ${n};`;
+    const pos = `grid-row:${r + 1} / span ${n};grid-column:${c + 1} / span ${n};`;
     const strips = `<span class="strip"></span>${c === 0 ? '<span class="strip l"></span>' : ''}`;
     const fixtures = `<span class="slats"></span><span class="downlight"></span><span class="plinth"></span>${strips}`;
     if (!s) return `<div class="alcove vacant" style="${pos}" aria-hidden="true">${fixtures}
@@ -1321,11 +1321,11 @@ function rowPitch() {
 function updateConsole() {
   const box = armouryEl(), wall = document.getElementById('wall');
   const mid = box.getBoundingClientRect().top + box.clientHeight / 2;
-  const fromFloor = (wall.getBoundingClientRect().bottom - mid) / rowPitch();
-  const level = Math.min(wallRows - 1, Math.max(0, Math.floor(fromFloor)));
+  const fromTop = (mid - wall.getBoundingClientRect().top) / rowPitch();
+  const level = Math.min(wallRows - 1, Math.max(0, Math.floor(fromTop)));
   const inRow = wallPlaced.filter(p => p.s && level >= p.r && level < p.r + p.n).sort((a, b) => a.c - b.c);
-  document.getElementById('elev-lvl').textContent = String(level).padStart(2, '0');
-  document.getElementById('elev-m').textContent = (Math.max(0, fromFloor) * 4.2).toFixed(1);
+  document.getElementById('elev-lvl').textContent = String(level + 1).padStart(2, '0');
+  document.getElementById('elev-m').textContent = (Math.max(0, fromTop) * 4.2).toFixed(1);
   document.getElementById('elev-era').textContent = inRow.length ? (films.find(f => f.key === inRow[0].s.movie) || {}).label || '' : 'VACANT';
 }
 
@@ -1342,7 +1342,7 @@ function enterArmoury() {
   document.body.classList.add('armoury-on');
   setChrome();
   const box = armouryEl();
-  if (!wallVisited) { box.scrollTop = box.scrollHeight; wallVisited = true; }   // start on the workshop floor
+  if (!wallVisited) { box.scrollTop = 0; wallVisited = true; }   // start at the top, beside Mark I
   box.focus({ preventScroll: true });
   updateConsole();
 }

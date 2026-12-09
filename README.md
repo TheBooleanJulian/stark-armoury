@@ -1,10 +1,10 @@
-<p align="center"><img src=".github/assets/hero.png" alt="Stark Armoury: the armoury wall at workshop-floor level, Marks I to V in lit alcoves" width="100%"></p>
+<p align="center"><img src=".github/assets/hero.png" alt="Stark Armoury: the top of the armoury wall, Marks I to V in lit alcoves" width="100%"></p>
 
 <div align="center">
 
 # Stark Armoury
 
-**Every Iron Man suit Tony Stark built, racked on one tall armoury wall you ride past on a moving platform, plus a searchable suit index and AI archive.**
+**Every Iron Man suit Tony Stark built, racked on one tall armoury wall you ride down on a moving platform, plus a searchable suit index and AI archive.**
 
 **Live:** https://stark-armoury.thebooleanjulian.dev
 
@@ -20,7 +20,7 @@
 
 ## What it does
 
-Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron Man suit and AI system from the MCU films. It opens on the armoury: one tall wall of lit alcoves, five per row, with Mark I on the workshop floor. Scroll (or use the platform console) to ride up through every Mark. Click any suit to inspect it, or switch to the Suit Index to search and filter.
+Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron Man suit and AI system from the MCU films. It opens on the armoury: one tall wall of lit alcoves, five per row, starting with Mark I at the top left. Scroll (or use the platform console) to ride down through every Mark. Click any suit to inspect it, or switch to the Suit Index to search and filter.
 
 ## Features
 
@@ -29,7 +29,7 @@ Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron 
 - Search suits by name, function, or mark number
 - Filter by film (Iron Man 1–3, Avengers, Age of Ultron, Civil War, Infinity War, Endgame, Homecoming)
 - **Rendered suit figures**: every Mark is drawn as a stylised SVG figure, built in code from a per-suit look table (plating colours, frame size, reactor shape, helmet, extras like nanotech or claws). These are original renders, not film assets
-- **Armoury wall** (landing view): five alcoves per row, each with side light strips, a downlight and a holographic placard (Mark, name, specialty) above the helmet line. Large suits (Hulkbuster, Igor) take a 2×2 bay and are drawn to scale against the standard suits. A platform console shows level, elevation and era
+- **Armoury wall** (landing view): five alcoves per row, each with side light strips, a downlight and a holographic placard (Mark, name, specialty) above the helmet line. Large suits (Hulkbuster, Igor) take a 2×2 bay and are drawn to scale against the standard suits. A platform console shows level, depth and era
 - **Inspection view**: larger figure with HUD callouts, an Armor / Schematic (wireframe) toggle, frame and core specs, and prev/next browsing (arrow keys work too)
 - Animated AI cores and voice waveforms on the AI cards
 - Short boot sequence on first visit per session (click to skip; skipped entirely with reduced motion)
@@ -65,7 +65,7 @@ Hosted on Cloudflare Workers as static assets (no Worker script) at https://star
 npx wrangler deploy
 ```
 
-Workers Builds (deploy on push) is not connected yet, so deploys are manual for now.
+Workers Builds deploys automatically on every push to `main` (no build command; deploy command `npx wrangler deploy`; PR previews off). `npx wrangler deploy` by hand still works if needed.
 
 ## Project Structure
 
@@ -97,11 +97,12 @@ stark-armoury/
 - [x] Full suit and AI system archive with search and filtering
 - [x] Detail modal per suit
 - [x] Responsive layout
-- [x] Timeline/chronological view across films (the armoury wall rises in order of first appearance)
+- [x] Timeline/chronological view across films (the armoury wall descends in order of first appearance)
 - [x] Rendered suit visuals
 
 ## Changelog
 
+- **2026-12-10**: Wall order reversed: Mark I at the top left, the platform descends. Workers Builds connected
 - **2026-12-10**: Renamed to Stark Armoury (was stark-db). Armoury wall landing view with to-scale large suits; deployed to Cloudflare Workers
 - **2026-12-10**: Suit visuals: SVG figure for every Mark, Hall of Armor tab, inspection view with schematic mode, animated AI cores, boot sequence
 - **2026-04-08** — Initial release: full suit/AI archive, search, filtering, and detail modal
