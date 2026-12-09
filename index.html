@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARK DATABASE — Iron Man MCU Archive</title>
+<title>STARK ARMOURY — Iron Man MCU Suit Archive</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Share+Tech+Mono&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -221,7 +221,7 @@ main {
   display: flex; align-items: flex-end; justify-content: center;
   overflow: hidden;
 }
-.suit-thumb::after, .bay::after {
+.suit-thumb::after {
   content: '';
   position: absolute; left: 50%; bottom: -16px;
   width: 120px; height: 36px; transform: translateX(-50%);
@@ -236,7 +236,7 @@ main {
   transition: transform 0.3s;
 }
 .suit-card:hover .suit-fig, .suit-card:focus-visible .suit-fig { transform: translateY(-3px) scale(1.04); }
-.suit-card:focus-visible, .bay:focus-visible { outline: 1px solid var(--gold-light); outline-offset: 2px; }
+.suit-card:focus-visible { outline: 1px solid var(--gold-light); outline-offset: 2px; }
 .suit-thumb::before {
   content: '';
   position: absolute; inset: 0;
@@ -261,8 +261,8 @@ main {
 .glow { filter: url(#glow); }
 .thrust { opacity: 0.6; }
 .nano-trace { fill: none; stroke-width: 0.55; stroke-dasharray: 2.5 4; opacity: 0.8; }
-.suit-card:hover .thrust, .bay:hover .thrust, .modal-fig .thrust { animation: thrust 1.4s ease-in-out infinite; }
-.suit-card:hover .nano-trace, .bay:hover .nano-trace, .modal-fig .nano-trace { animation: trace 1.8s linear infinite; }
+.suit-card:hover .thrust, .alcove:hover .thrust, .modal-fig .thrust { animation: thrust 1.4s ease-in-out infinite; }
+.suit-card:hover .nano-trace, .alcove:hover .nano-trace, .modal-fig .nano-trace { animation: trace 1.8s linear infinite; }
 .modal-fig .reactor { animation: core 3s ease-in-out infinite; }
 @keyframes thrust { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 @keyframes trace { to { stroke-dashoffset: -13; } }
@@ -516,37 +516,169 @@ main {
 }
 .modal-fn { font-size: 14px; color: var(--text-muted); line-height: 1.72; }
 
-/* ── HALL OF ARMOR ── */
-.hall-film { margin-bottom: 28px; }
-.hall-head {
-  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
-  margin-bottom: 10px; padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
+/* ── ARMOURY: one tall wall, viewed from a moving platform ── */
+.armoury {
+  --side: clamp(10px, 4vw, 64px);
+  --gap: clamp(8px, 1.9vw, 26px);
+  --cw: calc((min(100vw - 2 * var(--side), 1120px) - 4 * var(--gap)) / 5);
+  --ch: calc(var(--cw) * 1.95);
+  --rail: 64px;
+  position: fixed; left: 0; right: 0; bottom: 0; top: var(--chrome, 108px);
+  overflow-y: auto; overflow-x: hidden;
+  z-index: 5; outline: none;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.75), transparent 18%, transparent 82%, rgba(0,0,0,0.75)),
+    linear-gradient(180deg, #0b0a10, #121019 40%, #0b0a10);
+  scrollbar-width: none;
 }
-.hall-title { font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--text); }
-.hall-meta { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: 0.07em; }
-.hall-row {
-  display: flex; gap: 6px; overflow-x: auto;
-  padding: 4px 2px 10px; scroll-snap-type: x proximity;
+.armoury::-webkit-scrollbar { display: none; }
+body.armoury-on { overflow: hidden; }
+body.armoury-on footer { display: none; }
+
+.shaft-cap, .shaft-floor {
+  font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.2em;
+  color: var(--text-dim); text-align: center;
 }
-.bay {
-  flex: 0 0 96px; position: relative; overflow: hidden;
-  background: linear-gradient(180deg, #0b0b14, #13131f);
-  border: 1px solid var(--border); border-radius: 4px;
-  padding: 12px 4px 8px; text-align: center;
-  cursor: pointer; scroll-snap-align: start;
-  transition: border-color 0.2s, transform 0.2s;
+.shaft-cap {
+  padding: 48px 0 26px;
+  background: linear-gradient(180deg, #050508, transparent);
 }
-.bay::before {
-  content: '';
-  position: absolute; top: 0; left: 22%; right: 22%; height: 2px;
-  background: var(--gold-light); opacity: 0.4;
-  box-shadow: 0 0 14px 2px rgba(240,184,32,0.5);
+.shaft-floor {
+  margin-top: var(--gap);
+  padding: 22px 0 calc(var(--rail) + 30px);
+  background:
+    repeating-linear-gradient(135deg, rgba(240,184,32,0.12) 0 10px, transparent 10px 20px) top / 100% 6px no-repeat,
+    linear-gradient(180deg, #1a1820, #0a0a0e);
 }
-.bay:hover { border-color: var(--gold); transform: translateY(-2px); }
-.bay .suit-fig { height: 150px; margin: 0 auto; }
-.bay-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-muted); margin-top: 6px; position: relative; z-index: 1; }
-.bay-name { font-size: 10px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1; min-height: 13px; }
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(5, var(--cw));
+  grid-auto-rows: var(--ch);
+  gap: var(--gap);
+  justify-content: center;
+  padding: 0 var(--side);
+  /* ledge between rows */
+  background: repeating-linear-gradient(180deg,
+    transparent 0 var(--ch),
+    #1d1b23 var(--ch), #0d0c11 calc(var(--ch) + var(--gap)));
+}
+
+.alcove {
+  position: relative; cursor: pointer;
+  display: flex; align-items: flex-end; justify-content: center;
+  background:
+    radial-gradient(ellipse 55% 38% at 50% 0%, rgba(255,186,100,0.17), transparent 72%),
+    linear-gradient(90deg, rgba(200,230,255,0.11), transparent 16%, transparent 84%, rgba(200,230,255,0.11)),
+    linear-gradient(180deg, #141319, #0c0b11 62%, #16151b);
+  box-shadow: inset 0 16px 26px rgba(0,0,0,0.75);
+}
+.alcove:focus-visible { outline: 1px solid #8feaff; outline-offset: -1px; }
+.alcove .slats {
+  position: absolute; right: 9%; top: 14%; bottom: 7%; width: 20%;
+  background: repeating-linear-gradient(180deg, #1c1b22 0 12px, #0b0b10 12px 14px);
+  opacity: 0.65;
+}
+.alcove .downlight {
+  position: absolute; top: 5px; left: 50%; transform: translateX(-50%);
+  width: 18px; height: 5px; border-radius: 50%;
+  background: #ffbe5c; box-shadow: 0 0 10px 3px rgba(255,170,60,0.65);
+}
+.alcove .plinth {
+  position: absolute; left: 7%; right: 7%; bottom: 0;
+  height: calc(var(--ch) * 0.05);
+  background: linear-gradient(180deg, #1d1c22, #0a0a0d);
+  border-top: 1px solid rgba(255,210,110,0.55);
+  box-shadow: 0 -8px 16px rgba(255,200,90,0.16);
+}
+/* light strips in the gaps, one to the right of every bay (and left of the first column) */
+.alcove .strip {
+  position: absolute; top: 3%; bottom: 3%;
+  right: calc(var(--gap) * -0.75); width: calc(var(--gap) * 0.5);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #dff1ff, #ffffff 50%, #d6ecff);
+  box-shadow: 0 0 calc(var(--gap) * 0.7) rgba(215,238,255,0.85), 0 0 calc(var(--gap) * 2.2) rgba(170,215,255,0.35);
+  pointer-events: none; z-index: 1;
+}
+.alcove .strip.l { right: auto; left: calc(var(--gap) * -0.75); }
+.alcove .suit-fig {
+  height: calc(var(--ch) * 0.66 * var(--sc, 1));
+  margin-bottom: calc(var(--ch) * 0.045);
+  filter: drop-shadow(0 0 8px rgba(190,225,255,0.14)) drop-shadow(0 8px 10px rgba(0,0,0,0.7));
+}
+.alcove:hover .suit-fig { filter: drop-shadow(0 0 14px rgba(160,230,255,0.35)) drop-shadow(0 8px 10px rgba(0,0,0,0.7)); }
+.alcove.vacant { cursor: default; }
+.alcove.vacant .suit-fig { opacity: 0.08; filter: none; }
+
+/* holographic placard, above the helmet line */
+.holo {
+  position: absolute; top: calc(var(--ch) * 0.04); left: 7%; right: 7%;
+  z-index: 2; pointer-events: none; text-align: center;
+  padding: 4px 3px 5px;
+  font-family: 'Share Tech Mono', monospace;
+  color: #8feaff; text-shadow: 0 0 6px rgba(70,205,255,0.75);
+  background: linear-gradient(180deg, rgba(60,190,255,0.12), rgba(60,190,255,0.02));
+  border-top: 1px solid rgba(130,225,255,0.55);
+  animation: holo 7s infinite;
+}
+.holo::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 3px);
+}
+.holo-mark {
+  font-family: 'Orbitron', monospace; font-weight: 700;
+  font-size: clamp(8px, calc(var(--cw) * 0.08), 15px);
+  letter-spacing: 0.12em; color: #d2f7ff;
+}
+.holo-name {
+  font-size: clamp(7px, calc(var(--cw) * 0.06), 12px);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.holo-spec {
+  font-size: clamp(7px, calc(var(--cw) * 0.052), 10.5px);
+  color: rgba(160,236,255,0.8); line-height: 1.3; margin-top: 2px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.alcove.big .holo-mark { font-size: clamp(10px, calc(var(--cw) * 0.11), 20px); }
+@keyframes holo {
+  0%, 92%, 100% { opacity: 0.95; }
+  93% { opacity: 0.55; } 94% { opacity: 0.95; } 96% { opacity: 0.7; }
+}
+.mk-s { display: none; }
+@media (max-width: 640px) { .holo-spec { display: none; } .mk-l { display: none; } .mk-s { display: inline; } }
+
+/* platform rail + elevator console (the viewer's POV) */
+.platform {
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--rail);
+  z-index: 6; pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent, rgba(5,5,8,0.92) 40%),
+    linear-gradient(180deg, transparent 18px, #2a2930 18px, #4a4852 21px, #1a191f 24px, transparent 24px);
+}
+.platform::before {   /* stanchion posts */
+  content: ''; position: absolute; left: 0; right: 0; top: 18px; bottom: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 5px), #3b3a42 calc(20% - 5px) 20%);
+  opacity: 0.8;
+}
+.console {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px; pointer-events: auto;
+  background: rgba(10,10,16,0.92); border: 1px solid var(--border-hover); border-radius: 4px;
+  font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 0.1em;
+  color: var(--text-muted); white-space: nowrap;
+}
+.console button {
+  width: 30px; height: 26px; border-radius: 3px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border-hover); color: var(--gold-light);
+  font-size: 11px;
+}
+.console button:hover { border-color: var(--gold); }
+.console b { color: var(--gold-light); font-weight: 400; }
+.console .era { color: #8feaff; min-width: 9ch; }
+.console[data-dir="up"] #elev-up, .console[data-dir="down"] #elev-down { background: var(--gold); color: #140c00; }
+@media (max-width: 520px) { .console .era { display: none; } }
 
 /* ── BOOT SEQUENCE ── */
 .boot {
@@ -633,7 +765,7 @@ footer {
       <div class="arc-small"></div>
       <div>
         <div class="logo-text">STARK INDUSTRIES</div>
-        <div class="logo-sub">CLASSIFIED SYSTEMS DATABASE &nbsp;·&nbsp; MCU ARCHIVE</div>
+        <div class="logo-sub">ARMOURY &nbsp;·&nbsp; CLASSIFIED SYSTEMS DATABASE</div>
       </div>
     </div>
     <div class="header-stats">
@@ -656,8 +788,8 @@ footer {
 <!-- NAV -->
 <div class="nav-wrap">
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('suits', this)">IRON SUITS</button>
-    <button class="tab-btn" onclick="switchTab('hall', this)">HALL OF ARMOR</button>
+    <button class="tab-btn active" onclick="switchTab('armoury', this)">ARMOURY</button>
+    <button class="tab-btn" onclick="switchTab('suits', this)">SUIT INDEX</button>
     <button class="tab-btn" onclick="switchTab('ai', this)">AI SYSTEMS</button>
   </div>
 </div>
@@ -666,7 +798,7 @@ footer {
 <main>
 
   <!-- SUITS SECTION -->
-  <div id="section-suits" class="section active">
+  <div id="section-suits" class="section">
     <div class="filters">
       <input class="search-input" type="text" id="suit-search" placeholder="SEARCH SUITS..." oninput="renderSuits()">
       <div class="film-filters" id="film-filters"></div>
@@ -675,10 +807,22 @@ footer {
     <div class="suit-grid" id="suit-grid"></div>
   </div>
 
-  <!-- HALL OF ARMOR SECTION -->
-  <div id="section-hall" class="section">
-    <div class="results-count">EVERY REGISTERED MARK IN ORDER OF FIRST APPEARANCE · SELECT A BAY TO INSPECT</div>
-    <div id="hall"></div>
+  <!-- ARMOURY SECTION: the screen is the viewer on a platform in front of one tall wall -->
+  <div id="section-armoury" class="section active">
+    <div class="armoury" id="armoury" tabindex="-1" aria-label="Armoury wall">
+      <div class="shaft-cap">ARMOURY CEILING &nbsp;·&nbsp; MAXIMUM ELEVATION</div>
+      <div class="wall" id="wall"></div>
+      <div class="shaft-floor">WORKSHOP FLOOR &nbsp;·&nbsp; LEVEL 00 &nbsp;·&nbsp; SCROLL OR PRESS ▲ TO ASCEND</div>
+    </div>
+    <div class="platform">
+      <div class="console" id="console">
+        <button id="elev-down" onclick="movePlatform(-1)" aria-label="Lower platform">▼</button>
+        <span>LEVEL <b id="elev-lvl">00</b></span>
+        <span><b id="elev-m">0.0</b> M</span>
+        <span class="era" id="elev-era"></span>
+        <button id="elev-up" onclick="movePlatform(1)" aria-label="Raise platform">▲</button>
+      </div>
+    </div>
   </div>
 
   <!-- AI SECTION -->
@@ -869,7 +1013,7 @@ const BUILD_CLASS = { slim: 'LIGHT FRAME', std: 'STANDARD FRAME', heavy: 'HEAVY 
 const CORE_NAME = { round: 'Circular arc reactor', tri: 'Triangular arc reactor', big: 'Oversized chest reactor', hex: 'Nano-housing reactor' };
 
 const looks = {
-  I:        { p:'#5b5f66', s:'#7a7f87', build:'heavy', helm:'box' },
+  I:        { p:'#5b5f66', s:'#7a7f87', build:'heavy', helm:'box', sc:1.06 },
   II:       { p:'#b8c0ca', s:'#8d96a2' },
   V:        { p:SILVER, s:RED, build:'slim' },
   VI:       { core:'tri' },
@@ -877,14 +1021,14 @@ const looks = {
   XIV:      { build:'heavy' },
   XV:       { p:'#3a3f47', s:'#6c737d' },
   XVI:      { p:'#1c1d22', s:'#8a919b', build:'slim' },
-  XVII:     { p:'#a51d1d', s:CHROME, build:'heavy', core:'big' },
+  XVII:     { p:'#a51d1d', s:CHROME, build:'heavy', core:'big', sc:1.03 },
   XVIII:    { p:'#2a4f8f', s:CHROME },
   XIX:      { p:'#c9a227', s:'#2a2a2a' },
   XX:       { p:'#9e1c1c', s:'#7a7f87' },
   XXI:      { p:GOLD, s:'#f0c94a' },
   XXII:     { p:RED, s:CHROME, build:'slim' },
   XXIII:    { p:'#8c2a14', s:'#d4731a' },
-  XXIV:     { p:'#6e1414', s:'#3a3a3a', build:'bulk' },
+  XXIV:     { p:'#6e1414', s:'#3a3a3a', build:'bulk', sc:1.06 },
   XXV:      { p:'#c98a1a', s:'#6a6f77', build:'heavy' },
   XXVI:     { p:'#3f4a3a', s:'#c9b23a', build:'heavy' },
   XXVII:    { p:RED, s:SILVER },
@@ -897,15 +1041,15 @@ const looks = {
   XXXV:     { p:RED, s:SILVER, claws:true },
   XXXVI:    { p:'#8f969f', s:RED, build:'heavy' },
   XXXVII:   { p:'#4a5868', s:GOLD, build:'heavy' },
-  XXXVIII:  { p:'#7a6a2a', s:'#3a3a3a', build:'bulk' },
-  XXXIX:    { p:'#e4e8ee', s:'#9aa2ad', build:'heavy' },
+  XXXVIII:  { p:'#7a6a2a', s:'#3a3a3a', build:'bulk', span:2, sc:1.45 },
+  XXXIX:    { p:'#e4e8ee', s:'#9aa2ad', build:'heavy', sc:1.05 },
   XL:       { p:'#c3c9d1', s:'#2d6fb0', build:'slim' },
-  XLI:      { p:'#2a2d33', s:SILVER, build:'slim', skel:true },
+  XLI:      { p:'#2a2d33', s:SILVER, build:'slim', skel:true, sc:0.97 },
   XLII:     { p:GOLD, s:RED },
-  XLIV:     { build:'hulk' },
+  XLIV:     { build:'hulk', span:2, sc:1.55 },
   XLVII:    { p:RED, s:SILVER },
   L:        { core:'hex', nano:true },
-  XLIX:     { p:'#2f5fae', s:'#7c4fb0', build:'slim', nano:true },
+  XLIX:     { p:'#2f5fae', s:'#7c4fb0', build:'slim', nano:true, sc:0.93 },
   LXXXV:    { nano:true },
 };
 
@@ -1112,28 +1256,107 @@ function renderSuits() {
 }
 
 // ================================================================
-//  HALL OF ARMOR
+//  ARMOURY WALL: one tall wall, Mark I at the floor, rising upward.
+//  Big suits take a 2×2 bay and are drawn to scale against the rest.
 // ================================================================
-function renderHall() {
-  document.getElementById('hall').innerHTML = films
-    .filter(f => f.key !== 'all')
-    .map(f => ({ f, list: suits.filter(s => s.movie === f.key) }))
-    .filter(g => g.list.length)
-    .map(g => `
-      <section class="hall-film">
-        <div class="hall-head">
-          <span class="hall-title">${g.f.key.toUpperCase()}</span>
-          <span class="hall-meta">${g.list[0].year} · ${g.list.length} SUIT${g.list.length > 1 ? 'S' : ''}</span>
-        </div>
-        <div class="hall-row">
-          ${g.list.map(s => `
-            <div class="bay" tabindex="0" role="button" data-mark="${s.mark}" data-scope="hall" title="${s.name}">
-              ${suitSVG(s)}
-              <div class="bay-label">MK ${s.mark}</div>
-              <div class="bay-name">${nickname(s)}</div>
-            </div>`).join('')}
-        </div>
-      </section>`).join('');
+const COLS = 5;
+let wallRows = 0, wallPlaced = [];
+
+const specialty = s => s.fn.split(' — ')[0];
+
+function layoutWall() {
+  const occ = [];                                   // occ[rowFromFloor][col]
+  const free = (r, c, n) => {
+    if (c + n > COLS) return false;
+    for (let i = r; i < r + n; i++) for (let j = c; j < c + n; j++) if (occ[i] && occ[i][j]) return false;
+    return true;
+  };
+  const take = (r, c, n, v) => { for (let i = r; i < r + n; i++) for (let j = c; j < c + n; j++) (occ[i] = occ[i] || [])[j] = v; };
+
+  wallPlaced = suits.map(s => {
+    const n = lookOf(s).span || 1;
+    let r = 0, c = 0;
+    while (!free(r, c, n)) if (++c >= COLS) { c = 0; r++; }
+    take(r, c, n, s);
+    return { s, r, c, n };
+  });
+  wallRows = occ.length;
+  // fill the top row's empty bays
+  for (let r = 0; r < wallRows; r++) for (let c = 0; c < COLS; c++)
+    if (!(occ[r] && occ[r][c])) { take(r, c, 1, 'vacant'); wallPlaced.push({ s: null, r, c, n: 1 }); }
+}
+
+function renderWall() {
+  layoutWall();
+  let bay = 0;
+  document.getElementById('wall').innerHTML = wallPlaced.map(({ s, r, c, n }) => {
+    const pos = `grid-row:${wallRows - r - n + 1} / span ${n};grid-column:${c + 1} / span ${n};`;
+    const strips = `<span class="strip"></span>${c === 0 ? '<span class="strip l"></span>' : ''}`;
+    const fixtures = `<span class="slats"></span><span class="downlight"></span><span class="plinth"></span>${strips}`;
+    if (!s) return `<div class="alcove vacant" style="${pos}" aria-hidden="true">${fixtures}
+      <div class="holo"><div class="holo-mark">BAY ${String(r + 1).padStart(2, '0')}-${c + 1}</div><div class="holo-name">Vacant</div><div class="holo-spec">Reserved for next Mark</div></div></div>`;
+    bay++;
+    const L = lookOf(s), nick = nickname(s);
+    return `<div class="alcove${n > 1 ? ' big' : ''}" style="${pos}--sc:${L.sc || 1}" tabindex="0" role="button" data-mark="${s.mark}" data-scope="all" aria-label="${s.name}">${fixtures}
+      <div class="holo">
+        <div class="holo-mark"><span class="mk-l">MARK</span><span class="mk-s">MK</span> ${s.mark}</div>
+        <div class="holo-name">${nick || s.movie}</div>
+        <div class="holo-spec">${specialty(s)}</div>
+      </div>
+      ${suitSVG(s)}
+    </div>`;
+  }).join('');
+}
+
+// --- platform / elevator ---
+const armouryEl = () => document.getElementById('armoury');
+let wallVisited = false;
+
+function rowPitch() {
+  const wall = document.getElementById('wall');
+  const gap = parseFloat(getComputedStyle(wall).rowGap) || 0;
+  return (wall.getBoundingClientRect().height + gap) / wallRows;
+}
+
+function updateConsole() {
+  const box = armouryEl(), wall = document.getElementById('wall');
+  const mid = box.getBoundingClientRect().top + box.clientHeight / 2;
+  const fromFloor = (wall.getBoundingClientRect().bottom - mid) / rowPitch();
+  const level = Math.min(wallRows - 1, Math.max(0, Math.floor(fromFloor)));
+  const inRow = wallPlaced.filter(p => p.s && level >= p.r && level < p.r + p.n).sort((a, b) => a.c - b.c);
+  document.getElementById('elev-lvl').textContent = String(level).padStart(2, '0');
+  document.getElementById('elev-m').textContent = (Math.max(0, fromFloor) * 4.2).toFixed(1);
+  document.getElementById('elev-era').textContent = inRow.length ? (films.find(f => f.key === inRow[0].s.movie) || {}).label || '' : 'VACANT';
+}
+
+function movePlatform(dir) {
+  armouryEl().scrollBy({ top: -dir * rowPitch(), behavior: 'smooth' });
+}
+
+function setChrome() {
+  document.documentElement.style.setProperty('--chrome', document.querySelector('.nav-wrap').getBoundingClientRect().bottom + 'px');
+}
+
+function enterArmoury() {
+  window.scrollTo(0, 0);
+  document.body.classList.add('armoury-on');
+  setChrome();
+  const box = armouryEl();
+  if (!wallVisited) { box.scrollTop = box.scrollHeight; wallVisited = true; }   // start on the workshop floor
+  box.focus({ preventScroll: true });
+  updateConsole();
+}
+
+function wirePlatform() {
+  let last = 0, t = null;
+  const box = armouryEl(), con = document.getElementById('console');
+  window.addEventListener('resize', () => { if (document.body.classList.contains('armoury-on')) { setChrome(); updateConsole(); } });
+  box.addEventListener('scroll', () => {
+    con.dataset.dir = box.scrollTop < last ? 'up' : 'down';
+    last = box.scrollTop;
+    clearTimeout(t); t = setTimeout(() => { con.dataset.dir = ''; }, 180);
+    updateConsole();
+  }, { passive: true });
 }
 
 // ================================================================
@@ -1200,7 +1423,7 @@ function closeModal(e) {
 function openFromTarget(el) {
   const card = el.closest('[data-mark]');
   if (!card) return false;
-  openModal(card.dataset.mark, card.dataset.scope === 'hall' ? suits : visibleSuits);
+  openModal(card.dataset.mark, card.dataset.scope === 'all' ? suits : visibleSuits);
   return true;
 }
 document.addEventListener('click', e => openFromTarget(e.target));
@@ -1260,6 +1483,7 @@ function switchTab(tab, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('section-' + tab).classList.add('active');
   btn.classList.add('active');
+  if (tab === 'armoury') enterArmoury(); else document.body.classList.remove('armoury-on');
 }
 
 // ================================================================
@@ -1287,7 +1511,10 @@ document.getElementById('total-suits').textContent = suits.length;
 buildDefs();
 renderFilmFilters();
 renderSuits();
-renderHall();
+renderWall();
+wirePlatform();
+enterArmoury();
+if (document.fonts) document.fonts.ready.then(() => { setChrome(); updateConsole(); });
 renderAI();
 boot();
 </script>
