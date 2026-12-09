@@ -1,10 +1,12 @@
-<p align="center"><img src=".github/assets/hero.png" alt="Stark Industries Database: Iron Man MCU suit archive: a single-file sci-fi database page" width="100%"></p>
+<p align="center"><img src=".github/assets/hero.png" alt="Stark Armoury: the armoury wall at workshop-floor level, Marks I to V in lit alcoves" width="100%"></p>
 
 <div align="center">
 
-# Stark Industries Database
+# Stark Armoury
 
-**A classified MCU archive of every Iron Man suit and AI system Tony Stark built, presented as an interactive JARVIS-style database.**
+**Every Iron Man suit Tony Stark built, racked on one tall armoury wall you ride past on a moving platform, plus a searchable suit index and AI archive.**
+
+**Live:** https://stark-armoury.thebooleanjulian.dev
 
 ![HTML](https://img.shields.io/badge/-HTML-E34F26?logo=html5&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/-JavaScript-F7DF1E?logo=javascript&logoColor=black)
@@ -18,7 +20,7 @@
 
 ## What it does
 
-Stark Industries Database is a single-file, zero-dependency web app cataloguing every Iron Man suit and AI system from the MCU films, styled as a classified JARVIS-style terminal. Search and filter the archive, then click any suit card for an expanded detail view.
+Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron Man suit and AI system from the MCU films. It opens on the armoury: one tall wall of lit alcoves, five per row, with Mark I on the workshop floor. Scroll (or use the platform console) to ride up through every Mark. Click any suit to inspect it, or switch to the Suit Index to search and filter.
 
 ## Features
 
@@ -27,7 +29,7 @@ Stark Industries Database is a single-file, zero-dependency web app cataloguing 
 - Search suits by name, function, or mark number
 - Filter by film (Iron Man 1–3, Avengers, Age of Ultron, Civil War, Infinity War, Endgame, Homecoming)
 - **Rendered suit figures**: every Mark is drawn as a stylised SVG figure, built in code from a per-suit look table (plating colours, frame size, reactor shape, helmet, extras like nanotech or claws). These are original renders, not film assets
-- **Hall of Armor**: a display wall of every suit, grouped by film in order of first appearance
+- **Armoury wall** (landing view): five alcoves per row, each with side light strips, a downlight and a holographic placard (Mark, name, specialty) above the helmet line. Large suits (Hulkbuster, Igor) take a 2×2 bay and are drawn to scale against the standard suits. A platform console shows level, elevation and era
 - **Inspection view**: larger figure with HUD callouts, an Armor / Schematic (wireframe) toggle, frame and core specs, and prev/next browsing (arrow keys work too)
 - Animated AI cores and voice waveforms on the AI cards
 - Short boot sequence on first visit per session (click to skip; skipped entirely with reduced motion)
@@ -48,24 +50,30 @@ _Screenshots coming soon._
 ## Quick Start
 
 ```bash
-git clone https://github.com/TheBooleanJulian/stark-db
-cd stark-db
+git clone https://github.com/TheBooleanJulian/stark-armoury
+cd stark-armoury
 # Open in browser — no server needed
 open index.html
 ```
 
-Or deploy to GitHub Pages in one click:
+## Deployment
 
-1. Push to a repo on GitHub
-2. Go to **Settings → Pages**
-3. Set source to `main` branch, `/ (root)`
-4. Done — live at `https://TheBooleanJulian.github.io/stark-db`
+Hosted on Cloudflare Workers as static assets (no Worker script) at https://stark-armoury.thebooleanjulian.dev. `wrangler.jsonc` holds the config and `.assetsignore` keeps everything except `index.html` from being served.
+
+```bash
+# from an up-to-date main
+npx wrangler deploy
+```
+
+Workers Builds (deploy on push) is not connected yet, so deploys are manual for now.
 
 ## Project Structure
 
 ```
-stark-db/
-|-- index.html   # The entire app — data, styles, and logic in one file
+stark-armoury/
+|-- index.html      # The entire app: data, styles, renderer and logic in one file
+|-- wrangler.jsonc  # Cloudflare Workers static-assets config
+|-- .assetsignore   # Files Cloudflare must not serve
 |-- README.md
 `-- LICENSE
 ```
@@ -89,11 +97,12 @@ stark-db/
 - [x] Full suit and AI system archive with search and filtering
 - [x] Detail modal per suit
 - [x] Responsive layout
-- [x] Timeline/chronological view across films (Hall of Armor)
+- [x] Timeline/chronological view across films (the armoury wall rises in order of first appearance)
 - [x] Rendered suit visuals
 
 ## Changelog
 
+- **2026-12-10**: Renamed to Stark Armoury (was stark-db). Armoury wall landing view with to-scale large suits; deployed to Cloudflare Workers
 - **2026-12-10**: Suit visuals: SVG figure for every Mark, Hall of Armor tab, inspection view with schematic mode, animated AI cores, boot sequence
 - **2026-04-08** — Initial release: full suit/AI archive, search, filtering, and detail modal
 
