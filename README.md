@@ -28,10 +28,13 @@ Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron 
 - **7 AI systems** — J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U, and Butterfingers
 - Search suits by name, function, or mark number
 - Filter by film (Iron Man 1–3, Avengers, Age of Ultron, Civil War, Infinity War, Endgame, Homecoming)
-- **Rendered suit figures**: every Mark is drawn as a stylised SVG figure, built in code from a per-suit look table (plating colours, frame size, reactor shape, helmet, extras like nanotech or claws). These are original renders, not film assets
-- **Armoury wall** (landing view): five alcoves per row, each with side light strips, a downlight and a holographic placard (Mark, name, specialty) above the helmet line. Large suits (Hulkbuster, Igor) take a 2×2 bay and are drawn to scale against the standard suits. A platform console shows level, depth and era
-- **Inspection view**: larger figure with HUD callouts, an Armor / Schematic (wireframe) toggle, frame and core specs, and prev/next browsing (arrow keys work too)
-- Animated AI cores and voice waveforms on the AI cards
+- **3D-rendered suits**: every Mark is a real-time WebGL model built in code from primitives, driven by a per-suit look table (plating colours, frame size, reactor shape, helmet, extras like nanotech or claws). Painted-metal shading, light-strip reflections and glowing eyes, reactor and repulsors. These are original renders, not film assets. Browsers without WebGL get the older flat SVG figures
+- **Armoury wall** (landing view): one tall wall in an underground shaft (rock face with parallax, riveted steel pilasters, girders, pipe runs, level plates and beacons, blast doors at the top, a grated workshop floor at the bottom). Five alcoves per row, each with side light strips, a downlight and a holographic placard (Mark, name, specialty) above the helmet line. Large suits (Hulkbuster, Igor) take a 2×2 bay and are drawn to scale against the standard suits. A platform console shows level, depth and era
+- **Inspection view**: 3D model you can drag to rotate (it turns slowly on its own), HUD callouts that follow the model, an Armor / Schematic (wireframe) toggle, frame and core specs, and prev/next browsing (arrow keys work too)
+- **AI HUD mock-ups**: J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H. and K.A.R.E.N. each show an original, animated SVG mock-up of their heads-up display
+- **Lab robots in 3D**: DUM-E, U and Butterfingers are rotatable 3D models (drag to turn)
+- **Background music**: the ♪ BGM button plays a YouTube mix through YouTube's own embedded player, which stays visible while it plays (closing it stops the music). Nothing plays until the visitor clicks
+- **Credits**: music, trademark and artwork credits, plus the disclaimer, in the CREDITS dialog and the footer
 - Short boot sequence on first visit per session (click to skip; skipped entirely with reduced motion)
 - Fully responsive — works on mobile and desktop
 
@@ -40,8 +43,9 @@ Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron 
 | Layer | Choice |
 |---|---|
 | Frontend | Pure HTML, CSS, and vanilla JavaScript — zero dependencies, zero build step |
+| 3D | Hand-written WebGL 1 renderer (`js/forge.js`), no libraries |
 | Fonts | Google Fonts: Orbitron, Share Tech Mono, Barlow |
-| Structure | Self-contained single file (`index.html`) |
+| Structure | `index.html` plus two scripts in `js/` |
 
 ## Screenshots
 
@@ -71,7 +75,9 @@ Workers Builds deploys automatically on every push to `main` (no build command; 
 
 ```
 stark-armoury/
-|-- index.html      # The entire app: data, styles, renderer and logic in one file
+|-- index.html      # Data, styles and app logic
+|-- js/forge.js     # WebGL renderer + procedural suit and robot models
+|-- js/hud.js       # SVG HUD mock-ups for the AIs
 |-- wrangler.jsonc  # Cloudflare Workers static-assets config
 |-- .assetsignore   # Files Cloudflare must not serve
 |-- README.md
@@ -102,6 +108,7 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-11**: 3D-rendered suits and lab robots (WebGL, drag to rotate), AI HUD mock-ups, underground shaft artwork, background music via YouTube's player, credits and disclaimer
 - **2026-12-10**: Wall order reversed: Mark I at the top left, the platform descends. Workers Builds connected
 - **2026-12-10**: Renamed to Stark Armoury (was stark-db). Armoury wall landing view with to-scale large suits; deployed to Cloudflare Workers
 - **2026-12-10**: Suit visuals: SVG figure for every Mark, Hall of Armor tab, inspection view with schematic mode, animated AI cores, boot sequence

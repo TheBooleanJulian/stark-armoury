@@ -1,4 +1,4 @@
-# What Cloudflare must NOT serve: only index.html is public
+# What Cloudflare must NOT serve: only index.html and js/ are public
 wrangler.jsonc
 .*
 node_modules
