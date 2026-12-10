@@ -108,6 +108,7 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-11**: Suits remodelled closer to the film armour (dark undersuit with layered plates and seams, classic faceplate, segmented abs, gauntlets, knee and shin guards); AI HUDs shown large, one per row
 - **2026-12-11**: 3D-rendered suits and lab robots (WebGL, drag to rotate), AI HUD mock-ups, underground shaft artwork, background music via YouTube's player, credits and disclaimer
 - **2026-12-10**: Wall order reversed: Mark I at the top left, the platform descends. Workers Builds connected
 - **2026-12-10**: Renamed to Stark Armoury (was stark-db). Armoury wall landing view with to-scale large suits; deployed to Cloudflare Workers
