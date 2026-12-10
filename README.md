@@ -108,6 +108,7 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-11**: Suits rebuilt against the in-film armoury displays: anatomical body surfaces with fitted, bevelled plates; head-shaped helmet with a conforming faceplate; per-Mark paint layouts (e.g. Mk III gold face, biceps and thighs) and corrected colours; new Hulkbuster frame, also used for Igor
 - **2026-12-11**: Suits remodelled closer to the film armour (dark undersuit with layered plates and seams, classic faceplate, segmented abs, gauntlets, knee and shin guards); AI HUDs shown large, one per row
 - **2026-12-11**: 3D-rendered suits and lab robots (WebGL, drag to rotate), AI HUD mock-ups, underground shaft artwork, background music via YouTube's player, credits and disclaimer
 - **2026-12-10**: Wall order reversed: Mark I at the top left, the platform descends. Workers Builds connected
