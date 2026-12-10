@@ -1,0 +1,157 @@
+// Build-time only: turns a downloaded or generated suit model into a web-ready GLB in /models.
+//   npm run model -- <name>          (settings for each model are in models.json)
+// Steps: read OBJ or GLB -> metres, feet on y = 0, facing +z -> smooth normals -> simplify ->
+// textures shrunk to WebP (AO + roughness + metalness packed into one map) -> quantise + meshopt.
+import sharp from 'sharp';            // first: loading it after gltf-transform breaks libvips on Windows
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { Document, NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
+import { simplify, weld, quantize, meshopt, dedup, prune } from '@gltf-transform/functions';
+import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+
+const name = process.argv[2];
+const all = JSON.parse(readFileSync('models.json', 'utf8'));
+const cfg = all[name];
+if (!cfg) { console.error('Unknown model. Known:', Object.keys(all).join(', ')); process.exit(1); }
+const out = `../models/${name}.glb`;
+sharp.cache(false);
+
+// ---------- read the source mesh into flat arrays ----------
+function readObj(path) {
+  const text = readFileSync(path, 'utf8');
+  const V = [], T = [], key = new Map(), pos = [], uv = [], vid = [], idx = [];
+  for (const line of text.split('\n')) {
+    if (line.startsWith('v ')) { const p = line.split(/\s+/); V.push(+p[1], +p[2], +p[3]); }
+    else if (line.startsWith('vt ')) { const p = line.split(/\s+/); T.push(+p[1], +p[2]); }
+    else if (line.startsWith('f ')) {
+      const corners = line.trim().split(/\s+/).slice(1).map(c => {
+        const [a, b] = c.split('/');
+        const vi = (+a < 0 ? V.length / 3 + +a : +a - 1), ti = b ? (+b < 0 ? T.length / 2 + +b : +b - 1) : -1;
+        const k = vi * 1048576 + (ti + 1);
+        let n = key.get(k);
+        if (n === undefined) {
+          n = vid.length; key.set(k, n); vid.push(vi);
+          pos.push(V[vi * 3], V[vi * 3 + 1], V[vi * 3 + 2]);
+          uv.push(ti >= 0 ? T[ti * 2] : 0, ti >= 0 ? 1 - T[ti * 2 + 1] : 0);   // glTF UVs start top-left
+        }
+        return n;
+      });
+      for (let i = 1; i + 1 < corners.length; i++) idx.push(corners[0], corners[i], corners[i + 1]);
+    }
+  }
+  return { pos: new Float32Array(pos), uv: new Float32Array(uv), idx: new Uint32Array(idx), vid };
+}
+
+// smooth normals, shared across UV seams (vertices that came from the same source position)
+function normals(m) {
+  const nv = m.pos.length / 3, groups = m.vid || Array.from({ length: nv }, (_, i) => i);
+  const acc = new Float64Array((groups.reduce((a, b) => Math.max(a, b), 0) + 1) * 3);
+  for (let t = 0; t < m.idx.length; t += 3) {
+    const [a, b, c] = [m.idx[t], m.idx[t + 1], m.idx[t + 2]], P = i => [m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2]];
+    const pa = P(a), pb = P(b), pc = P(c);
+    const u = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]], v = [pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];   // area-weighted
+    for (const i of [a, b, c]) for (let k = 0; k < 3; k++) acc[groups[i] * 3 + k] += n[k];
+  }
+  const N = new Float32Array(nv * 3);
+  for (let i = 0; i < nv; i++) {
+    const g = groups[i] * 3, l = Math.hypot(acc[g], acc[g + 1], acc[g + 2]) || 1;
+    N[i * 3] = acc[g] / l; N[i * 3 + 1] = acc[g + 1] / l; N[i * 3 + 2] = acc[g + 2] / l;
+  }
+  return N;
+}
+
+// rotate about y, scale to the target height, stand on y = 0, centre on x/z
+function place(pos, nrm, { height, rotY = 0 }) {
+  const c = Math.cos(rotY), s = Math.sin(rotY);
+  for (const A of [pos, nrm]) for (let i = 0; i < A.length; i += 3) {
+    const x = A[i], z = A[i + 2]; A[i] = c * x + s * z; A[i + 2] = -s * x + c * z;
+  }
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pos[i + k]); hi[k] = Math.max(hi[k], pos[i + k]); }
+  const sc = height / (hi[1] - lo[1]), cx = (lo[0] + hi[0]) / 2, cz = (lo[2] + hi[2]) / 2;
+  for (let i = 0; i < pos.length; i += 3) { pos[i] = (pos[i] - cx) * sc; pos[i + 1] = (pos[i + 1] - lo[1]) * sc; pos[i + 2] = (pos[i + 2] - cz) * sc; }
+  return { w: (hi[0] - lo[0]) * sc, d: (hi[2] - lo[2]) * sc };
+}
+
+// ---------- textures ----------
+const tex = f => `${cfg.dir}/${f}`;
+async function webp(file, size, q = 86) {
+  return sharp(tex(file), { limitInputPixels: false }).resize(size, size).webp({ quality: q }).toBuffer();
+}
+async function orm(size) {          // glTF reads occlusion from R, roughness from G, metalness from B
+  const ch = async (f, fallback) => f
+    ? sharp(tex(f), { limitInputPixels: false }).resize(size, size).extractChannel(0).raw().toBuffer()
+    : Buffer.alloc(size * size, fallback);
+  const [ao, ro, me] = await Promise.all([ch(cfg.tex.ao, 255), ch(cfg.tex.roughness, 128), ch(cfg.tex.metal, Math.round((cfg.metal ?? 1) * 255))]);
+  const rgb = Buffer.alloc(size * size * 3);
+  for (let i = 0; i < size * size; i++) { rgb[i * 3] = ao[i]; rgb[i * 3 + 1] = ro[i]; rgb[i * 3 + 2] = me[i]; }
+  return sharp(rgb, { raw: { width: size, height: size, channels: 3 } }).webp({ quality: 90 }).toBuffer();
+}
+
+// ---------- assemble ----------
+await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
+let doc;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+if (cfg.src.endsWith('.obj')) {
+  // textures first: the 8K source images need the memory before the mesh is loaded
+  const S = cfg.texSize || 2048, T = {};
+  if (cfg.tex.base) T.base = await webp(cfg.tex.base, S);
+  if (cfg.tex.normal) T.normal = await webp(cfg.tex.normal, S, 92);
+  T.orm = await orm(S);
+  if (cfg.tex.emissive) T.emissive = await webp(cfg.tex.emissive, S / 2);
+  console.log('textures ready');
+  const m = readObj(tex(cfg.src));
+  const nrm = normals(m);
+  const size = place(m.pos, nrm, cfg);
+  console.log(`read ${m.idx.length / 3} triangles; ${size.w.toFixed(2)} x ${cfg.height} x ${size.d.toFixed(2)} m`);
+  doc = new Document();
+  const buf = doc.createBuffer();
+  const acc = (type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf);
+  const prim = doc.createPrimitive()
+    .setAttribute('POSITION', acc('VEC3', m.pos)).setAttribute('NORMAL', acc('VEC3', nrm))
+    .setAttribute('TEXCOORD_0', acc('VEC2', m.uv)).setIndices(acc('SCALAR', m.idx));
+  const mat = doc.createMaterial(name).setMetallicFactor(1).setRoughnessFactor(1);
+  const img = (b) => doc.createTexture().setImage(b).setMimeType('image/webp');
+  if (T.base) mat.setBaseColorTexture(img(T.base));
+  if (T.normal) mat.setNormalTexture(img(T.normal));
+  const ormTex = img(T.orm);
+  mat.setMetallicRoughnessTexture(ormTex);
+  if (cfg.tex.ao) mat.setOcclusionTexture(ormTex);
+  if (T.emissive) mat.setEmissiveTexture(img(T.emissive)).setEmissiveFactor([1, 1, 1]);
+  prim.setMaterial(mat);
+  doc.createScene().addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)));
+  doc.createExtension(EXTTextureWebP).setRequired(true);
+} else {
+  // a generated + painted model (gen-shape.py, paint-front.py): sRGB vertex colours, a 'glow' part
+  doc = await io.read(tex(cfg.src));
+  const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
+    const c = p.getAttribute('COLOR_0');
+    if (c) {               // glTF vertex colours are linear; keep them as floats so dark red doesn't band
+      const n = c.getCount(), k = c.getElementSize(), out = new Float32Array(n * 3), e = [];
+      const gain = cfg.gain ?? 1;   // the photo already holds its own lighting: < 1 keeps it from being lit twice
+      for (let i = 0; i < n; i++) { c.getElement(i, e); for (let j = 0; j < 3; j++) out[i * 3 + j] = lin(e[j]) * gain; }
+      p.setAttribute('COLOR_0', doc.createAccessor().setType('VEC3').setArray(out).setBuffer(c.getBuffer()));
+    }
+    const glow = mesh.getName() === 'glow';
+    const mat = doc.createMaterial(glow ? 'glow' : name).setBaseColorFactor([1, 1, 1, 1])
+      .setMetallicFactor(glow ? 0 : cfg.metal ?? 0.5).setRoughnessFactor(glow ? 1 : cfg.rough ?? 0.4);
+    if (glow) mat.setEmissiveFactor(cfg.glow || [0.8, 0.95, 1]);
+    p.setMaterial(mat);
+  }
+}
+
+await doc.transform(
+  weld(),
+  simplify({ simplifier: MeshoptSimplifier, ratio: cfg.ratio ?? 0.25, error: cfg.error ?? 0.0008 }),
+  dedup(), prune(),
+  quantize({ quantizeColor: 12 }),
+  meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
+);
+let tris = 0;
+for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) tris += p.getIndices().getCount() / 3;
+await io.write(out, doc);
+const kb = Math.round(readFileSync(out).length / 1024);
+console.log(`${out}: ${tris} triangles, ${kb} KB`);
+if (!existsSync('../models/CREDITS.md')) console.warn('Remember to credit the source in models/CREDITS.md');

@@ -835,7 +835,8 @@ function pass(buf, wire, M, lights, opts) {
    o.fit      fraction of the canvas to fill instead of a fixed scale
    o.footPx   distance from the canvas bottom to the feet (fixed-scale mode)
    o.yaw / o.pitch, o.light ('bay' | 'studio'), o.wire, o.glow (px), o.shadow
-   Returns a project(point) function in canvas pixels, for callouts. */
+   Returns a project(point) function in canvas pixels, for callouts.
+   viewer() takes o.drawFn to draw something else the same way (js/real3d.js models). */
 function draw(canvas, mesh, o = {}) {
   if (!init()) return null;
   const w = canvas.width, h = canvas.height;
@@ -930,7 +931,7 @@ function viewer(canvas, getMesh, o = {}) {
     size();
     const mesh = getMesh();
     if (!mesh) return;
-    const project = draw(canvas, mesh, { ...o.draw, yaw: st.yaw, pitch: st.pitch, wire: !!(o.wire && o.wire()) });
+    const project = (o.drawFn || draw)(canvas, mesh, { ...o.draw, yaw: st.yaw, pitch: st.pitch, wire: !!(o.wire && o.wire()) });
     if (o.after && project) o.after(canvas.getContext('2d'), project, mesh, dpr);
   };
   canvas.style.touchAction = 'pan-y';

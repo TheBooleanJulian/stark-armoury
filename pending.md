@@ -10,6 +10,7 @@ Source decided 2026-12-11: existing fan models whose licence allows reuse, credi
 No game rips. Sketchfab downloads need a logged-in account, so these steps are yours. Save the files into `refs/models/`,
 which is git-ignored; I convert and slim them before anything is published.
 
-- [ ] **Hulkbuster**: download the glTF/GLB of [Hulkbuster by grandriley](https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7) (CC BY, film-accurate, 538k faces).
+- [x] **Hulkbuster**: download the glTF/GLB of [Hulkbuster by grandriley](https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7) (CC BY, film-accurate, 538k faces).
 - [ ] **Optional, Mk VII**: [Iron Man Mark-7 (Subsurf) by benjamin.borromeo](https://sketchfab.com/3d-models/iron-man-mark-7subsurf-a13c067e70814dc7b2ebc3f0ace10961) (CC BY, made by the uploader). Not in the pilot, but the best standard suit found.
-- [ ] **Mk III and Mk XLII**: no usable original fan model was found (candidates were game rips or re-uploads), so these need AI image-to-3D. Pick local or hosted (see the reply in the session).
+- [x] **Mk III and Mk XLII**: no usable original fan model was found (candidates were game rips or re-uploads), so these were generated locally with Hunyuan3D-2mini (see `tools/README.md`).
+- [ ] **Compare the pilot** on the dev branch (wall + inspection view) before it goes to `main`, and decide: keep going suit by suit, change approach, or drop it. Side and back views of the generated suits are the weak spot (paint is projected from the front photo).

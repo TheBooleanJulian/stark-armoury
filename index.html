@@ -1063,7 +1063,8 @@ footer {
   <h3>CHARACTERS &amp; NAMES</h3>
   <p>Iron Man, Tony Stark, the Mark armours, J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U and Butterfingers are trademarks of Marvel. This is an unofficial fan site, not affiliated with or endorsed by Marvel Studios or The Walt Disney Company.</p>
   <h3>ARTWORK</h3>
-  <p>The suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
+  <p>Most suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
+  <p>3D models: <a href="https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7" target="_blank" rel="noopener">Hulkbuster</a> by grandriley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, reduced and re-textured for the web. Mark III and Mark XLII shapes generated with Tencent Hunyuan3D-2mini (Tencent Hunyuan 3D 2.0 Community License). Rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT).</p>
   <h3>FONTS</h3>
   <p>Orbitron, Share Tech Mono and Barlow, from Google Fonts under the SIL Open Font License.</p>
   <h3>BUILT BY</h3>
@@ -1077,6 +1078,8 @@ footer {
 </footer>
 
 <script src="js/forge.js"></script>
+<script type="importmap">{ "imports": { "three": "./js/vendor/three/build/three.module.min.js", "three/addons/": "./js/vendor/three/examples/jsm/" } }</script>
+<script type="module" src="js/real3d.js"></script>
 <script src="js/hud.js"></script>
 
 <script>
@@ -1227,6 +1230,7 @@ const SILVERFACE = '#c3c9d1', GOLDFACE = '#c9a23a';
 const looks = {
   I:        { p:'#6a6d66', s:'#8a8d86', build:'heavy', helm:'box', scheme:'mono', sc:1.06 },
   II:       { p:'#b9c0c8', s:'#d6dbe0', scheme:'mono' },
+  III:      { model:'models/iii.glb', anchors:{ eye:[0.008,1.835,0.14], core:[0,1.483,0.178], palm:[0.402,0.892,0.054], foot:[-0.17,0.08,0.15] } },
   IV:       { p:'#c0261e' },
   V:        { p:'#c3c8cf', s:RED, build:'slim', z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', forearm:'s', shin:'s', belt:'s', boot:'s', bicep:'p', thigh:'p' } },
   VI:       { core:'tri' },
@@ -1264,8 +1268,10 @@ const looks = {
   XXXIX:    { p:'#e2e6ec', s:'#3a3d44', build:'heavy', sc:1.05, scheme:'mono', z:{ face:GOLDFACE } },
   XL:       { p:'#a3adb9', s:'#3c4450', build:'slim', scheme:'mono', z:{ face:'p' } },
   XLI:      { p:'#9a7a3e', s:'#2a2a2c', build:'slim', skel:true, sc:0.97, scheme:'mono', z:{ face:'p' } },
-  XLII:     { p:GOLD, s:RED, z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', shin:'s', boot:'s', back:'s', bicep:'p', thigh:'p' } },
-  XLIV:     { build:'hulk', span:2, sc:1.2 },
+  XLII:     { p:GOLD, s:RED, z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', shin:'s', boot:'s', back:'s', bicep:'p', thigh:'p' },
+              model:'models/xlii.glb', anchors:{ eye:[0.003,1.844,0.136], core:[0.005,1.542,0.17], palm:[0.42,0.88,0.06], foot:[-0.17,0.08,0.15] } },
+  XLIV:     { build:'hulk', span:2, sc:1.2, model:'models/xliv.glb',
+              anchors:{ eye:[0.07, 2.9, 0.42], core:[0, 2.48, 0.6], palm:[0.95, 1.45, 0.35], foot:[-0.55, 0.12, 0.62] } },
   XLV:      { p:'#a61c1c', s:GOLDFACE },
   XLVI:     { p:'#a01a20', s:SILVERFACE, z:{ face:GOLDFACE } },
   XLVII:    { p:RED, s:SILVERFACE },
@@ -1416,6 +1422,22 @@ const USE3D = !!(window.Forge && Forge.available());
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const suitMesh = s => Forge.suit(s.mark, lookOf(s));
 
+// Real 3D model (js/real3d.js, three.js) for suits that have one: returned once loaded, otherwise the
+// download starts and the procedural render stands in until onReady fires.
+const waitingForReal3D = new Set();     // callbacks from before js/real3d.js (a module) had loaded
+function realModel(s, onReady) {
+  const L = lookOf(s);
+  if (!L.model) return null;
+  if (!window.Real3D) { if (onReady) waitingForReal3D.add(onReady); return null; }
+  const m = Real3D.get(L.model);
+  if (!m) Real3D.load(L.model, L.anchors).then(() => onReady && onReady(), () => {});
+  return m;
+}
+const drawModel = (cv, mesh, o) => (mesh.kind === 'real' ? Real3D.draw : Forge.draw)(cv, mesh, o);
+const modelOf = (s, onReady) => realModel(s, onReady) || suitMesh(s);
+function real3dReady() { waitingForReal3D.forEach(f => f()); waitingForReal3D.clear(); }
+if (window.Real3D) real3dReady(); else window.addEventListener('real3d-ready', real3dReady);
+
 // a still render, filled in when it scrolls near the viewport
 function still(s, mode, yaw = 0) {
   if (!USE3D) return suitSVG(s);
@@ -1429,12 +1451,13 @@ function renderStill(img) {
   const w = Math.round(r.width * DPR), h = Math.round(r.height * DPR), key = w + 'x' + h;
   if (img.dataset.done === key) return;
   workCanvas.width = w; workCanvas.height = h;
+  const mesh = modelOf(s, () => { delete img.dataset.done; queueStill(img); });
   if (img.dataset.mode === 'bay') {
     // fixed pixels-per-metre for every bay, so the suits stay to scale with each other
     const ch = parseFloat(getComputedStyle(document.getElementById('wall')).gridAutoRows) * DPR;
-    Forge.draw(workCanvas, suitMesh(s), { ppm: ch * 0.66 / 1.95, footPx: ch * 0.05, yaw: +img.dataset.yaw, light: 'bay', glow: 3 * DPR });
+    drawModel(workCanvas, mesh, { ppm: ch * 0.66 / 1.95, footPx: ch * 0.05, yaw: +img.dataset.yaw, light: 'bay', glow: 3 * DPR });
   } else {
-    Forge.draw(workCanvas, suitMesh(s), { fit: 0.88, yaw: 0.32, light: 'bay', glow: 2 * DPR });
+    drawModel(workCanvas, mesh, { fit: 0.88, yaw: 0.32, light: 'bay', glow: 2 * DPR });
   }
   img.dataset.done = key;
   img.src = workCanvas.toDataURL('image/webp', 0.9);
@@ -1728,8 +1751,8 @@ function showModal() {
     const yaw = modalViewer ? modalViewer.state.yaw : 0.5;
     if (modalViewer) modalViewer.stop();
     wrap.innerHTML = `<canvas class="modal-cv" role="img" aria-label="${s.name}, 3D model: drag to rotate"></canvas><span class="drag-hint">DRAG TO ROTATE</span>`;
-    modalViewer = Forge.viewer(wrap.firstElementChild, () => suitMesh(s), {
-      yaw, pitch: 0.05, spin: 0.45,
+    modalViewer = Forge.viewer(wrap.firstElementChild, () => modelOf(s), {
+      yaw, pitch: 0.05, spin: 0.45, drawFn: drawModel,
       draw: { fit: 0.84, light: 'studio', glow: 3 * DPR },
       wire: () => wireView, after: drawCallouts,
     });
