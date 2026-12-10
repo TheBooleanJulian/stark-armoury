@@ -163,227 +163,389 @@ function paint(hex) {
 const BUILD_W = { slim: 0.9, std: 1, heavy: 1.12, bulk: 1.26 };
 const GLOW = '#d8f8ff';
 
-// sweep: a tube through a path of nodes {p, rx, rz, dz}; each ring is turned to follow the path
-function sweep(m, path, mat, o = {}) {
-  const n = path.length, s = o.s || 1;
-  const rings = path.map((q, i) => {
-    const f = frame(path[Math.max(i - 1, 0)].p, path[Math.min(i + 1, n - 1)].p);
-    return { c: add(q.p, mul(f.az, q.dz || 0)), rx: q.rx * s, rz: q.rz * s, ax: f.ax, az: f.az, ay: f.ay };
-  });
-  loft(m, rings, mat, { sq: o.sq || 2, caps: o.caps !== false, nu: o.nu || 28 });
-}
-// point on a path at a fractional node index
-function at(path, t) {
-  const i = Math.max(0, Math.min(path.length - 2, Math.floor(t))), f = Math.max(0, Math.min(1, t - i));
-  const a = path[i], b = path[i + 1], l = (x, y) => x + (y - x) * f;
-  return { p: [l(a.p[0], b.p[0]), l(a.p[1], b.p[1]), l(a.p[2], b.p[2])], rx: l(a.rx, b.rx), rz: l(a.rz, b.rz), dz: l(a.dz || 0, b.dz || 0) };
-}
-// armour shell over part of a path: slightly larger than the undersuit, with a lip turned in at each end,
-// so the dark undersuit shows as a seam where plates meet
-function shell(m, path, t0, t1, mat, o = {}) {
-  const k = Math.max(3, Math.ceil((t1 - t0) * 3)), s = o.s || 1.07, pts = [];
-  for (let i = 0; i <= k; i++) pts.push(at(path, t0 + (t1 - t0) * i / k));
-  const lip = q => ({ ...q, rx: q.rx * (1 - (s - 1) * 0.5), rz: q.rz * (1 - (s - 1) * 0.5) });
-  const sc = q => ({ ...q, rx: q.rx * s, rz: q.rz * s, dz: (q.dz || 0) + (o.dz || 0) });
-  sweep(m, [lip(pts[0]), ...pts.map(sc), lip(pts[pts.length - 1])], mat, { caps: false, sq: o.sq || 2.2 });
-}
-const node = (p, rx, rz, dz = 0) => ({ p, rx, rz, dz });
+// ---------------------------------------------------------------
+//  Body parts: a smooth surface around an axis, with armour plates fitted onto it
+// ---------------------------------------------------------------
+const PI = Math.PI, FRONT = PI / 2, BACK = 3 * PI / 2;
+const G = (x, s) => Math.exp(-(x * x) / (s * s));
 
-// The classic helmet: red shell, gold faceplate with a forehead point and narrow chin, slanted eye slits
-function helmet(m, c, S, pri, sec, glow, deep) {
-  const P = (x, y, z) => add(c, [x * S, y * S, z * S]);
-  const ring = (rows, mat, o) => sweep(m, rows.map(([y, rx, rz, dz]) => node(P(0, y, 0), rx * S, rz * S, dz * S)), mat, o);
-  ring([[-0.125, 0.062, 0.07, -0.012], [-0.09, 0.09, 0.098, -0.015], [-0.04, 0.102, 0.114, -0.015], [0.01, 0.105, 0.118, -0.016],
-        [0.06, 0.102, 0.114, -0.018], [0.1, 0.088, 0.1, -0.02], [0.128, 0.06, 0.072, -0.022], [0.142, 0.02, 0.03, -0.024]], pri);
-  ring([[-0.12, 0.03, 0.05, 0.04], [-0.095, 0.056, 0.066, 0.04], [-0.055, 0.078, 0.078, 0.038], [-0.005, 0.09, 0.084, 0.036],
-        [0.035, 0.088, 0.084, 0.034], [0.062, 0.07, 0.08, 0.032], [0.08, 0.02, 0.064, 0.03]], sec, { sq: 2.5 });
-  // crest ridge over the top
-  superq(m, { c: P(0, 0.118, -0.03), r: [0.009 * S, 0.012 * S, 0.085 * S], e1: 0.5, e2: 0.5, mat: pri, rot: [0.3, 0, 0] });
-  for (const k of [-1, 1]) {
-    superq(m, { c: P(k * 0.036, 0.014, 0.112), r: [0.028 * S, 0.0068 * S, 0.012 * S], e1: 0.2, e2: 0.4, mat: glow, rot: [0, k * 0.4, k * -0.2] });
-    superq(m, { c: P(k * 0.056, -0.045, 0.104), r: [0.0025 * S, 0.042 * S, 0.008 * S], e1: 0.4, e2: 0.5, mat: deep, rot: [0, k * 0.5, k * -0.35] });
-    superq(m, { c: P(k * 0.1, -0.005, -0.005), r: [0.012 * S, 0.042 * S, 0.042 * S], e1: 0.8, e2: 0.9, mat: pri, rot: [0, 0, 0] });
-    superq(m, { c: P(k * 0.106, -0.005, -0.005), r: [0.008 * S, 0.026 * S, 0.026 * S], mat: sec, nu: 18, nv: 8 });
+// Catmull-Rom through keyframes [t, a, b, ...]; returns t -> [a, b, ...]
+function curve(keys) {
+  const n = keys.length;
+  return t => {
+    let i = 0;
+    while (i < n - 2 && t > keys[i + 1][0]) i++;
+    const k0 = keys[Math.max(i - 1, 0)], k1 = keys[i], k2 = keys[i + 1], k3 = keys[Math.min(i + 2, n - 1)];
+    const u = Math.max(0, Math.min(1, (t - k1[0]) / ((k2[0] - k1[0]) || 1))), u2 = u * u, u3 = u2 * u, out = [];
+    for (let j = 1; j < k1.length; j++) {
+      const p0 = k0[j], p1 = k1[j], p2 = k2[j], p3 = k3[j];
+      out.push(0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (3 * p1 - p0 - 3 * p2 + p3) * u3));
+    }
+    return out;
+  };
+}
+
+// A body part along a -> b. keys rows: [t, side radius, front radius, back radius, squareness].
+// th runs round the axis: th = PI/2 faces the front (+az). bump(th, t) swells the surface (pecs, calves).
+function part(a, b, keys, o = {}) {
+  const f = o.frame || frame(a, b), d = sub(b, a);
+  const sec = curve(keys.map(k => (k.length > 4 ? k : [...k, o.sq || 2.2])));
+  const C = t => add(a, mul(d, t));
+  const P = (th, t) => {
+    t = Math.max(0, Math.min(1, t));
+    const [rx, rf, rb, sq] = sec(t), e = 2 / sq, cs = Math.cos(th), sn = Math.sin(th);
+    const k = 1 + (o.bump ? o.bump(th, t) : 0);
+    return add(C(t), add(mul(f.ax, rx * spow(cs, e) * k), mul(f.az, (sn >= 0 ? rf : rb) * spow(sn, e) * k)));
+  };
+  return { P, C, f, len: len(d), r: t => sec(Math.max(0, Math.min(1, t)))[0] };
+}
+const scaleKeys = (keys, s, sx = s) => keys.map(([t, a, b, c, q]) => (q ? [t, a * sx, b * s, c * s, q] : [t, a * sx, b * s, c * s]));
+
+// outward surface normal of a part
+function sN(S, th, t) {
+  const h = 1e-3, p = S.P(th, t), out = sub(p, S.C(t));
+  let n = cross(sub(S.P(th + h, t), S.P(th - h, t)), sub(S.P(th, Math.min(1, t + h)), S.P(th, Math.max(0, t - h))));
+  if (len(n) < 1e-12) n = out;
+  if (dot(n, out) < 0) n = mul(n, -1);
+  return norm(n);
+}
+const on = (S, th, t, lift = 0) => { const n = sN(S, th, t); return { p: add(S.P(th, t), mul(n, lift)), n }; };
+const aim = n => [-Math.asin(Math.max(-1, Math.min(1, n[1]))), Math.atan2(n[0], n[2]), 0];   // superq rot: local +z -> n
+
+// A patch of a part's surface, lifted off by `off`, with bevelled edges that drop back to the surface,
+// so a plate shows its thickness and the dark undersuit shows as a thin seam between plates.
+// u: [u0, u1] or t -> [u0, u1] (omit for a full wrap); t: [t0, t1].
+function patch(m, S, mat, o = {}) {
+  const [t0, t1] = o.t || [0, 1], off = o.off || 0, full = !o.u;
+  const U = typeof o.u === 'function' ? o.u : () => o.u;
+  const nu = o.nu || (full ? 32 : 20), nv = o.nv || Math.max(4, Math.ceil((t1 - t0) * S.len * 90));
+  const rim = off > 0;
+  const ramp = (a, b, e, cnt) => {                    // [param, weight] rows with a bevel at each end
+    const r = [];
+    if (rim) r.push([a, 0], [a + e, 0.82]);
+    const a2 = rim ? a + 2.2 * e : a, b2 = rim ? b - 2.2 * e : b, n = rim ? Math.max(2, Math.round(cnt * (b2 - a2) / (b - a))) : cnt;
+    for (let i = 0; i <= n; i++) r.push([a2 + (b2 - a2) * i / n, 1]);
+    if (rim) r.push([b - e, 0.82], [b, 0]);
+    return r;
+  };
+  const rows = ramp(t0, t1, Math.min(0.12 * (t1 - t0), 0.0032 / S.len), nv);
+  let cols;
+  if (full) { cols = []; for (let j = 0; j <= nu; j++) cols.push([j / nu, 1]); }
+  else {
+    const [a, b] = U((t0 + t1) / 2), arc = Math.abs(b - a) * S.r((t0 + t1) / 2) || 0.01;
+    cols = ramp(0, 1, Math.min(0.12, 0.0032 / arc), nu);
   }
-  superq(m, { c: P(0, -0.078, 0.11), r: [0.026 * S, 0.0025 * S, 0.01 * S], e1: 0.3, e2: 0.4, mat: deep });
-  superq(m, { c: P(0, -0.03, 0.12), r: [0.003 * S, 0.035 * S, 0.008 * S], e1: 0.4, e2: 0.5, mat: deep });
-  return P(0.036, 0.014, 0.124);
+  const B = [], Q = rows.map(([t, wt]) => {
+    const [u0, u1] = full ? [0, 2 * PI] : U(t), nrow = [];
+    const row = cols.map(([s, ws]) => {
+      const th = u0 + (u1 - u0) * s, n = sN(S, th, t);
+      nrow.push(n);
+      return add(S.P(th, t), mul(n, off * Math.min(wt, ws)));
+    });
+    B.push(nrow);
+    return row;
+  });
+  const nc = cols.length, N = Q.map((row, i) => row.map((q, j) => {
+    const jl = full ? (j - 1 + nu) % nu : Math.max(j - 1, 0), jr = full ? (j + 1) % nu : Math.min(j + 1, nc - 1);
+    const il = Math.max(i - 1, 0), ir = Math.min(i + 1, Q.length - 1);
+    let n = cross(sub(row[jr], row[jl]), sub(Q[ir][j], Q[il][j]));
+    if (len(n) < 1e-12) n = B[i][j];
+    if (dot(n, B[i][j]) < 0) n = mul(n, -1);
+    return norm(n);
+  }));
+  m.grid(Q, N, mat);
+}
+
+// ---------------------------------------------------------------
+//  Paint layouts: which colour each armour zone takes.
+//  p = primary, s = secondary, d = darker primary, k = undersuit, or a hex colour.
+// ---------------------------------------------------------------
+const SCHEMES = {
+  classic: { face: 's', bicep: 's', thigh: 's', back: 'd', belt: 'd', neck: 'd', pelvis: 'd' },          // Mk III-style: gold face, biceps and thighs
+  trim:    { face: 's', knee: 's', cuff: 's', collar: 's', belt: 's', panel: 's', back: 'd', neck: 'd' },
+  mono:    { face: 's', back: 'd', belt: 'd', neck: 'd', knee: 's', cuff: 's' },
+};
+
+// The helmet: a head-shaped shell with the faceplate fitted over its front. Returns the eye position.
+function ironHead(m, c, S, mat) {
+  const H = part(add(c, [0, -0.11 * S, 0]), add(c, [0, 0.165 * S, 0]), [
+    [0, 0.03, 0.04, 0.03], [0.04, 0.058, 0.084, 0.06], [0.15, 0.076, 0.104, 0.084], [0.32, 0.088, 0.114, 0.1],
+    [0.48, 0.095, 0.116, 0.112], [0.62, 0.098, 0.114, 0.12], [0.76, 0.092, 0.103, 0.115], [0.88, 0.074, 0.084, 0.096],
+    [0.96, 0.045, 0.05, 0.06], [1, 0.004, 0.005, 0.006],
+  ].map(([t, a, b, d]) => [t, a * S, b * S, d * S, 2.35]));
+  patch(m, H, mat.cranium, { nv: 30 });
+  const hw = curve([[0.03, 0.42], [0.15, 0.74], [0.32, 0.92], [0.5, 1.04], [0.62, 1.0], [0.7, 0.66], [0.8, 0.05]]);
+  patch(m, H, mat.face, { t: [0.03, 0.8], u: t => { const w = hw(t)[0]; return [FRONT - w, FRONT + w]; }, off: 0.005 * S, nu: 26, nv: 34 });
+  let eye;
+  for (const k of [-1, 1]) {
+    const e = on(H, FRONT - k * 0.37, 0.485, 0.0075 * S), re = aim(e.n);
+    superq(m, { c: e.p, r: [0.026 * S, 0.0052 * S, 0.0042 * S], e1: 0.22, e2: 0.3, mat: mat.glow, rot: [re[0], re[1], k * 0.26] });
+    if (k === 1) eye = e.p;
+    const q = on(H, FRONT - k * 0.47, 0.28, 0.0062 * S), rq = aim(q.n);              // cheek lines
+    superq(m, { c: q.p, r: [0.0018 * S, 0.022 * S, 0.003 * S], e1: 0.3, e2: 0.4, mat: mat.deep, rot: [rq[0], rq[1], -k * 0.2] });
+    const a = on(H, k > 0 ? 0 : PI, 0.5, 0.003 * S);                                   // ear discs
+    superq(m, { c: a.p, r: [0.006 * S, 0.03 * S, 0.03 * S], e1: 0.9, e2: 0.35, mat: mat.ear, nu: 20, nv: 10 });
+  }
+  const mo = on(H, FRONT, 0.19, 0.0064 * S);                                              // mouth slit
+  superq(m, { c: mo.p, r: [0.026 * S, 0.0024 * S, 0.003 * S], e1: 0.3, e2: 0.4, mat: mat.deep, rot: aim(mo.n) });
+  return eye;
 }
 
 function suitModel(L) {
-  if (L.build === 'hulk') return hulkbuster(L);
+  if (L.build === 'hulk' || L.build === 'bulk') return hulkbuster(L);
   const m = new Mesh();
-  const W = BUILD_W[L.build] || 1, T = L.skel ? 0.7 : 1;
-  const rough = L.helm === 'box';
-  const pri = MAT(paint(L.p), rough ? 0.85 : 0.7, rough ? 0.3 : 0.9);
-  const sec = MAT(paint(L.s), rough ? 0.85 : 0.85, rough ? 0.3 : 0.92);
-  const priD = MAT(tone(paint(L.p), -0.22), pri.metal, pri.gloss);
-  const under = MAT('#24262c', 0.85, 0.55), deep = MAT('#101115', 0.6, 0.4), chrome = MAT('#b8bec6', 1, 0.95);
+  const rough = L.helm === 'box', OFF = rough ? 1.6 : 1;    // Mk I: thick, crude plating
+  const W = BUILD_W[L.build] || 1, WL = (0.5 + 0.5 * W) * (rough ? 1.12 : 1);   // W widens the frame, WL thickens the limbs
+  const pri = MAT(paint(L.p), rough ? 0.85 : 0.72, rough ? 0.3 : 0.9);
+  const sec = MAT(paint(L.s), 0.85, rough ? 0.3 : 0.92);
+  const priD = MAT(tone(paint(L.p), -0.25), pri.metal, pri.gloss);
+  const under = MAT('#1d1f24', 0.85, 0.5), deep = MAT('#0c0d10', 0.6, 0.4), chrome = MAT('#b8bec6', 1, 0.95);
   const glow = MAT(L.v || GLOW, 0, 0, 1), nanoGlow = MAT(tone(L.v || GLOW, -0.35), 0, 0, 1);
-  const X = x => x * W;
+  const scheme = SCHEMES[L.scheme || 'classic'], zm = {};
+  const Z = zone => {
+    if (zm[zone]) return zm[zone];
+    const v = (L.z && L.z[zone]) || scheme[zone] || 'p';
+    return (zm[zone] = v === 'p' ? pri : v === 's' ? sec : v === 'd' ? priD : v === 'k' ? under
+      : MAT(paint(v), 0.85, rough ? 0.3 : 0.92));
+  };
+  // a plate in a zone; the Bones suit keeps only thin ribs of each plate
+  const plate = (S, zone, o) => {
+    o = { ...o, off: (o.off || 0.008) * OFF };
+    if (!L.skel) return patch(m, S, Z(zone), o);
+    const [a, b] = o.t || [0, 1], n = Math.max(1, Math.round((b - a) * S.len / 0.055));
+    for (let i = 0; i < n; i++) { const s = a + (b - a) * i / n; patch(m, S, Z(zone), { ...o, t: [s, s + (b - a) / n * 0.38] }); }
+  };
 
-  // ---- torso: undersuit, then plates ----
-  const torso = [
-    [0.86, 0.095, 0.07, 0], [0.92, 0.14, 0.095, 0], [1.0, 0.152, 0.1, 0], [1.06, 0.138, 0.094, 0.002], [1.14, 0.127, 0.092, 0.006],
-    [1.24, 0.136, 0.1, 0.01], [1.34, 0.168, 0.115, 0.012], [1.42, 0.202, 0.128, 0.012], [1.5, 0.216, 0.13, 0.008],
-    [1.57, 0.21, 0.12, 0], [1.62, 0.16, 0.095, -0.005], [1.665, 0.065, 0.058, -0.008],
-  ].map(([y, rx, rz, dz]) => node([0, y, 0], X(rx), rz, dz));
-  sweep(m, torso, under, { sq: 2.3 });
-  shell(m, torso, 0, 3.1, pri, { s: 1.06, sq: 2.4 });                     // pelvis + hips
-  shell(m, torso, 3.1, 3.5, sec, { s: 1.08, sq: 2.4 });                   // belt
+  // ---- torso ----
+  const y0 = 0.8, yL = 0.88, ty = y => (y - y0) / yL;
+  const TO = part([0, y0, 0], [0, y0 + yL, 0], scaleKeys([
+    [ty(0.8), 0.03, 0.03, 0.03], [ty(0.84), 0.1, 0.075, 0.085], [ty(0.9), 0.152, 0.094, 0.11], [ty(0.98), 0.158, 0.097, 0.106],
+    [ty(1.05), 0.142, 0.097, 0.094], [ty(1.12), 0.13, 0.099, 0.089], [ty(1.2), 0.138, 0.106, 0.091], [ty(1.28), 0.16, 0.12, 0.096],
+    [ty(1.36), 0.188, 0.133, 0.102], [ty(1.44), 0.204, 0.138, 0.107], [ty(1.51), 0.208, 0.131, 0.108], [ty(1.57), 0.196, 0.11, 0.104],
+    [ty(1.62), 0.168, 0.094, 0.096], [ty(1.665), 0.112, 0.082, 0.084], [ty(1.69), 0.04, 0.04, 0.04],
+  ], 1, W), {
+    sq: 2.35,
+    bump: (th, t) => {
+      const y = y0 + t * yL;
+      return 0.08 * (G(th - (FRONT + 0.5), 0.42) + G(th - (FRONT - 0.5), 0.42)) * G(y - 1.45, 0.075)    // pecs
+        - 0.03 * G(th - FRONT, 0.14) * G(y - 1.42, 0.11)                                                // sternum line
+        + 0.05 * (G(th - (BACK + 0.5), 0.4) + G(th - (BACK - 0.5), 0.4)) * G(y - 1.47, 0.08);          // shoulder blades
+    },
+  });
+  patch(m, TO, under, { nv: 70 });
+  const span = (y1, y2) => [ty(y1), ty(y2)];
+  const fr = (a, b) => [FRONT + a, FRONT + b];
+  const chestW = curve([[ty(1.3), 1.32], [ty(1.45), 1.45], [ty(1.56), 1.32], [ty(1.61), 0.92]]);
   if (L.skel) {
-    for (let t = 4.2; t < 10; t += 0.7) shell(m, torso, t, t + 0.25, pri, { s: 1.05, sq: 2.4 });
+    plate(TO, 'chest', { t: span(1.3, 1.61), u: t => { const w = chestW(t)[0]; return [FRONT - w, FRONT + w]; } });
   } else {
-    shell(m, torso, 5.4, 10.45, pri, { s: 1.06, sq: 2.4 });              // chest + back plate
-    for (const k of [-1, 1]) {
-      superq(m, { c: [k * X(0.084), 1.47, 0.066], r: [X(0.096), 0.07, 0.078], e1: 0.55, e2: 0.6, mat: pri, rot: [0.1, k * 0.18, k * -0.08] });
-      superq(m, { c: [k * X(0.112), 1.185, 0.012], r: [X(0.05), 0.105, 0.088], e1: 0.45, e2: 0.6, mat: pri, rot: [0, k * 0.35, k * 0.1] });  // obliques
-      for (let r = 0; r < 3; r++)                                             // six-pack ab plates
-        superq(m, { c: [k * 0.044, 1.1 + r * 0.068, 0.084 + r * 0.004], r: [0.042, 0.031, 0.034], e1: 0.32, e2: 0.4, mat: sec, rot: [-0.08, k * 0.32, 0] });
-    }
-    superq(m, { c: [0, 0.915, 0.075], r: [X(0.05), 0.055, 0.035], e1: 0.45, e2: 0.6, mat: priD, rot: [-0.3, 0, 0] });
+    plate(TO, 'chest', { t: span(1.3, 1.61), u: t => { const w = chestW(t)[0]; return [FRONT - w, FRONT + w]; }, nu: 40 });
   }
-  superq(m, { c: [0, 1.43, -0.11], r: [X(0.12), 0.12, 0.05], e1: 0.35, e2: 0.5, mat: priD });       // back pack
-  for (const k of [-1, 1]) superq(m, { c: [k * X(0.06), 1.37, -0.155], r: [0.026, 0.055, 0.018], e1: 0.4, e2: 0.6, mat: under });
+  plate(TO, 'back', { t: span(1.27, 1.62), u: [BACK - 1.42, BACK + 1.42], nu: 30 });
+  for (const k of [-1, 1]) {
+    plate(TO, 'back', { t: span(1.36, 1.56), u: k > 0 ? [BACK + 0.14, BACK + 0.68] : [BACK - 0.68, BACK - 0.14], off: 0.017 });  // flight flaps
+    plate(TO, 'side', { t: span(1.075, 1.295), u: k > 0 ? fr(0.95, 1.78) : fr(-1.78, -0.95) });
+    plate(TO, 'hip', { t: span(0.875, 0.99), u: k > 0 ? fr(0.62, 1.9) : fr(-1.9, -0.62) });
+  }
+  // abdomen: horizontal bands, each a little narrower going down
+  plate(TO, 'abs', { t: span(1.232, 1.3), u: fr(-0.9, 0.9), nu: 26 });
+  plate(TO, 'abs', { t: span(1.164, 1.226), u: fr(-0.84, 0.84), nu: 26 });
+  plate(TO, 'abs', { t: span(1.096, 1.158), u: fr(-0.78, 0.78), nu: 26 });
+  plate(TO, 'back', { t: span(1.075, 1.26), u: [BACK - 1.32, BACK + 1.32] });
+  plate(TO, 'belt', { t: span(1.0, 1.068), off: 0.009 });
+  plate(TO, 'pelvis', { t: span(0.82, 0.99), u: fr(-0.56, 0.56) });
+  plate(TO, 'pelvis', { t: span(0.84, 0.99), u: [BACK - 1.05, BACK + 1.05] });
+  plate(TO, 'collar', { t: span(1.615, 1.68), off: 0.006 });
 
-  // ---- arc reactor ----
-  const cz = 0.148, cy = 1.465;
+  // ---- arc reactor, set into the chest plate ----
+  const cy = 1.455, rc = on(TO, FRONT, ty(cy), 0.008 * OFF), cz = rc.p[2];
   if (L.core === 'tri') {
-    cyl(m, [0, cy, cz - 0.03], [0, cy, cz], 0.058, chrome, { nu: 3, flip: true });
-    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.005], 0.042, glow, { nu: 3, flip: true });
+    cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.002], 0.06, chrome, { nu: 3, flip: true });
+    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], 0.044, glow, { nu: 3, flip: true });
   } else if (L.core === 'hex') {
-    cyl(m, [0, cy, cz - 0.03], [0, cy, cz], 0.05, chrome, { nu: 6 });
-    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.005], 0.036, glow, { nu: 6 });
+    cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.002], 0.05, chrome, { nu: 6 });
+    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], 0.036, glow, { nu: 6 });
   } else {
-    const r = L.core === 'big' ? 0.075 : 0.04;
-    cyl(m, [0, cy, cz - 0.03], [0, cy, cz], r + 0.016, chrome, { nu: 32 });
-    cyl(m, [0, cy, cz - 0.02], [0, cy, cz + 0.002], r + 0.006, deep, { nu: 32 });
-    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.005], r, glow, { nu: 32 });
+    const r = L.core === 'big' ? 0.07 : 0.04;
+    cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.003], r + 0.014, chrome, { nu: 32 });
+    cyl(m, [0, cy, cz - 0.02], [0, cy, cz + 0.004], r + 0.005, deep, { nu: 32 });
+    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], r, glow, { nu: 32 });
   }
-  m.anchors.core = [0, cy, cz + 0.005];
+  m.anchors.core = [0, cy, cz + 0.006];
 
-  // ---- neck, collar, helmet ----
-  sweep(m, [node([0, 1.6, -0.01], 0.055, 0.055), node([0, 1.71, 0], 0.046, 0.05)], under);
-  for (const k of [-1, 1]) superq(m, { c: [k * X(0.1), 1.615, -0.01], r: [X(0.075), 0.03, 0.078], e1: 0.55, e2: 0.7, mat: pri, rot: [0, 0, k * -0.3] });
-  if (L.helm === 'box') {
-    superq(m, { c: [0, 1.785, 0], r: [0.112, 0.15, 0.128], e1: 0.22, e2: 0.28, mat: pri });
-    superq(m, { c: [0, 1.805, 0.122], r: [0.05, 0.008, 0.012], e1: 0.3, e2: 0.4, mat: MAT('#ffe9b0', 0, 0, 1) });
-    for (const k of [-1, 1]) for (const y of [1.7, 1.86]) superq(m, { c: [k * 0.085, y, 0.124], r: [0.008, 0.008, 0.008], mat: under, nu: 10, nv: 6 });
-    for (let i = 0; i < 3; i++) superq(m, { c: [0, 1.7 + i * 0.022, 0.127], r: [0.05, 0.004, 0.006], e1: 0.3, e2: 0.5, mat: deep });
-    m.anchors.eye = [0.03, 1.805, 0.135];
+  // ---- neck and helmet ----
+  const NK = part([0, 1.6, -0.014], [0, 1.705, 0.0], [[0, 0.075, 0.075, 0.075], [0.5, 0.064, 0.066, 0.066], [1, 0.062, 0.064, 0.062]]);
+  patch(m, NK, under);
+  plate(NK, 'neck', { t: [0.42, 0.58], off: 0.005 }); plate(NK, 'neck', { t: [0.64, 0.8], off: 0.005 });
+  if (rough) {
+    const hc = [0, 1.815, 0.0];
+    superq(m, { c: hc, r: [0.112, 0.148, 0.128], e1: 0.22, e2: 0.28, mat: pri });
+    superq(m, { c: add(hc, [0, 0.02, 0.122]), r: [0.05, 0.008, 0.012], e1: 0.3, e2: 0.4, mat: MAT('#ffe9b0', 0, 0, 1) });
+    for (const k of [-1, 1]) for (const y of [-0.085, 0.075]) superq(m, { c: add(hc, [k * 0.085, y, 0.124]), r: [0.008, 0.008, 0.008], mat: under, nu: 10, nv: 6 });
+    for (let i = 0; i < 3; i++) superq(m, { c: add(hc, [0, -0.085 + i * 0.022, 0.127]), r: [0.05, 0.004, 0.006], e1: 0.3, e2: 0.5, mat: deep });
+    m.anchors.eye = add(hc, [0.03, 0.02, 0.135]);
   } else {
-    m.anchors.eye = helmet(m, [0, 1.785, 0], 1, pri, sec, glow, deep);
+    m.anchors.eye = ironHead(m, [0, 1.781, 0.018], L.build === 'slim' ? 1.06 : 1.1, { cranium: Z('cranium'), face: Z('face'), ear: Z('ear'), glow, deep });
   }
 
-  // ---- arms: undersuit sleeve, shoulder caps, bicep and gauntlet plates ----
+  // ---- arms (relaxed A-pose) ----
   for (const k of [-1, 1]) {
-    const arm = [
-      node([k * X(0.2), 1.56, -0.005], 0.058, 0.062), node([k * X(0.245), 1.505, -0.01], 0.061 * T, 0.066 * T),
-      node([k * X(0.258), 1.4, -0.016], 0.057 * T, 0.061 * T), node([k * X(0.266), 1.3, -0.02], 0.049 * T, 0.052 * T),
-      node([k * X(0.27), 1.245, -0.02], 0.043, 0.045), node([k * X(0.276), 1.19, -0.006], 0.046 * T, 0.049 * T),
-      node([k * X(0.282), 1.11, 0.01], 0.053 * T, 0.055 * T), node([k * X(0.288), 1.03, 0.024], 0.043 * T, 0.045 * T),
-      node([k * X(0.29), 0.985, 0.03], 0.035, 0.039),
-    ];
-    sweep(m, arm, under);
-    const fx = L.skel ? 0.78 : 1;
-    superq(m, { c: [k * X(0.232), 1.575, 0], r: [X(0.082) * fx, 0.058, 0.092 * fx], e1: 0.75, e2: 0.8, mat: pri, rot: [0, 0, k * -0.42] });
-    superq(m, { c: [k * X(0.258), 1.515, 0], r: [X(0.07) * fx, 0.052, 0.082 * fx], e1: 0.7, e2: 0.8, mat: pri, rot: [0, 0, k * -0.2] });
-    if (!L.skel) {
-      shell(m, arm, 1.5, 3.55, pri, { s: 1.08 });
-      shell(m, arm, 4.55, 7.6, pri, { s: 1.09 });
-      shell(m, arm, 7.6, 8.0, sec, { s: 1.1 });                                    // wrist cuff
-      superq(m, { c: add(at(arm, 3.9).p, [0, 0, -0.035]), r: [0.035, 0.04, 0.022], e1: 0.5, e2: 0.6, mat: sec });  // elbow guard
-      superq(m, { c: add(at(arm, 6.2).p, [k * -0.045, 0, 0.012]), r: [0.012, 0.06, 0.03], e1: 0.4, e2: 0.6, mat: sec, rot: [0, 0, k * 0.05] });  // inner forearm panel
+    const X = x => k * x * W, outer = k > 0 ? PI : 0;   // the limb frames put th = 0 towards -x
+    const Sh = [X(0.205), 1.535, -0.012], El = [X(0.274), 1.218, -0.03], Wr = [X(0.326), 0.952, 0.012];
+    const big = L.arms === 'hammer' || (L.arms === 'left' && k > 0), fa = big ? 1.8 : 1;
+    const UA = part(add(Sh, [0, 0.04, 0]), El, scaleKeys([[0, 0.062, 0.064, 0.064], [0.2, 0.064, 0.067, 0.064], [0.55, 0.057, 0.063, 0.057], [0.85, 0.05, 0.052, 0.05], [1, 0.046, 0.047, 0.046]], WL));
+    patch(m, UA, under);
+    plate(UA, 'bicep', { t: [0.18, 0.84], off: 0.007 });
+    superq(m, { c: El, r: [0.047 * WL, 0.047 * WL, 0.047 * WL], mat: under });
+    const D = part([X(0.16), 1.63, -0.012], [X(0.292), 1.44, -0.012], scaleKeys([[0, 0.02, 0.02, 0.02], [0.12, 0.058, 0.068, 0.068], [0.36, 0.083, 0.095, 0.093], [0.66, 0.081, 0.091, 0.089], [0.9, 0.063, 0.07, 0.068], [1, 0.035, 0.04, 0.04]], WL));
+    patch(m, D, under);
+    plate(D, 'shoulder', { t: [0.05, 0.42], off: 0.006 });
+    plate(D, 'shoulder', { t: [0.44, 0.7], off: 0.01 });
+    plate(D, 'shoulder', { t: [0.72, 0.97], off: 0.013 });
+    const FA = part(El, Wr, scaleKeys([[0, 0.048, 0.05, 0.05], [0.15, 0.058, 0.06, 0.062], [0.45, 0.056, 0.058, 0.058], [0.8, 0.05, 0.05, 0.05], [1, 0.045, 0.045, 0.045]], WL * fa), { sq: big ? 3 : 2.4 });
+    patch(m, FA, under);
+    plate(FA, 'forearm', { t: [0.07, 0.84], off: 0.008 });
+    plate(FA, 'cuff', { t: [0.86, 0.995], off: 0.011 });
+    plate(FA, 'panel', { t: [0.22, 0.72], u: [outer - 0.55, outer + 0.55], off: 0.015 });
+    const eg = on(UA, BACK, 0.97, 0.012);                                                     // elbow guard
+    superq(m, { c: eg.p, r: [0.034 * WL, 0.04, 0.016], e1: 0.5, e2: 0.6, mat: Z('forearm'), rot: aim(eg.n) });
+    // hand: palm, curled fingers, thumb, repulsor
+    const down = norm(add(norm(sub(Wr, El)), [0, -1, 0])), Hb = add(Wr, mul(down, 0.11)), inward = [-k, 0, 0];
+    const PA = part(Wr, Hb, scaleKeys([[0, 0.03, 0.04, 0.04], [0.45, 0.027, 0.048, 0.046], [1, 0.022, 0.044, 0.042]], WL * 1.12 * Math.sqrt(fa)), { sq: 3 });
+    patch(m, PA, Z('glove'));
+    for (let i = 0; i < 4; i++) {
+      const b0 = add(Hb, [0, 0.008, 0.034 - i * 0.0225]);
+      const b1 = add(b0, add(mul(down, 0.05), mul(inward, 0.01)));
+      const b2 = add(b1, add(mul(down, 0.037 - i * 0.003), mul(inward, 0.022)));
+      limb(m, b0, b1, [[0, 0.012, 0.011], [1, 0.011, 0.0105]], Z('glove'));
+      limb(m, b1, b2, [[0, 0.0105, 0.01], [1, 0.0085, 0.008]], Z('glove'));
     }
-    const wr = arm[8].p, palm = add(wr, [k * 0.002, -0.062, 0.008]);
-    superq(m, { c: palm, r: [X(0.024), 0.04, 0.04], e1: 0.45, e2: 0.55, mat: pri });
-    superq(m, { c: add(palm, [0, -0.054, 0.012]), r: [X(0.022), 0.038, 0.034], e1: 0.5, e2: 0.5, mat: under, rot: [0.3, 0, 0] });
-    for (let f = 0; f < 3; f++) superq(m, { c: add(palm, [0, -0.04 - f * 0.018, 0.028 + f * 0.004]), r: [X(0.023), 0.006, 0.014], e1: 0.5, e2: 0.5, mat: pri });
-    superq(m, { c: add(palm, [k * -0.018, -0.014, 0.034]), r: [0.011, 0.026, 0.012], e1: 0.5, e2: 0.6, mat: pri, rot: [0.2, 0, k * 0.4] });
-    superq(m, { c: add(palm, [k * X(-0.025), 0.002, 0.008]), r: [0.004, 0.016, 0.016], mat: glow, rot: [0, k * 0.45, 0], nu: 18, nv: 10 });
-    if (k === 1) m.anchors.palm = add(palm, [-0.03 * W, 0, 0.012]);
+    const t0 = add(Wr, add(mul(down, 0.034), [0, 0, 0.042]));
+    limb(m, t0, add(t0, [-k * 0.014, -0.046, 0.018]), [[0, 0.013, 0.012], [1, 0.009, 0.009]], Z('glove'));
+    const pg = add(add(Wr, mul(down, 0.058)), mul(inward, 0.027 * WL));
+    superq(m, { c: pg, r: [0.004, 0.018, 0.018], mat: glow, nu: 18, nv: 10 });
+    if (k === 1) m.anchors.palm = pg;
     if (L.claws) for (let i = -1; i <= 1; i++) {
-      const base = add(palm, [i * 0.016, -0.09, 0.01]);
-      limb(m, base, add(base, [k * 0.02 + i * 0.012, -0.3, 0.06]), [[0, 0.008, 0.012], [0.7, 0.006, 0.009], [1, 0.001, 0.002]], sec, { caps: false });
+      const base = add(Hb, [0, 0, i * 0.018]);
+      limb(m, base, add(base, [k * 0.02, -0.3, 0.06 + i * 0.03]), [[0, 0.008, 0.012], [0.7, 0.006, 0.009], [1, 0.001, 0.002]], sec, { caps: false });
     }
-    if (L.nano) shell(m, arm, 5.9, 6.0, nanoGlow, { s: 1.12 });
+    if (L.nano) patch(m, FA, nanoGlow, { t: [0.5, 0.51], off: 0.0115 });
   }
 
-  // ---- legs: undersuit, thigh and shin plates, knee and shin guards, boots ----
+  // ---- legs ----
   for (const k of [-1, 1]) {
-    const leg = [
-      node([k * X(0.088), 0.97, 0], 0.086, 0.09), node([k * X(0.098), 0.88, 0.006], 0.096 * T, 0.102 * T),
-      node([k * X(0.104), 0.75, 0.012], 0.086 * T, 0.09 * T), node([k * X(0.108), 0.62, 0.01], 0.068 * T, 0.072 * T),
-      node([k * X(0.11), 0.53, 0.012], 0.055, 0.059), node([k * X(0.113), 0.45, -0.006], 0.06 * T, 0.068 * T),
-      node([k * X(0.115), 0.36, -0.012], 0.062 * T, 0.072 * T), node([k * X(0.118), 0.24, -0.006], 0.05 * T, 0.055 * T),
-      node([k * X(0.12), 0.13, -0.005], 0.042, 0.046),
-    ];
-    sweep(m, leg, under);
-    if (!L.skel) {
-      shell(m, leg, 0.3, 3.55, pri, { s: 1.07 });
-      shell(m, leg, 4.5, 7.7, pri, { s: 1.08 });
-      superq(m, { c: add(at(leg, 5.9).p, [0, 0, 0.062]), r: [X(0.034), 0.11, 0.022], e1: 0.4, e2: 0.6, mat: sec, rot: [-0.05, 0, 0] });                   // shin guard
-    }
-    superq(m, { c: add(leg[4].p, [0, 0.01, 0.054]), r: [X(0.048), 0.058, 0.03], e1: 0.55, e2: 0.6, mat: sec });                                            // knee cap
-    const ank = leg[8].p, x = ank[0];
-    sweep(m, [node([x, 0.075, -0.05], 0.062, X(0.05)), node([x, 0.07, 0.03], 0.062, X(0.056)), node([x, 0.055, 0.11], 0.046, X(0.05)), node([x, 0.04, 0.165], 0.028, X(0.032))], pri, { sq: 2.6 });   // boot (runs front-to-back, so radii are height, width)
-    superq(m, { c: [x, 0.012, 0.05], r: [X(0.058), 0.012, 0.14], e1: 0.3, e2: 0.6, mat: under });
-    superq(m, { c: [x, 0.004, -0.02], r: [0.028, 0.004, 0.036], mat: glow, nu: 18, nv: 8 });
-    if (k === -1) m.anchors.foot = [x, 0.03, 0.17];
-    if (L.nano) shell(m, leg, 6.4, 6.5, nanoGlow, { s: 1.12 });
+    const X = x => k * x * W, outer = k > 0 ? PI : 0, os = k > 0 ? 1 : -1;
+    const H0 = [X(0.096), 0.975, 0], K = [X(0.108), 0.535, 0.012], A = [X(0.118), 0.108, -0.014];
+    const TH = part(H0, K, scaleKeys([[0, 0.104, 0.106, 0.112], [0.15, 0.108, 0.112, 0.11], [0.45, 0.097, 0.103, 0.096], [0.8, 0.074, 0.08, 0.07], [1, 0.061, 0.067, 0.06]], WL));
+    patch(m, TH, under);
+    const tu = os > 0 ? [FRONT - 0.85, FRONT + 1.95] : [FRONT - 1.95, FRONT + 0.85];       // front and outer thigh
+    plate(TH, 'thigh', { t: [0.05, 0.3], u: tu, nu: 24 });
+    plate(TH, 'thigh', { t: [0.32, 0.86], u: tu, nu: 24 });
+    plate(TH, 'thighBack', { t: [0.08, 0.86], u: os > 0 ? [FRONT + 2.01, FRONT + 2 * PI - 0.91] : [FRONT + 0.91, FRONT + 2 * PI - 2.01] });
+    superq(m, { c: K, r: [0.058 * WL, 0.058 * WL, 0.058 * WL], mat: under });
+    superq(m, { c: add(K, [0, -0.004, 0.063 * WL + 0.01 * OFF]), r: [0.042 * WL, 0.05, 0.022], e1: 0.85, e2: 0.8, mat: Z('knee'), rot: [-0.12, 0, 0] });
+    const SH = part(add(K, [0, 0.02, 0]), A, scaleKeys([[0, 0.064, 0.068, 0.066], [0.15, 0.066, 0.065, 0.078], [0.32, 0.072, 0.066, 0.094], [0.52, 0.066, 0.061, 0.079], [0.78, 0.053, 0.054, 0.057], [1, 0.045, 0.048, 0.048]], WL));
+    patch(m, SH, under);
+    plate(SH, 'shin', { t: [0.1, 0.9], u: [FRONT - 1.45, FRONT + 1.45], nu: 24 });
+    plate(SH, 'calf', { t: [0.1, 0.84], u: [FRONT + 1.52, FRONT + 2 * PI - 1.52] });
+    plate(SH, 'boot', { t: [0.9, 1], off: 0.01 });
+    const fx = A[0];
+    const FT = part([fx, 0.05, -0.085], [fx, 0.045, 0.205], scaleKeys([[0, 0.03, 0.035, 0.045, 2.6], [0.1, 0.046, 0.062, 0.05, 3.4], [0.35, 0.05, 0.072, 0.05, 3.4], [0.6, 0.05, 0.05, 0.05, 3.4], [0.85, 0.043, 0.032, 0.045, 3], [0.96, 0.024, 0.016, 0.04, 2.6], [1, 0.004, 0.003, 0.012, 2.2]], 1, WL),
+      { frame: { ax: [1, 0, 0], ay: [0, 0, 1], az: [0, 1, 0] } });
+    patch(m, FT, under);
+    plate(FT, 'boot', { t: [0.05, 0.53], u: [-0.3, PI + 0.3] });
+    plate(FT, 'boot', { t: [0.56, 0.99], u: [-0.3, PI + 0.3] });
+    superq(m, { c: [fx, 0.002, -0.02], r: [0.026, 0.004, 0.034], mat: glow, nu: 18, nv: 8 });
+    if (k === -1) m.anchors.foot = [fx, 0.03, 0.2];
+    if (L.nano) { patch(m, SH, nanoGlow, { t: [0.5, 0.51], off: 0.0115 }); patch(m, TH, nanoGlow, { t: [0.55, 0.56], off: 0.0115 }); }
   }
-  if (L.nano) shell(m, torso, 4.6, 4.7, nanoGlow, { s: 1.12, sq: 2.4 });
+  if (L.nano) patch(m, TO, nanoGlow, { t: span(1.31, 1.316), off: 0.0125 });
   return m;
 }
 
-// Hulkbuster: a separate frame, much taller and wider, with a small hunched head
+// Hulkbuster (and Igor, build 'bulk'): a separate frame, much taller and wider, with huge rounded
+// shoulders, a small head set low between them, long arms with massive forearms, and thick legs
 function hulkbuster(L) {
-  const m = new Mesh();
-  const pri = MAT(paint(L.p), 0.7, 0.88), sec = MAT(paint(L.s), 0.85, 0.9), priD = MAT(tone(paint(L.p), -0.3), 0.7, 0.85);
-  const joint = MAT('#2a2c31', 0.9, 0.55), deep = MAT('#111216', 0.6, 0.4), glow = MAT(GLOW, 0, 0, 1);
+  const m = new Mesh(), igor = L.build === 'bulk';
+  const pri = MAT(paint(L.p), 0.72, 0.88), sec = MAT(paint(L.s), 0.85, 0.9), priD = MAT(tone(paint(L.p), -0.28), 0.72, 0.85);
+  const joint = MAT('#202227', 0.9, 0.5), deep = MAT('#0e0f12', 0.6, 0.4), glow = MAT(L.v || GLOW, 0, 0, 1);
+  const pl = (S, mat, o) => patch(m, S, mat, { off: 0.014, ...o });
 
-  loft(m, [[1.12, 0.26, 0.2], [1.2, 0.33, 0.24], [1.3, 0.36, 0.26]].map(([y, rx, rz]) => ({ c: [0, y, 0], rx, rz })), priD, { sq: 2.6 });
-  for (let i = 0; i < 3; i++) superq(m, { c: [0, 1.36 + i * 0.1, 0.05], r: [0.3 + i * 0.02, 0.045, 0.2], e1: 0.3, e2: 0.6, mat: sec });
-  loft(m, [[1.3, 0.3, 0.22], [1.62, 0.34, 0.24]].map(([y, rx, rz]) => ({ c: [0, y, -0.01], rx, rz })), joint);
-  const chest = [[1.6, 0.42, 0.28], [1.75, 0.5, 0.32], [1.92, 0.54, 0.33], [2.08, 0.55, 0.32], [2.2, 0.48, 0.28], [2.28, 0.3, 0.2]];
-  loft(m, chest.map(([y, rx, rz]) => ({ c: [0, y, -0.02], rx, rz: rz * 0.88 })), pri, { sq: 4 });
-  for (const k of [-1, 1]) superq(m, { c: [k * 0.2, 1.93, 0.12], r: [0.22, 0.16, 0.2], e1: 0.4, e2: 0.5, mat: pri, rot: [0.08, 0, k * -0.1] });
-  superq(m, { c: [0, 1.95, -0.25], r: [0.4, 0.3, 0.12], e1: 0.3, e2: 0.5, mat: priD });
-  cyl(m, [0, 1.94, 0.3], [0, 1.94, 0.345], 0.1, deep);
-  cyl(m, [0, 1.94, 0.32], [0, 1.94, 0.352], 0.078, glow);
-  m.anchors.core = [0, 1.94, 0.352];
+  // torso
+  const y0 = 1.02, yL = 1.36, ty = y => (y - y0) / yL;
+  const TO = part([0, y0, 0], [0, y0 + yL, 0], [
+    [ty(1.02), 0.12, 0.1, 0.1], [ty(1.08), 0.3, 0.22, 0.24], [ty(1.2), 0.33, 0.25, 0.25], [ty(1.32), 0.31, 0.25, 0.23],
+    [ty(1.48), 0.36, 0.29, 0.25], [ty(1.66), 0.46, 0.34, 0.28], [ty(1.86), 0.53, 0.37, 0.31], [ty(2.04), 0.54, 0.36, 0.32],
+    [ty(2.2), 0.48, 0.3, 0.3], [ty(2.3), 0.34, 0.22, 0.24], [ty(2.38), 0.06, 0.06, 0.06],
+  ], {
+    sq: 2.7,
+    bump: (th, t) => {
+      const y = y0 + t * yL;
+      return 0.09 * (G(th - (FRONT + 0.55), 0.45) + G(th - (FRONT - 0.55), 0.45)) * G(y - 1.9, 0.14)
+        - 0.04 * G(th - FRONT, 0.16) * G(y - 1.85, 0.2);
+    },
+  });
+  patch(m, TO, joint, { nv: 70 });
+  const sp = (a, b) => [ty(a), ty(b)];
+  pl(TO, pri, { t: sp(1.68, 2.26), u: [FRONT - 1.45, FRONT + 1.45], nu: 40 });            // chest
+  pl(TO, priD, { t: sp(1.64, 2.3), u: [BACK - 1.6, BACK + 1.6], nu: 30 });                   // back
+  for (let i = 0; i < 3; i++) pl(TO, i === 1 ? sec : pri, { t: sp(1.3 + i * 0.12, 1.41 + i * 0.12), u: [FRONT - 1.3, FRONT + 1.3], off: 0.016 + i * 0.004 });  // abdomen bands
+  pl(TO, priD, { t: sp(1.1, 1.29), off: 0.018 });                                            // waist / pelvis
+  pl(TO, sec, { t: sp(1.08, 1.12), off: 0.024 });
+  const cy = 1.9, rc = on(TO, FRONT, ty(cy), 0.014), cz = rc.p[2];
+  cyl(m, [0, cy, cz - 0.04], [0, cy, cz + 0.006], 0.11, deep, { nu: 32 });
+  cyl(m, [0, cy, cz - 0.02], [0, cy, cz + 0.012], 0.078, glow, { nu: 32 });
+  m.anchors.core = [0, cy, cz + 0.012];
 
-  // hunched head between the shoulders
-  superq(m, { c: [0, 2.28, 0.06], r: [0.26, 0.1, 0.24], e1: 0.35, e2: 0.6, mat: priD });              // collar the head sits in
-  m.anchors.eye = helmet(m, [0, 2.47, 0.16], 1.55, pri, sec, glow, MAT('#101115', 0.6, 0.4));
+  // head set low and forward in a collar
+  const CL = part([0, 2.2, 0.05], [0, 2.36, 0.08], [[0, 0.3, 0.26, 0.26], [0.6, 0.26, 0.24, 0.24], [1, 0.2, 0.2, 0.2]], { sq: 2.6 });
+  pl(CL, priD, { t: [0.05, 0.95], off: 0.01 });
+  m.anchors.eye = ironHead(m, [0, 2.4, 0.15], 1.45, { cranium: pri, face: sec, ear: priD, glow, deep });
 
   for (const k of [-1, 1]) {
-    superq(m, { c: [k * 0.62, 2.18, 0], r: [0.26, 0.22, 0.28], e1: 0.45, e2: 0.6, mat: pri, rot: [0, 0, k * -0.2] });
-    superq(m, { c: [k * 0.66, 2.05, 0], r: [0.22, 0.05, 0.25], e1: 0.35, e2: 0.6, mat: sec, rot: [0, 0, k * -0.2] });
-    const sh = [k * 0.68, 2.02, 0], el = [k * 0.78, 1.5, 0.04], wr = [k * 0.8, 0.98, 0.13];
-    limb(m, sh, el, [[0, 0.14, 0.15], [0.5, 0.15, 0.16], [1, 0.12, 0.13]], joint);
-    superq(m, { c: add(sh, [k * 0.04, -0.24, 0]), r: [0.14, 0.18, 0.16], e1: 0.45, e2: 0.6, mat: sec });
-    superq(m, { c: el, r: [0.12, 0.12, 0.13], mat: joint });
-    limb(m, el, wr, [[0, 0.16, 0.17], [0.4, 0.21, 0.21], [0.85, 0.19, 0.19], [1, 0.16, 0.16]], pri);
-    limb(m, add(el, mul(sub(wr, el), 0.55)), add(el, mul(sub(wr, el), 0.7)), [[0, 0.215, 0.215], [1, 0.205, 0.205]], sec, { caps: false });
-    const fist = add(wr, [0, -0.16, 0.02]);
-    superq(m, { c: fist, r: [0.15, 0.17, 0.16], e1: 0.4, e2: 0.5, mat: priD });
-    for (let i = 0; i < 4; i++) superq(m, { c: add(fist, [k * -0.02, -0.1 + i * 0.05, 0.14]), r: [0.12, 0.022, 0.04], e1: 0.4, e2: 0.6, mat: joint });
-    superq(m, { c: add(fist, [k * -0.15, 0, 0.02]), r: [0.006, 0.06, 0.06], mat: glow, nu: 18, nv: 10 });
-    if (k === 1) m.anchors.palm = add(fist, [-0.15, 0, 0.04]);
-  }
-  for (const k of [-1, 1]) {
-    const hip = [k * 0.24, 1.15, 0], knee = [k * 0.3, 0.64, 0.04], ank = [k * 0.32, 0.17, -0.02];
-    superq(m, { c: hip, r: [0.2, 0.16, 0.22], mat: pri });
-    limb(m, hip, knee, [[0, 0.19, 0.21], [0.4, 0.2, 0.21], [1, 0.15, 0.16]], pri);
-    superq(m, { c: knee, r: [0.13, 0.12, 0.14], mat: joint });
-    superq(m, { c: add(knee, [0, 0, 0.12]), r: [0.12, 0.13, 0.06], e1: 0.4, e2: 0.6, mat: sec });
-    limb(m, knee, ank, [[0, 0.15, 0.16], [0.3, 0.17, 0.18, -0.02], [1, 0.13, 0.14]], pri);
-    superq(m, { c: add(add(knee, mul(sub(ank, knee), 0.5)), [0, 0, 0.13]), r: [0.1, 0.2, 0.05], e1: 0.35, e2: 0.6, mat: sec });
-    const toe = [ank[0], 0.09, ank[2] + 0.08];
-    superq(m, { c: toe, r: [0.15, 0.1, 0.27], e1: 0.4, e2: 0.55, mat: priD });
-    superq(m, { c: [toe[0], 0.018, toe[2]], r: [0.16, 0.02, 0.28], e1: 0.3, e2: 0.6, mat: joint });
-    if (k === -1) m.anchors.foot = [ank[0], 0.05, toe[2] + 0.2];
+    const X = x => k * x;
+    // shoulders: layered domes that rise above the head line
+    const D = part([X(0.3), 2.5, -0.02], [X(0.86), 1.98, -0.02], [[0, 0.05, 0.05, 0.05], [0.12, 0.2, 0.24, 0.24], [0.36, 0.27, 0.31, 0.3], [0.66, 0.26, 0.3, 0.29], [0.9, 0.2, 0.23, 0.22], [1, 0.1, 0.1, 0.1]], { sq: 2.4 });
+    patch(m, D, joint);
+    pl(D, pri, { t: [0.04, 0.44], off: 0.012 });
+    pl(D, igor ? sec : pri, { t: [0.46, 0.72], off: 0.024 });
+    pl(D, sec, { t: [0.74, 0.97], off: 0.034 });
+    // arms reach to the knees
+    const Sh = [X(0.72), 2.0, -0.02], El = [X(0.84), 1.46, 0.02], Wr = [X(0.88), 0.92, 0.14];
+    const UA = part(Sh, El, [[0, 0.16, 0.17, 0.17], [0.5, 0.15, 0.16, 0.15], [1, 0.13, 0.13, 0.13]]);
+    patch(m, UA, joint);
+    pl(UA, pri, { t: [0.1, 0.8], off: 0.016 });
+    superq(m, { c: El, r: [0.13, 0.13, 0.13], mat: joint });
+    const fw = igor ? 1.15 : 1;
+    const FA = part(El, Wr, [[0, 0.17, 0.18, 0.18], [0.3, 0.23, 0.24, 0.24], [0.7, 0.22, 0.23, 0.23], [1, 0.19, 0.2, 0.2]].map(([t, a, b, c]) => [t, a * fw, b * fw, c * fw]), { sq: 2.6 });
+    patch(m, FA, joint);
+    pl(FA, pri, { t: [0.04, 0.5], off: 0.016 });
+    pl(FA, sec, { t: [0.52, 0.62], off: 0.022 });
+    pl(FA, pri, { t: [0.64, 0.97], off: 0.016 });
+    if (igor) for (let i = 0; i < 4; i++) pl(FA, sec, { t: [0.12 + i * 0.09, 0.16 + i * 0.09], u: [FRONT - 1.1, FRONT + 1.1], off: 0.022 });
+    const fist = add(Wr, [0, -0.17, 0.02]);
+    superq(m, { c: fist, r: [0.16 * fw, 0.18, 0.17 * fw], e1: 0.45, e2: 0.55, mat: priD });
+    for (let i = 0; i < 4; i++) superq(m, { c: add(fist, [k * -0.02, -0.11 + i * 0.055, 0.15 * fw]), r: [0.13 * fw, 0.024, 0.045], e1: 0.4, e2: 0.6, mat: joint });
+    superq(m, { c: add(fist, [k * -0.16 * fw, 0, 0.02]), r: [0.006, 0.065, 0.065], mat: glow, nu: 18, nv: 10 });
+    if (k === 1) m.anchors.palm = add(fist, [-0.16 * fw, 0, 0.04]);
+    // legs
+    const Hp = [X(0.25), 1.2, 0], K = [X(0.3), 0.66, 0.05], A = [X(0.32), 0.19, -0.02];
+    const TH = part(Hp, K, [[0, 0.22, 0.23, 0.24], [0.4, 0.21, 0.22, 0.21], [1, 0.16, 0.17, 0.16]]);
+    patch(m, TH, joint);
+    pl(TH, pri, { t: [0.08, 0.86], u: [FRONT - 1.7, FRONT + 1.7] });
+    pl(TH, priD, { t: [0.12, 0.86], u: [FRONT + 1.76, FRONT + 2 * PI - 1.76] });
+    superq(m, { c: K, r: [0.15, 0.14, 0.15], mat: joint });
+    superq(m, { c: add(K, [0, 0, 0.15]), r: [0.13, 0.14, 0.06], e1: 0.45, e2: 0.6, mat: sec, rot: [-0.1, 0, 0] });
+    const SH = part(add(K, [0, 0.03, 0]), A, [[0, 0.16, 0.17, 0.17], [0.3, 0.18, 0.17, 0.21], [0.7, 0.16, 0.16, 0.17], [1, 0.13, 0.14, 0.13]]);
+    patch(m, SH, joint);
+    pl(SH, pri, { t: [0.08, 0.92], u: [FRONT - 1.5, FRONT + 1.5] });
+    pl(SH, priD, { t: [0.1, 0.86], u: [FRONT + 1.56, FRONT + 2 * PI - 1.56] });
+    pl(SH, sec, { t: [0.3, 0.6], u: [FRONT - 0.5, FRONT + 0.5], off: 0.028 });
+    const FT = part([A[0], 0.12, -0.18], [A[0], 0.1, 0.36], [[0, 0.1, 0.08, 0.1, 2.6], [0.15, 0.16, 0.14, 0.11, 3.4], [0.5, 0.17, 0.13, 0.11, 3.4], [0.85, 0.15, 0.07, 0.1, 3], [0.96, 0.08, 0.035, 0.09, 2.6], [1, 0.01, 0.008, 0.02, 2.2]],
+      { frame: { ax: [1, 0, 0], ay: [0, 0, 1], az: [0, 1, 0] } });
+    patch(m, FT, joint);
+    pl(FT, priD, { t: [0.05, 0.99], u: [-0.3, PI + 0.3] });
+    if (k === -1) m.anchors.foot = [A[0], 0.06, 0.38];
   }
   return m;
 }
