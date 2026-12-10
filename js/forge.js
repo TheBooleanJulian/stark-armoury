@@ -95,16 +95,16 @@ function loft(m, rings, mat, { ax = [1, 0, 0], az = [0, 0, 1], ay = [0, 1, 0], s
   if (caps) {
     const a = rs[0], b = rs[rs.length - 1];
     const dome = (r, dir) => [
-      { c: add(r.c, mul(dir, Math.min(r.rx, r.rz) * 0.35)), rx: r.rx * 0.72, rz: r.rz * 0.72 },
-      { c: add(r.c, mul(dir, Math.min(r.rx, r.rz) * 0.5)), rx: r.rx * 0.02, rz: r.rz * 0.02 },
+      { ...r, c: add(r.c, mul(dir, Math.min(r.rx, r.rz) * 0.35)), rx: r.rx * 0.72, rz: r.rz * 0.72 },
+      { ...r, c: add(r.c, mul(dir, Math.min(r.rx, r.rz) * 0.5)), rx: r.rx * 0.02, rz: r.rz * 0.02 },
     ];
-    rs = [...dome(a, mul(ay, -1)).reverse(), ...rs, ...dome(b, ay)];
+    rs = [...dome(a, mul(a.ay || ay, -1)).reverse(), ...rs, ...dome(b, b.ay || ay)];
   }
   const s = 2 / sq, P = rs.map(r => {
     const row = [];
     for (let j = 0; j <= nu; j++) {
       const u = 2 * Math.PI * (j % nu) / nu;
-      row.push(add(r.c, add(mul(ax, r.rx * spow(Math.cos(u), s)), mul(az, r.rz * spow(Math.sin(u), s)))));
+      row.push(add(r.c, add(mul(r.ax || ax, r.rx * spow(Math.cos(u), s)), mul(r.az || az, r.rz * spow(Math.sin(u), s)))));
     }
     return row;
   });
@@ -113,9 +113,10 @@ function loft(m, rings, mat, { ax = [1, 0, 0], az = [0, 0, 1], ay = [0, 1, 0], s
     const du = sub(row[jr], row[jl]);
     const dv = sub(P[Math.min(i + 1, P.length - 1)][j], P[Math.max(i - 1, 0)][j]);
     let n = cross(du, dv);
-    if (len(n) < 1e-9) n = i < P.length / 2 ? mul(ay, -1) : ay;
+    const ry = rs[i].ay || ay, end = i < P.length / 2 ? mul(ry, -1) : ry;
+    if (len(n) < 1e-9) n = end;
     const out = sub(p, rs[i].c);
-    if (len(out) > 1e-6 ? dot(n, out) < 0 : dot(n, i < P.length / 2 ? mul(ay, -1) : ay) < 0) n = mul(n, -1);
+    if (len(out) > 1e-6 ? dot(n, out) < 0 : dot(n, end) < 0) n = mul(n, -1);
     return norm(n);
   }));
   m.grid(P, N, mat);
@@ -162,132 +163,176 @@ function paint(hex) {
 const BUILD_W = { slim: 0.9, std: 1, heavy: 1.12, bulk: 1.26 };
 const GLOW = '#d8f8ff';
 
+// sweep: a tube through a path of nodes {p, rx, rz, dz}; each ring is turned to follow the path
+function sweep(m, path, mat, o = {}) {
+  const n = path.length, s = o.s || 1;
+  const rings = path.map((q, i) => {
+    const f = frame(path[Math.max(i - 1, 0)].p, path[Math.min(i + 1, n - 1)].p);
+    return { c: add(q.p, mul(f.az, q.dz || 0)), rx: q.rx * s, rz: q.rz * s, ax: f.ax, az: f.az, ay: f.ay };
+  });
+  loft(m, rings, mat, { sq: o.sq || 2, caps: o.caps !== false, nu: o.nu || 28 });
+}
+// point on a path at a fractional node index
+function at(path, t) {
+  const i = Math.max(0, Math.min(path.length - 2, Math.floor(t))), f = Math.max(0, Math.min(1, t - i));
+  const a = path[i], b = path[i + 1], l = (x, y) => x + (y - x) * f;
+  return { p: [l(a.p[0], b.p[0]), l(a.p[1], b.p[1]), l(a.p[2], b.p[2])], rx: l(a.rx, b.rx), rz: l(a.rz, b.rz), dz: l(a.dz || 0, b.dz || 0) };
+}
+// armour shell over part of a path: slightly larger than the undersuit, with a lip turned in at each end,
+// so the dark undersuit shows as a seam where plates meet
+function shell(m, path, t0, t1, mat, o = {}) {
+  const k = Math.max(3, Math.ceil((t1 - t0) * 3)), s = o.s || 1.07, pts = [];
+  for (let i = 0; i <= k; i++) pts.push(at(path, t0 + (t1 - t0) * i / k));
+  const lip = q => ({ ...q, rx: q.rx * (1 - (s - 1) * 0.5), rz: q.rz * (1 - (s - 1) * 0.5) });
+  const sc = q => ({ ...q, rx: q.rx * s, rz: q.rz * s, dz: (q.dz || 0) + (o.dz || 0) });
+  sweep(m, [lip(pts[0]), ...pts.map(sc), lip(pts[pts.length - 1])], mat, { caps: false, sq: o.sq || 2.2 });
+}
+const node = (p, rx, rz, dz = 0) => ({ p, rx, rz, dz });
+
+// The classic helmet: red shell, gold faceplate with a forehead point and narrow chin, slanted eye slits
+function helmet(m, c, S, pri, sec, glow, deep) {
+  const P = (x, y, z) => add(c, [x * S, y * S, z * S]);
+  const ring = (rows, mat, o) => sweep(m, rows.map(([y, rx, rz, dz]) => node(P(0, y, 0), rx * S, rz * S, dz * S)), mat, o);
+  ring([[-0.125, 0.062, 0.07, -0.012], [-0.09, 0.09, 0.098, -0.015], [-0.04, 0.102, 0.114, -0.015], [0.01, 0.105, 0.118, -0.016],
+        [0.06, 0.102, 0.114, -0.018], [0.1, 0.088, 0.1, -0.02], [0.128, 0.06, 0.072, -0.022], [0.142, 0.02, 0.03, -0.024]], pri);
+  ring([[-0.12, 0.03, 0.05, 0.04], [-0.095, 0.056, 0.066, 0.04], [-0.055, 0.078, 0.078, 0.038], [-0.005, 0.09, 0.084, 0.036],
+        [0.035, 0.088, 0.084, 0.034], [0.062, 0.07, 0.08, 0.032], [0.08, 0.02, 0.064, 0.03]], sec, { sq: 2.5 });
+  // crest ridge over the top
+  superq(m, { c: P(0, 0.118, -0.03), r: [0.009 * S, 0.012 * S, 0.085 * S], e1: 0.5, e2: 0.5, mat: pri, rot: [0.3, 0, 0] });
+  for (const k of [-1, 1]) {
+    superq(m, { c: P(k * 0.036, 0.014, 0.112), r: [0.028 * S, 0.0068 * S, 0.012 * S], e1: 0.2, e2: 0.4, mat: glow, rot: [0, k * 0.4, k * -0.2] });
+    superq(m, { c: P(k * 0.056, -0.045, 0.104), r: [0.0025 * S, 0.042 * S, 0.008 * S], e1: 0.4, e2: 0.5, mat: deep, rot: [0, k * 0.5, k * -0.35] });
+    superq(m, { c: P(k * 0.1, -0.005, -0.005), r: [0.012 * S, 0.042 * S, 0.042 * S], e1: 0.8, e2: 0.9, mat: pri, rot: [0, 0, 0] });
+    superq(m, { c: P(k * 0.106, -0.005, -0.005), r: [0.008 * S, 0.026 * S, 0.026 * S], mat: sec, nu: 18, nv: 8 });
+  }
+  superq(m, { c: P(0, -0.078, 0.11), r: [0.026 * S, 0.0025 * S, 0.01 * S], e1: 0.3, e2: 0.4, mat: deep });
+  superq(m, { c: P(0, -0.03, 0.12), r: [0.003 * S, 0.035 * S, 0.008 * S], e1: 0.4, e2: 0.5, mat: deep });
+  return P(0.036, 0.014, 0.124);
+}
+
 function suitModel(L) {
   if (L.build === 'hulk') return hulkbuster(L);
   const m = new Mesh();
-  const W = BUILD_W[L.build] || 1, T = L.skel ? 0.62 : 1;           // width, limb thickness
-  const rough = L.helm === 'box';                                     // Mark I: rough forged plate
+  const W = BUILD_W[L.build] || 1, T = L.skel ? 0.7 : 1;
+  const rough = L.helm === 'box';
   const pri = MAT(paint(L.p), rough ? 0.85 : 0.7, rough ? 0.3 : 0.9);
   const sec = MAT(paint(L.s), rough ? 0.85 : 0.85, rough ? 0.3 : 0.92);
-  const priD = MAT(tone(paint(L.p), -0.25), pri.metal, pri.gloss);
-  const joint = MAT('#2b2d33', 0.9, 0.55), deep = MAT('#121317', 0.6, 0.4), chrome = MAT('#b8bec6', 1, 0.95);
+  const priD = MAT(tone(paint(L.p), -0.22), pri.metal, pri.gloss);
+  const under = MAT('#24262c', 0.85, 0.55), deep = MAT('#101115', 0.6, 0.4), chrome = MAT('#b8bec6', 1, 0.95);
   const glow = MAT(L.v || GLOW, 0, 0, 1), nanoGlow = MAT(tone(L.v || GLOW, -0.35), 0, 0, 1);
+  const X = x => x * W;
 
-  // ---- pelvis, belt, abs ----
-  loft(m, [[0.84, 0.09, 0.07], [0.9, 0.136, 0.092], [0.97, 0.15, 0.1], [1.035, 0.14, 0.096]].map(([y, rx, rz]) => ({ c: [0, y, 0], rx: rx * W, rz })), pri, { sq: 2.4 });
-  loft(m, [[1.03, 0.146, 0.1], [1.058, 0.146, 0.1]].map(([y, rx, rz]) => ({ c: [0, y, 0], rx: rx * W, rz })), sec, { sq: 2.6, caps: false });
-  superq(m, { c: [0, 0.905, 0.068], r: [0.05 * W, 0.058, 0.04], e1: 0.5, e2: 0.7, mat: sec, rot: [-0.25, 0, 0] });
-  loft(m, [[1.04, 0.115, 0.082], [1.2, 0.12, 0.086], [1.34, 0.126, 0.088]].map(([y, rx, rz]) => ({ c: [0, y, -0.005], rx: rx * W, rz })), joint);
+  // ---- torso: undersuit, then plates ----
+  const torso = [
+    [0.86, 0.095, 0.07, 0], [0.92, 0.14, 0.095, 0], [1.0, 0.152, 0.1, 0], [1.06, 0.138, 0.094, 0.002], [1.14, 0.127, 0.092, 0.006],
+    [1.24, 0.136, 0.1, 0.01], [1.34, 0.168, 0.115, 0.012], [1.42, 0.202, 0.128, 0.012], [1.5, 0.216, 0.13, 0.008],
+    [1.57, 0.21, 0.12, 0], [1.62, 0.16, 0.095, -0.005], [1.665, 0.065, 0.058, -0.008],
+  ].map(([y, rx, rz, dz]) => node([0, y, 0], X(rx), rz, dz));
+  sweep(m, torso, under, { sq: 2.3 });
+  shell(m, torso, 0, 3.1, pri, { s: 1.06, sq: 2.4 });                     // pelvis + hips
+  shell(m, torso, 3.1, 3.5, sec, { s: 1.08, sq: 2.4 });                   // belt
   if (L.skel) {
-    for (let i = 0; i < 4; i++) loft(m, [{ c: [0, 1.09 + i * 0.065, 0], rx: 0.135 * W, rz: 0.095 }, { c: [0, 1.108 + i * 0.065, 0], rx: 0.135 * W, rz: 0.095 }], pri, { sq: 2.4 });
+    for (let t = 4.2; t < 10; t += 0.7) shell(m, torso, t, t + 0.25, pri, { s: 1.05, sq: 2.4 });
   } else {
-    loft(m, [[1.06, 0.118, 0.094], [1.16, 0.124, 0.1], [1.26, 0.135, 0.104], [1.33, 0.142, 0.104]].map(([y, rx, rz]) => ({ c: [0, y, 0.004], rx: rx * W, rz })), sec, { sq: 2.3 });
-    for (const y of [1.135, 1.205, 1.27]) superq(m, { c: [0, y, 0.004], r: [0.1 * W, 0.0035, 0.1045], e1: 0.4, e2: 0.6, mat: deep });
-    superq(m, { c: [0, 1.2, 0.006], r: [0.0035, 0.115, 0.1035], e1: 0.4, e2: 0.6, mat: deep });
-    for (const k of [-1, 1]) superq(m, { c: [k * 0.122 * W, 1.2, 0.0], r: [0.03 * W, 0.12, 0.08], e1: 0.4, e2: 0.6, mat: priD, rot: [0, 0, k * 0.12] });
-  }
-
-  // ---- chest ----
-  const chest = [[1.3, 0.15, 0.104], [1.38, 0.19, 0.122], [1.46, 0.212, 0.132], [1.53, 0.218, 0.13], [1.59, 0.2, 0.115], [1.635, 0.13, 0.085]];
-  if (L.skel) {
-    loft(m, chest.map(([y, rx, rz]) => ({ c: [0, y, 0], rx: rx * W * 0.86, rz: rz * 0.86 })), joint, { sq: 2.5 });
-    for (let i = 0; i < 5; i++) {
-      const [y, rx, rz] = chest[Math.min(i + 1, 4)];
-      loft(m, [{ c: [0, y - 0.012, 0.004], rx: rx * W * 0.93, rz: rz * 0.95 }, { c: [0, y + 0.006, 0.004], rx: rx * W * 0.93, rz: rz * 0.95 }], pri, { sq: 2.5 });
-    }
-  } else {
-    loft(m, chest.map(([y, rx, rz]) => ({ c: [0, y, 0], rx: rx * W, rz })), pri, { sq: 2.5 });
+    shell(m, torso, 5.4, 10.45, pri, { s: 1.06, sq: 2.4 });              // chest + back plate
     for (const k of [-1, 1]) {
-      superq(m, { c: [k * 0.086 * W, 1.472, 0.05], r: [0.1 * W, 0.074, 0.09], e1: 0.4, e2: 0.5, mat: pri, rot: [0.06, 0, k * -0.1] });
-      superq(m, { c: [k * 0.17 * W, 1.37, 0.012], r: [0.045 * W, 0.07, 0.09], e1: 0.4, e2: 0.6, mat: priD, rot: [0, 0, k * 0.3] });
+      superq(m, { c: [k * X(0.084), 1.47, 0.066], r: [X(0.096), 0.07, 0.078], e1: 0.55, e2: 0.6, mat: pri, rot: [0.1, k * 0.18, k * -0.08] });
+      superq(m, { c: [k * X(0.112), 1.185, 0.012], r: [X(0.05), 0.105, 0.088], e1: 0.45, e2: 0.6, mat: pri, rot: [0, k * 0.35, k * 0.1] });  // obliques
+      for (let r = 0; r < 3; r++)                                             // six-pack ab plates
+        superq(m, { c: [k * 0.044, 1.1 + r * 0.068, 0.084 + r * 0.004], r: [0.042, 0.031, 0.034], e1: 0.32, e2: 0.4, mat: sec, rot: [-0.08, k * 0.32, 0] });
     }
-    superq(m, { c: [0, 1.405, 0.112], r: [0.07 * W, 0.0035, 0.03], e1: 0.4, e2: 0.6, mat: deep });
+    superq(m, { c: [0, 0.915, 0.075], r: [X(0.05), 0.055, 0.035], e1: 0.45, e2: 0.6, mat: priD, rot: [-0.3, 0, 0] });
   }
-  superq(m, { c: [0, 1.43, -0.105], r: [0.13 * W, 0.13, 0.055], e1: 0.35, e2: 0.5, mat: priD });     // back pack
-  for (const k of [-1, 1]) superq(m, { c: [k * 0.065 * W, 1.38, -0.15], r: [0.03, 0.06, 0.02], e1: 0.4, e2: 0.6, mat: joint });
+  superq(m, { c: [0, 1.43, -0.11], r: [X(0.12), 0.12, 0.05], e1: 0.35, e2: 0.5, mat: priD });       // back pack
+  for (const k of [-1, 1]) superq(m, { c: [k * X(0.06), 1.37, -0.155], r: [0.026, 0.055, 0.018], e1: 0.4, e2: 0.6, mat: under });
 
   // ---- arc reactor ----
-  const cz = 0.146, cy = 1.47;
+  const cz = 0.148, cy = 1.465;
   if (L.core === 'tri') {
     cyl(m, [0, cy, cz - 0.03], [0, cy, cz], 0.058, chrome, { nu: 3, flip: true });
     cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.005], 0.042, glow, { nu: 3, flip: true });
   } else if (L.core === 'hex') {
-    cyl(m, [0, cy, cz - 0.03], [0, cy, cz], 0.052, chrome, { nu: 6 });
-    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.005], 0.037, glow, { nu: 6 });
+    cyl(m, [0, cy, cz - 0.03], [0, cy, cz], 0.05, chrome, { nu: 6 });
+    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.005], 0.036, glow, { nu: 6 });
   } else {
-    const r = L.core === 'big' ? 0.075 : 0.042;
+    const r = L.core === 'big' ? 0.075 : 0.04;
     cyl(m, [0, cy, cz - 0.03], [0, cy, cz], r + 0.016, chrome, { nu: 32 });
     cyl(m, [0, cy, cz - 0.02], [0, cy, cz + 0.002], r + 0.006, deep, { nu: 32 });
     cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.005], r, glow, { nu: 32 });
   }
   m.anchors.core = [0, cy, cz + 0.005];
 
-  // ---- neck + helmet ----
-  loft(m, [{ c: [0, 1.6, -0.01], rx: 0.056, rz: 0.056 }, { c: [0, 1.7, 0], rx: 0.048, rz: 0.05 }], joint);
-  for (const k of [-1, 1]) superq(m, { c: [k * 0.105 * W, 1.612, -0.015], r: [0.075 * W, 0.034, 0.08], e1: 0.5, e2: 0.7, mat: pri, rot: [0, 0, k * -0.28] });
+  // ---- neck, collar, helmet ----
+  sweep(m, [node([0, 1.6, -0.01], 0.055, 0.055), node([0, 1.71, 0], 0.046, 0.05)], under);
+  for (const k of [-1, 1]) superq(m, { c: [k * X(0.1), 1.615, -0.01], r: [X(0.075), 0.03, 0.078], e1: 0.55, e2: 0.7, mat: pri, rot: [0, 0, k * -0.3] });
   if (L.helm === 'box') {
     superq(m, { c: [0, 1.785, 0], r: [0.112, 0.15, 0.128], e1: 0.22, e2: 0.28, mat: pri });
     superq(m, { c: [0, 1.805, 0.122], r: [0.05, 0.008, 0.012], e1: 0.3, e2: 0.4, mat: MAT('#ffe9b0', 0, 0, 1) });
-    for (const k of [-1, 1]) for (const y of [1.7, 1.86]) superq(m, { c: [k * 0.085, y, 0.124], r: [0.008, 0.008, 0.008], mat: joint, nu: 10, nv: 6 });
+    for (const k of [-1, 1]) for (const y of [1.7, 1.86]) superq(m, { c: [k * 0.085, y, 0.124], r: [0.008, 0.008, 0.008], mat: under, nu: 10, nv: 6 });
     for (let i = 0; i < 3; i++) superq(m, { c: [0, 1.7 + i * 0.022, 0.127], r: [0.05, 0.004, 0.006], e1: 0.3, e2: 0.5, mat: deep });
     m.anchors.eye = [0.03, 1.805, 0.135];
   } else {
-    const helm = [[1.648, 0.07, 0.088, 0], [1.7, 0.098, 0.114, 0], [1.78, 0.106, 0.123, 0], [1.86, 0.098, 0.114, -0.003], [1.91, 0.07, 0.084, -0.008], [1.93, 0.03, 0.04, -0.01]];
-    loft(m, helm.map(([y, rx, rz, dz]) => ({ c: [0, y, dz], rx, rz })), pri, { caps: true });
-    const face = [[1.655, 0.044, 0.058, 0.042], [1.69, 0.068, 0.08, 0.04], [1.76, 0.086, 0.094, 0.034], [1.83, 0.084, 0.093, 0.03], [1.872, 0.06, 0.08, 0.022]];
-    loft(m, face.map(([y, rx, rz, dz]) => ({ c: [0, y, dz], rx, rz })), sec, { sq: 2.2 });
-    for (const k of [-1, 1]) {
-      superq(m, { c: [k * 0.034, 1.792, 0.123], r: [0.024, 0.007, 0.012], e1: 0.25, e2: 0.4, mat: glow, rot: [0, k * 0.35, k * -0.17] });
-      superq(m, { c: [k * 0.102, 1.775, 0], r: [0.012, 0.036, 0.036], mat: priD, nu: 16, nv: 8 });
-    }
-    superq(m, { c: [0, 1.712, 0.117], r: [0.026, 0.0028, 0.012], e1: 0.3, e2: 0.4, mat: deep });
-    superq(m, { c: [0, 1.885, 0.06], r: [0.012, 0.004, 0.07], e1: 0.4, e2: 0.6, mat: deep, rot: [0.5, 0, 0] });
-    m.anchors.eye = [0.034, 1.792, 0.136];
+    m.anchors.eye = helmet(m, [0, 1.785, 0], 1, pri, sec, glow, deep);
   }
 
-  // ---- arms ----
+  // ---- arms: undersuit sleeve, shoulder caps, bicep and gauntlet plates ----
   for (const k of [-1, 1]) {
-    const sh = [k * (0.262 * W + 0.012), 1.53, -0.005], el = [k * (0.284 * W + 0.018), 1.245, -0.025], wr = [k * (0.296 * W + 0.02), 0.99, 0.03];
-    const fx = L.skel ? 0.75 : 1;
-    superq(m, { c: [k * (0.236 * W + 0.024), 1.575, 0], r: [0.086 * W * fx, 0.07, 0.1 * fx], e1: 0.45, e2: 0.6, mat: pri, rot: [0, 0, k * -0.38] });
-    superq(m, { c: [k * (0.27 * W + 0.02), 1.5, 0], r: [0.068 * W * fx, 0.06, 0.084 * fx], e1: 0.45, e2: 0.6, mat: pri, rot: [0, 0, k * -0.16] });
-    superq(m, { c: [k * (0.272 * W + 0.02), 1.452, 0], r: [0.066 * W * fx, 0.012, 0.08 * fx], e1: 0.4, e2: 0.6, mat: sec, rot: [0, 0, k * -0.12] });
-    limb(m, sh, el, [[0, 0.056 * W * T, 0.06 * T], [0.35, 0.061 * W * T, 0.066 * T], [1, 0.046 * W * T, 0.05 * T]], L.skel ? joint : pri);
-    superq(m, { c: add(el, [0, -0.005, -0.03]), r: [0.04 * T, 0.045, 0.03 * T], e1: 0.5, e2: 0.6, mat: sec });
-    superq(m, { c: el, r: [0.042 * T, 0.042, 0.045 * T], mat: joint });
-    limb(m, el, wr, [[0, 0.047 * W * T, 0.05 * T], [0.35, 0.058 * W * T, 0.062 * T, 0.005], [0.85, 0.05 * W * T, 0.052 * T], [1, 0.042 * W * T, 0.045 * T]], pri);
-    limb(m, add(el, mul(sub(wr, el), 0.8)), add(el, mul(sub(wr, el), 0.96)), [[0, 0.053 * W * T, 0.055 * T], [1, 0.05 * W * T, 0.052 * T]], sec, { caps: false });
-    const palm = add(wr, [k * 0.003, -0.066, 0.008]);
-    superq(m, { c: palm, r: [0.026 * W, 0.042, 0.04], e1: 0.4, e2: 0.5, mat: priD });
-    superq(m, { c: add(palm, [0, -0.056, 0.012]), r: [0.023 * W, 0.04, 0.034], e1: 0.45, e2: 0.5, mat: priD, rot: [0.25, 0, 0] });
-    superq(m, { c: add(palm, [k * -0.02, -0.018, 0.034]), r: [0.012, 0.028, 0.013], e1: 0.5, e2: 0.6, mat: priD, rot: [0.2, 0, k * 0.4] });
-    superq(m, { c: add(palm, [k * -0.0265 * W, 0.002, 0.008]), r: [0.004, 0.017, 0.017], mat: glow, rot: [0, k * 0.45, 0], nu: 18, nv: 10 });
+    const arm = [
+      node([k * X(0.2), 1.56, -0.005], 0.058, 0.062), node([k * X(0.245), 1.505, -0.01], 0.061 * T, 0.066 * T),
+      node([k * X(0.258), 1.4, -0.016], 0.057 * T, 0.061 * T), node([k * X(0.266), 1.3, -0.02], 0.049 * T, 0.052 * T),
+      node([k * X(0.27), 1.245, -0.02], 0.043, 0.045), node([k * X(0.276), 1.19, -0.006], 0.046 * T, 0.049 * T),
+      node([k * X(0.282), 1.11, 0.01], 0.053 * T, 0.055 * T), node([k * X(0.288), 1.03, 0.024], 0.043 * T, 0.045 * T),
+      node([k * X(0.29), 0.985, 0.03], 0.035, 0.039),
+    ];
+    sweep(m, arm, under);
+    const fx = L.skel ? 0.78 : 1;
+    superq(m, { c: [k * X(0.232), 1.575, 0], r: [X(0.082) * fx, 0.058, 0.092 * fx], e1: 0.75, e2: 0.8, mat: pri, rot: [0, 0, k * -0.42] });
+    superq(m, { c: [k * X(0.258), 1.515, 0], r: [X(0.07) * fx, 0.052, 0.082 * fx], e1: 0.7, e2: 0.8, mat: pri, rot: [0, 0, k * -0.2] });
+    if (!L.skel) {
+      shell(m, arm, 1.5, 3.55, pri, { s: 1.08 });
+      shell(m, arm, 4.55, 7.6, pri, { s: 1.09 });
+      shell(m, arm, 7.6, 8.0, sec, { s: 1.1 });                                    // wrist cuff
+      superq(m, { c: add(at(arm, 3.9).p, [0, 0, -0.035]), r: [0.035, 0.04, 0.022], e1: 0.5, e2: 0.6, mat: sec });  // elbow guard
+      superq(m, { c: add(at(arm, 6.2).p, [k * -0.045, 0, 0.012]), r: [0.012, 0.06, 0.03], e1: 0.4, e2: 0.6, mat: sec, rot: [0, 0, k * 0.05] });  // inner forearm panel
+    }
+    const wr = arm[8].p, palm = add(wr, [k * 0.002, -0.062, 0.008]);
+    superq(m, { c: palm, r: [X(0.024), 0.04, 0.04], e1: 0.45, e2: 0.55, mat: pri });
+    superq(m, { c: add(palm, [0, -0.054, 0.012]), r: [X(0.022), 0.038, 0.034], e1: 0.5, e2: 0.5, mat: under, rot: [0.3, 0, 0] });
+    for (let f = 0; f < 3; f++) superq(m, { c: add(palm, [0, -0.04 - f * 0.018, 0.028 + f * 0.004]), r: [X(0.023), 0.006, 0.014], e1: 0.5, e2: 0.5, mat: pri });
+    superq(m, { c: add(palm, [k * -0.018, -0.014, 0.034]), r: [0.011, 0.026, 0.012], e1: 0.5, e2: 0.6, mat: pri, rot: [0.2, 0, k * 0.4] });
+    superq(m, { c: add(palm, [k * X(-0.025), 0.002, 0.008]), r: [0.004, 0.016, 0.016], mat: glow, rot: [0, k * 0.45, 0], nu: 18, nv: 10 });
     if (k === 1) m.anchors.palm = add(palm, [-0.03 * W, 0, 0.012]);
     if (L.claws) for (let i = -1; i <= 1; i++) {
       const base = add(palm, [i * 0.016, -0.09, 0.01]);
       limb(m, base, add(base, [k * 0.02 + i * 0.012, -0.3, 0.06]), [[0, 0.008, 0.012], [0.7, 0.006, 0.009], [1, 0.001, 0.002]], sec, { caps: false });
     }
-    if (L.nano) limb(m, add(el, mul(sub(wr, el), 0.35)), add(el, mul(sub(wr, el), 0.37)), [[0, 0.06 * W, 0.064], [1, 0.06 * W, 0.064]], nanoGlow, { caps: false });
+    if (L.nano) shell(m, arm, 5.9, 6.0, nanoGlow, { s: 1.12 });
   }
 
-  // ---- legs ----
+  // ---- legs: undersuit, thigh and shin plates, knee and shin guards, boots ----
   for (const k of [-1, 1]) {
-    const hip = [k * 0.098 * W, 0.95, 0], knee = [k * 0.112 * W, 0.53, 0.014], ank = [k * 0.122 * W, 0.115, -0.01];
-    superq(m, { c: [k * 0.098 * W, 0.93, 0], r: [0.1 * W * T, 0.075, 0.108 * T], mat: pri });
-    limb(m, hip, knee, [[0, 0.1 * W * T, 0.11 * T], [0.25, 0.1 * W * T, 0.108 * T, 0.008], [0.7, 0.08 * W * T, 0.084 * T, 0.005], [1, 0.066 * W * T, 0.07 * T]], pri);
-    if (!L.skel) superq(m, { c: add(hip, [k * 0.07 * W, -0.2, 0.0]), r: [0.035 * W, 0.15, 0.085], e1: 0.4, e2: 0.6, mat: priD, rot: [0, 0, k * 0.06] });
-    superq(m, { c: knee, r: [0.058 * T, 0.056, 0.064 * T], mat: joint });
-    superq(m, { c: add(knee, [0, 0.008, 0.056]), r: [0.054 * W, 0.064, 0.034], e1: 0.45, e2: 0.6, mat: sec });
-    limb(m, knee, ank, [[0, 0.064 * W * T, 0.068 * T], [0.25, 0.07 * W * T, 0.08 * T, -0.014], [0.7, 0.055 * W * T, 0.062 * T], [1, 0.05 * W * T, 0.055 * T]], pri);
-    if (!L.skel) superq(m, { c: add(add(knee, mul(sub(ank, knee), 0.3)), [0, 0, 0.056]), r: [0.04 * W, 0.1, 0.03], e1: 0.35, e2: 0.6, mat: sec });
-    const toe = [ank[0], 0.06, ank[2] + 0.045];
-    superq(m, { c: toe, r: [0.06 * W, 0.066, 0.135], e1: 0.4, e2: 0.55, mat: pri });
-    superq(m, { c: [toe[0], 0.012, toe[2]], r: [0.064 * W, 0.013, 0.14], e1: 0.3, e2: 0.6, mat: joint });
-    superq(m, { c: [ank[0], 0.004, ank[2] - 0.02], r: [0.03, 0.004, 0.04], mat: glow, nu: 18, nv: 8 });
-    if (k === -1) m.anchors.foot = [ank[0], 0.03, toe[2] + 0.08];
-    if (L.nano) limb(m, add(knee, mul(sub(ank, knee), 0.6)), add(knee, mul(sub(ank, knee), 0.62)), [[0, 0.05 * W, 0.056], [1, 0.05 * W, 0.056]], nanoGlow, { caps: false });
+    const leg = [
+      node([k * X(0.088), 0.97, 0], 0.086, 0.09), node([k * X(0.098), 0.88, 0.006], 0.096 * T, 0.102 * T),
+      node([k * X(0.104), 0.75, 0.012], 0.086 * T, 0.09 * T), node([k * X(0.108), 0.62, 0.01], 0.068 * T, 0.072 * T),
+      node([k * X(0.11), 0.53, 0.012], 0.055, 0.059), node([k * X(0.113), 0.45, -0.006], 0.06 * T, 0.068 * T),
+      node([k * X(0.115), 0.36, -0.012], 0.062 * T, 0.072 * T), node([k * X(0.118), 0.24, -0.006], 0.05 * T, 0.055 * T),
+      node([k * X(0.12), 0.13, -0.005], 0.042, 0.046),
+    ];
+    sweep(m, leg, under);
+    if (!L.skel) {
+      shell(m, leg, 0.3, 3.55, pri, { s: 1.07 });
+      shell(m, leg, 4.5, 7.7, pri, { s: 1.08 });
+      superq(m, { c: add(at(leg, 5.9).p, [0, 0, 0.062]), r: [X(0.034), 0.11, 0.022], e1: 0.4, e2: 0.6, mat: sec, rot: [-0.05, 0, 0] });                   // shin guard
+    }
+    superq(m, { c: add(leg[4].p, [0, 0.01, 0.054]), r: [X(0.048), 0.058, 0.03], e1: 0.55, e2: 0.6, mat: sec });                                            // knee cap
+    const ank = leg[8].p, x = ank[0];
+    sweep(m, [node([x, 0.075, -0.05], 0.062, X(0.05)), node([x, 0.07, 0.03], 0.062, X(0.056)), node([x, 0.055, 0.11], 0.046, X(0.05)), node([x, 0.04, 0.165], 0.028, X(0.032))], pri, { sq: 2.6 });   // boot (runs front-to-back, so radii are height, width)
+    superq(m, { c: [x, 0.012, 0.05], r: [X(0.058), 0.012, 0.14], e1: 0.3, e2: 0.6, mat: under });
+    superq(m, { c: [x, 0.004, -0.02], r: [0.028, 0.004, 0.036], mat: glow, nu: 18, nv: 8 });
+    if (k === -1) m.anchors.foot = [x, 0.03, 0.17];
+    if (L.nano) shell(m, leg, 6.4, 6.5, nanoGlow, { s: 1.12 });
   }
-  if (L.nano) loft(m, [{ c: [0, 1.255, 0], rx: 0.205 * W * 0.86, rz: 0.13 }, { c: [0, 1.262, 0], rx: 0.205 * W * 0.86, rz: 0.13 }], nanoGlow, { caps: false, sq: 2.5 });
+  if (L.nano) shell(m, torso, 4.6, 4.7, nanoGlow, { s: 1.12, sq: 2.4 });
   return m;
 }
 
@@ -301,7 +346,7 @@ function hulkbuster(L) {
   for (let i = 0; i < 3; i++) superq(m, { c: [0, 1.36 + i * 0.1, 0.05], r: [0.3 + i * 0.02, 0.045, 0.2], e1: 0.3, e2: 0.6, mat: sec });
   loft(m, [[1.3, 0.3, 0.22], [1.62, 0.34, 0.24]].map(([y, rx, rz]) => ({ c: [0, y, -0.01], rx, rz })), joint);
   const chest = [[1.6, 0.42, 0.28], [1.75, 0.5, 0.32], [1.92, 0.54, 0.33], [2.08, 0.55, 0.32], [2.2, 0.48, 0.28], [2.28, 0.3, 0.2]];
-  loft(m, chest.map(([y, rx, rz]) => ({ c: [0, y, 0], rx, rz })), pri, { sq: 3.4 });
+  loft(m, chest.map(([y, rx, rz]) => ({ c: [0, y, -0.02], rx, rz: rz * 0.88 })), pri, { sq: 4 });
   for (const k of [-1, 1]) superq(m, { c: [k * 0.2, 1.93, 0.12], r: [0.22, 0.16, 0.2], e1: 0.4, e2: 0.5, mat: pri, rot: [0.08, 0, k * -0.1] });
   superq(m, { c: [0, 1.95, -0.25], r: [0.4, 0.3, 0.12], e1: 0.3, e2: 0.5, mat: priD });
   cyl(m, [0, 1.94, 0.3], [0, 1.94, 0.345], 0.1, deep);
@@ -309,12 +354,8 @@ function hulkbuster(L) {
   m.anchors.core = [0, 1.94, 0.352];
 
   // hunched head between the shoulders
-  superq(m, { c: [0, 2.3, 0.08], r: [0.24, 0.1, 0.24], e1: 0.4, e2: 0.6, mat: priD });
-  const hz = 0.2;
-  loft(m, [[2.3, 0.11, 0.13], [2.38, 0.15, 0.17], [2.48, 0.156, 0.176], [2.57, 0.14, 0.16], [2.62, 0.08, 0.09]].map(([y, rx, rz]) => ({ c: [0, y, hz], rx, rz })), pri);
-  loft(m, [[2.31, 0.08, 0.1, 0.045], [2.38, 0.115, 0.13, 0.042], [2.47, 0.12, 0.135, 0.036], [2.54, 0.1, 0.12, 0.028]].map(([y, rx, rz, dz]) => ({ c: [0, y, hz + dz], rx, rz })), sec);
-  for (const k of [-1, 1]) superq(m, { c: [k * 0.046, 2.49, hz + 0.168], r: [0.033, 0.009, 0.014], e1: 0.25, e2: 0.4, mat: glow, rot: [0, k * 0.35, k * -0.17] });
-  m.anchors.eye = [0.046, 2.49, hz + 0.18];
+  superq(m, { c: [0, 2.28, 0.06], r: [0.26, 0.1, 0.24], e1: 0.35, e2: 0.6, mat: priD });              // collar the head sits in
+  m.anchors.eye = helmet(m, [0, 2.47, 0.16], 1.55, pri, sec, glow, MAT('#101115', 0.6, 0.4));
 
   for (const k of [-1, 1]) {
     superq(m, { c: [k * 0.62, 2.18, 0], r: [0.26, 0.22, 0.28], e1: 0.45, e2: 0.6, mat: pri, rot: [0, 0, k * -0.2] });
