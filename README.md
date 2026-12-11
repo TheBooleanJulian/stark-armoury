@@ -43,9 +43,10 @@ Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron 
 | Layer | Choice |
 |---|---|
 | Frontend | Pure HTML, CSS, and vanilla JavaScript — zero dependencies, zero build step |
-| 3D | Hand-written WebGL 1 renderer (`js/forge.js`), no libraries |
+| 3D | Real models (GLB in `models/`) drawn with three.js r170, vendored in `js/vendor/three` (no build step); every other suit uses the hand-written WebGL renderer in `js/forge.js` |
+| Model pipeline | Build-time only, in `tools/`: Node + gltf-transform to slim licensed fan models for the web (see `tools/README.md`) |
 | Fonts | Google Fonts: Orbitron, Share Tech Mono, Barlow |
-| Structure | `index.html` plus two scripts in `js/` |
+| Structure | `index.html`, scripts in `js/`, models in `models/` |
 
 ## Screenshots
 
@@ -78,6 +79,10 @@ stark-armoury/
 |-- index.html      # Data, styles and app logic
 |-- js/forge.js     # WebGL renderer + procedural suit and robot models
 |-- js/hud.js       # SVG HUD mock-ups for the AIs
+|-- js/real3d.js    # Draws the real models with three.js, same options as forge.js
+|-- js/vendor/three # three.js r170 (MIT), copied by tools/vendor-three.mjs
+|-- models/         # Web-ready GLB suits + CREDITS.md (licences)
+|-- tools/          # Build-time model pipeline (not served)
 |-- wrangler.jsonc  # Cloudflare Workers static-assets config
 |-- .assetsignore   # Files Cloudflare must not serve
 |-- README.md
@@ -108,6 +113,9 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-12**: Marks XLVI and XLVII get their own models (Keycon's Mark 46 and a Mark 47 built on it, shared by Gource, CC BY 4.0), posed and painted; empty bays are powered down
+- **2026-12-11**: AI HUDs rebuilt from film stills (J.A.R.V.I.S. warm curved panels with weapon readouts, F.R.I.D.A.Y. violet hexagons, E.D.I.T.H. blue glasses panels) and set inside 360° photo scenes (CC0, Poly Haven) you drag to look around; markers stay pinned in the scene and the heading follows the view. Mark XLVI no longer described as nanotech
+- **2026-12-11**: Real 3D models for 13 Marks: fan models under CC BY 4.0 (Hulkbuster by grandriley, Mark V by wonderstark, Mark 7 by Gource, Mark 85 by HarlowFX, Mark 42 by Joe Nicolas, Igor by JorelPaul), with Marks III, IV, VI, XLIII, XLV and XLVI as recoloured Mark 7 / Mark 85 bases; drawn with three.js on the wall and in the inspection view. Mark I uses Nathang30's model (CC BY-NC-SA 4.0, re-textured from Marvel Duel). The inspection view now labels only each Mark's distinctive features, shows a film quote (from Wikiquote) where one can be checked, and credits the model's maker
 - **2026-12-11**: Suits rebuilt against the in-film armoury displays: anatomical body surfaces with fitted, bevelled plates; head-shaped helmet with a conforming faceplate; per-Mark paint layouts (e.g. Mk III gold face, biceps and thighs) and corrected colours; new Hulkbuster frame, also used for Igor
 - **2026-12-11**: Suits remodelled closer to the film armour (dark undersuit with layered plates and seams, classic faceplate, segmented abs, gauntlets, knee and shin guards); AI HUDs shown large, one per row
 - **2026-12-11**: 3D-rendered suits and lab robots (WebGL, drag to rotate), AI HUD mock-ups, underground shaft artwork, background music via YouTube's player, credits and disclaimer

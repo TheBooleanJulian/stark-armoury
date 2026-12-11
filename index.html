@@ -189,6 +189,7 @@ body.armoury-on .deck { bottom: calc(64px + 8px); }
 .credits h3 { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: var(--text-dim); margin: 16px 0 5px; font-weight: 400; }
 .credits p { font-size: 13px; line-height: 1.65; color: var(--text-muted); }
 .credits a { color: var(--text); }
+.credits-models { margin: 4px 0 0 18px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .credits .disclaimer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--gold-light); }
 .credits .close { position: absolute; top: 12px; right: 14px; background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; }
 .credits .close:hover { color: var(--text); }
@@ -448,7 +449,7 @@ main {
 /* HUD mock-ups (primary AIs) and 3D bays (robots) */
 .ai-visual { position: relative; aspect-ratio: 16 / 9; background: #050507; border-bottom: 1px solid var(--border); overflow: hidden; }
 .hud { display: block; width: 100%; height: 100%; }
-.hud text { font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; }
+.hud text { font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: .7px; stroke-linejoin: round; }
 .hud .spin { animation: spin 14s linear infinite; transform-box: view-box; }
 .hud .spin.rev { animation-duration: 9s; animation-direction: reverse; }
 .hud .blink { animation: hud-blink 1.6s steps(2, start) infinite; }
@@ -469,6 +470,21 @@ main {
 .bot-cv { display: block; width: 100%; height: 100%; cursor: grab; }
 .bot-cv:active { cursor: grabbing; }
 .ai-visual .drag-hint { top: auto; bottom: 10px; right: 12px; }
+/* 360° scene behind each AI's HUD (js/hudsphere.js) */
+.hud-sphere { cursor: grab; touch-action: pan-y; }
+.hud-sphere.grabbing { cursor: grabbing; }
+.hud-sphere:focus-visible { outline: 2px solid var(--hud); outline-offset: -2px; }
+.hud-sphere.flat { background-size: cover; background-position: center; }
+.hud-sphere .pano-cv, .hud-sphere .hud-marks, .hud-sphere .hud { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hud-sphere .hud, .hud-sphere .hud-marks { pointer-events: none; }
+.hud-marks { overflow: hidden; }
+.hud-mark { position: absolute; left: 0; top: 0; color: var(--hud); will-change: transform; }
+.hud-mark.hostile { color: #ff4a5a; }
+.hud-mark svg { display: block; width: 34px; height: 34px; margin: -17px 0 0 -17px; fill: none; stroke: currentColor; stroke-width: 1.6; filter: drop-shadow(0 0 3px currentColor); }
+.hud-mark span { position: absolute; left: 22px; top: -22px; font: 10px/1.35 'Share Tech Mono', monospace; letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.hud-mark b { display: block; font-weight: 400; }
+.hud-mark i { display: block; font-style: normal; opacity: .75; }
+.hud .spin.c { transform-box: fill-box; transform-origin: center; }
 /* primary AIs: one per row, HUD large on the left */
 #ai-primary-grid { grid-template-columns: 1fr; }
 #ai-primary-grid .ai-card { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
@@ -603,6 +619,11 @@ main {
   margin-bottom: 12px; letter-spacing: 0.07em;
 }
 .modal-fn { font-size: 14px; color: var(--text-muted); line-height: 1.72; }
+.modal-quote { margin: 0 0 14px; padding: 2px 0 2px 12px; border-left: 2px solid var(--gold, #f0b820); }
+.modal-quote p { font-size: 15px; font-style: italic; line-height: 1.5; }
+.modal-quote footer { all: unset; display: block; margin-top: 4px; font-size: 11px; letter-spacing: .08em; color: var(--text-muted); }
+.modal-credit { margin-top: 14px; font-size: 11px; line-height: 1.5; color: var(--text-muted); }
+.modal-credit a { color: inherit; }
 
 /* ── ARMOURY: one tall wall, viewed from a moving platform ── */
 .armoury {
@@ -777,6 +798,13 @@ body.armoury-on footer { display: none; }
 .alcove .suit-img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; transition: filter 0.3s; }
 .alcove:hover .suit-img, .alcove:focus-visible .suit-img { filter: brightness(1.18) drop-shadow(0 0 14px rgba(160,230,255,0.22)); }
 .alcove.vacant { cursor: default; }
+/* empty bays are powered down: no downlight, plinth glow or light strip, placard dimmed */
+.alcove.vacant { background: linear-gradient(180deg, #0b0a0e, #07070a 62%, #0c0b0f); box-shadow: inset 0 16px 30px rgba(0,0,0,0.9); }
+.alcove.vacant .downlight { background: #2a2620; box-shadow: none; }
+.alcove.vacant .plinth { border-top-color: rgba(255,210,110,0.12); box-shadow: none; }
+.alcove.vacant .strip { background: linear-gradient(180deg, #24282e, #2c3137 50%, #23272d); box-shadow: none; }
+.alcove.vacant .slats { opacity: 0.35; }
+.alcove.vacant .holo { opacity: 0.35; filter: saturate(0.4); }
 .alcove.vacant .suit-fig { opacity: 0.08; filter: none; }
 
 /* holographic placard, above the helmet line */
@@ -1031,6 +1059,7 @@ footer {
       <div class="modal-name" id="modal-name"></div>
       <div class="modal-meta" id="modal-meta"></div>
       <div style="margin-bottom:14px;" id="modal-badge-wrap"></div>
+      <blockquote class="modal-quote" id="modal-quote" hidden></blockquote>
       <div class="modal-fn" id="modal-fn"></div>
       <dl class="spec" id="modal-spec"></dl>
       <div class="modal-nav">
@@ -1038,6 +1067,7 @@ footer {
         <span class="modal-pos" id="modal-pos"></span>
         <button class="film-btn" onclick="stepModal(1)" aria-label="Next suit">NEXT ▶</button>
       </div>
+      <p class="modal-credit" id="modal-credit"></p>
     </div>
   </div>
 </div>
@@ -1063,7 +1093,20 @@ footer {
   <h3>CHARACTERS &amp; NAMES</h3>
   <p>Iron Man, Tony Stark, the Mark armours, J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U and Butterfingers are trademarks of Marvel. This is an unofficial fan site, not affiliated with or endorsed by Marvel Studios or The Walt Disney Company.</p>
   <h3>ARTWORK</h3>
-  <p>The suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
+  <p>Film quotes are short excerpts from the Iron Man and Avengers films (Marvel Studios), as transcribed on <a href="https://en.wikiquote.org" target="_blank" rel="noopener">Wikiquote</a>.</p>
+  <p>360° scenes behind the AI HUDs: “Qwantani Dusk 2”, “Roofless Ruins”, “Cobblestone Parish Road” and “Modern Buildings Night” from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). The HUDs drawn over them are original, modelled on the look of the films.</p>
+  <p>Most suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
+  <p>3D models, all reduced and re-encoded for the web; rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT):</p>
+  <ul class="credits-models">
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5" target="_blank" rel="noopener">Iron Man Mark 7</a> by Gource, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark VII, and recoloured for Marks III, IV and VI.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93" target="_blank" rel="noopener">Iron Man Mark 85</a> by HarlowFX, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark LXXXV, and recoloured for Marks XLIII and XLV.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354" target="_blank" rel="noopener">Iron Man Mark 46</a> and <a href="https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2" target="_blank" rel="noopener">Iron Man Mark 47</a> on Sketchfab by Gource (the Mark 46 is Keycon’s work, which Gource shared; the Mark 47 uses the same rig and parts), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Marks XLVI and XLVII, posed and painted for this site.</li>
+    <li><a href="https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7" target="_blank" rel="noopener">Hulkbuster</a> by grandriley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XLIV.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0" target="_blank" rel="noopener">Iron Man Mark V</a> by wonderstark, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark V.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891" target="_blank" rel="noopener">Iron Man Mark 42</a> by Joe Nicolas (thesilent33), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XLII.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68" target="_blank" rel="noopener">MK-38 Armour: IGOR</a> by JorelPaul, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XXXVIII.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386" target="_blank" rel="noopener">Iron Man - Mark 1</a> by Nathang30 (Dolga’s Studio, @dolgasstudio), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, fan art only: Mark I. Per its author, re-textured from a Marvel Duel model, property of NetEase Games Global. The reduced copy here is shared under the same licence, non-commercially.</li>
+  </ul>
   <h3>FONTS</h3>
   <p>Orbitron, Share Tech Mono and Barlow, from Google Fonts under the SIL Open Font License.</p>
   <h3>BUILT BY</h3>
@@ -1077,6 +1120,9 @@ footer {
 </footer>
 
 <script src="js/forge.js"></script>
+<script type="importmap">{ "imports": { "three": "./js/vendor/three/build/three.module.min.js", "three/addons/": "./js/vendor/three/examples/jsm/" } }</script>
+<script type="module" src="js/real3d.js"></script>
+<script type="module" src="js/hudsphere.js"></script>
 <script src="js/hud.js"></script>
 
 <script>
@@ -1130,8 +1176,8 @@ const suits = [
   { mark:"XLIII",   name:"Mark XLIII",              era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"Refined combat suit — improved post-IM3 design used during the Hydra NEXUS raid and early Ultron conflict. Upgraded repulsor output over Mark XLII." },
   { mark:"XLIV",    name:"Mark XLIV — Hulkbuster",  era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"special-hulkbuster", fn:"Hulk containment armor — a massive modular shell worn over Mark XLIII. Extreme structural durability and physical strength engineered specifically to match and restrain the Hulk." },
   { mark:"XLV",     name:"Mark XLV",               era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"Sokovia battle suit — stronger repulsors, improved flight systems, and significant structural upgrades over Mark XLIII. Used during the Ultron siege." },
-  { mark:"XLVI",    name:"Mark XLVI",              era:"cw",  badge:"badge-cw",  movie:"Captain America: Civil War",     year:2016, special:"",                 fn:"Advanced combat suit — used at the Leipzig airport battle and against Rogers and Barnes. Features highly responsive nano-assisted assembly and multi-modal blasters." },
-  { mark:"XLVII",   name:"Mark XLVII",             era:"sm",  badge:"badge-sm",  movie:"Spider-Man: Homecoming",         year:2017, special:"",                 fn:"Quick-response suit — kept at the Avengers Compound. Briefly deployed to respond to the Vulture situation in Washington D.C." },
+  { mark:"XLVI",    name:"Mark XLVI",              era:"cw",  badge:"badge-cw",  movie:"Captain America: Civil War",     year:2016, special:"",                 fn:"Tony's suit for the Accords conflict — worn at the Leipzig airport battle and in the fight against Rogers and Barnes in Siberia. A conventional plated armour, not nanotech (that arrived with Mark L); its helmet folds away fully into the suit." },
+  { mark:"XLVII",   name:"Mark XLVII",             era:"sm",  badge:"badge-sm",  movie:"Spider-Man: Homecoming",         year:2017, special:"",                 fn:"Tony's suit in Spider-Man: Homecoming, often flown remotely: it pulls Peter out of the lake after the Vulture drops him, with Tony far away. Red over a silver body." },
   { mark:"L",       name:"Mark L — Bleeding Edge",  era:"iw",  badge:"badge-iw",  movie:"Avengers: Infinity War",         year:2018, special:"special-nano",     fn:"Nanotech suit — stored entirely within a compact arc reactor chest piece. Assembles from nanobots on demand and can form any weapon, shield, or tool in real time during combat." },
   { mark:"XLIX",    name:"Mark XLIX — Rescue",      era:"eg",  badge:"badge-eg",  movie:"Avengers: Endgame",              year:2019, special:"",                 fn:"Built for Pepper Potts — a full-capability rescue and support suit. Debuted during the final battle against Thanos's army." },
   { mark:"LXXXV",   name:"Mark LXXXV",              era:"eg",  badge:"badge-eg",  movie:"Avengers: Endgame",              year:2019, special:"special-nano",     fn:"Tony's final and most advanced suit — upgraded nanotech architecture capable of housing all six Infinity Stones simultaneously. Used to perform the Stark Snap that reversed the Blip, at the cost of Tony's life." },
@@ -1224,12 +1270,22 @@ const CORE_NAME = { round: 'Circular arc reactor', tri: 'Triangular arc reactor'
 // (gold face, biceps, thighs), trim = accents on knees/cuffs/collar, mono = face only; z overrides single zones.
 // Colours follow the in-film armoury displays.
 const SILVERFACE = '#c3c9d1', GOLDFACE = '#c9a23a';
+// Real models (js/real3d.js). Bases are recoloured per Mark by material name; see tools/README.md.
+const MK7 = 'models/mk7.glb', MK85 = 'models/mk85.glb';
+const HUMAN = { eye:[0.035,1.8,0.12], core:[0,1.45,0.15], palm:[0.45,0.95,0.05], foot:[-0.14,0.06,0.15] };
+const mk7Paint = (red, gold, silver) => ({ 'good red': red, 'gold paint': gold, 'Silver.002': silver });
+const mk85Paint = (red, gold, dark) => ({ 'Mat.1': { c:red, metal:0.9, rough:0.28 }, 'Mat.2': { c:gold, metal:1, rough:0.25 },
+  'Mat': { c:dark, metal:0.9, rough:0.4 }, 'Материал.6': { c:'#d8f6ff', glow:'#a8ecff' } });
 const looks = {
-  I:        { p:'#6a6d66', s:'#8a8d86', build:'heavy', helm:'box', scheme:'mono', sc:1.06 },
+  I:        { p:'#6a6d66', s:'#8a8d86', build:'heavy', helm:'box', scheme:'mono', sc:1.06,
+              model:'models/i.glb', anchors:{ eye:[0,1.93,0.14], core:[0,1.62,0.2], palm:[0.58,1.05,0.1], foot:[-0.2,0.06,0.18] } },
   II:       { p:'#b9c0c8', s:'#d6dbe0', scheme:'mono' },
-  IV:       { p:'#c0261e' },
-  V:        { p:'#c3c8cf', s:RED, build:'slim', z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', forearm:'s', shin:'s', belt:'s', boot:'s', bicep:'p', thigh:'p' } },
-  VI:       { core:'tri' },
+  III:      { model:MK7, paint:mk7Paint('#8e1712', '#c9a23a', '#5a5d63'), anchors:HUMAN },
+  IV:       { p:'#c0261e', model:MK7, paint:mk7Paint('#a81c16', '#d1aa45', '#6a6e75'), anchors:HUMAN },
+  V:        { p:'#c3c8cf', s:RED, build:'slim', z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', forearm:'s', shin:'s', belt:'s', boot:'s', bicep:'p', thigh:'p' },
+              model:'models/v.glb', anchors:{ eye:[0.035,1.8,0.13], core:[0,1.46,0.16], palm:[0.47,0.98,0.05], foot:[-0.14,0.06,0.15] } },
+  VI:       { core:'tri', model:MK7, paint:mk7Paint('#a01a14', '#cfa94a', '#b9bec6'), anchors:HUMAN },
+  VII:      { model:MK7, anchors:HUMAN },
   VIII:     { p:'#8e2a1c', s:'#b8893a', scheme:'trim' },
   IX:       { p:'#9a2a1e', s:'#b8893a', scheme:'trim' },
   X:        { p:'#a8321e', s:'#c0903a', scheme:'trim' },
@@ -1260,18 +1316,29 @@ const looks = {
   XXXV:     { p:RED, s:SILVERFACE, scheme:'trim', claws:true },
   XXXVI:    { p:'#c8862a', s:'#4a4a4e', build:'heavy', scheme:'trim', z:{ face:'p' } },
   XXXVII:   { p:'#3f6b54', s:'#5c605c', build:'heavy', scheme:'mono', z:{ face:'p' } },
-  XXXVIII:  { p:'#2f5fae', s:'#9aa4b0', build:'bulk', span:2, sc:1.0 },
+  XXXVIII:  { p:'#2f5fae', s:'#9aa4b0', build:'bulk', span:2, sc:1.0, model:'models/xxxviii.glb', paint:{ 'Material.003': { c:'#1f3f86', metal:0.8, rough:0.38 } }, anchors:{ eye:[0,2.45,0.3], core:[0,2.0,0.45], palm:[0.95,1.15,0.3], foot:[-0.45,0.1,0.5] } },
   XXXIX:    { p:'#e2e6ec', s:'#3a3d44', build:'heavy', sc:1.05, scheme:'mono', z:{ face:GOLDFACE } },
   XL:       { p:'#a3adb9', s:'#3c4450', build:'slim', scheme:'mono', z:{ face:'p' } },
   XLI:      { p:'#9a7a3e', s:'#2a2a2c', build:'slim', skel:true, sc:0.97, scheme:'mono', z:{ face:'p' } },
-  XLII:     { p:GOLD, s:RED, z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', shin:'s', boot:'s', back:'s', bicep:'p', thigh:'p' } },
-  XLIV:     { build:'hulk', span:2, sc:1.2 },
-  XLV:      { p:'#a61c1c', s:GOLDFACE },
-  XLVI:     { p:'#a01a20', s:SILVERFACE, z:{ face:GOLDFACE } },
-  XLVII:    { p:RED, s:SILVERFACE },
+  XLII:     { p:GOLD, s:RED, z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', shin:'s', boot:'s', back:'s', bicep:'p', thigh:'p' }, model:'models/xlii.glb', anchors:HUMAN },
+  XLIII:    { model:MK85, paint:mk85Paint('#a3191a', '#c9a23a', '#3a3d43'), anchors:HUMAN },
+  XLIV:     { build:'hulk', span:2, sc:1.2, model:'models/xliv.glb',
+              anchors:{ eye:[0.07, 2.9, 0.42], core:[0, 2.48, 0.6], palm:[0.95, 1.45, 0.35], foot:[-0.55, 0.12, 0.62] } },
+  XLV:      { p:'#a61c1c', s:GOLDFACE, model:MK85, paint:mk85Paint('#b01e1e', '#d6a640', '#2e3035'), anchors:HUMAN },
+  // Mk 46 / 47 models came untextured: every material is painted here (zones checked against the reference sheet)
+  XLVI:     { p:'#a01a20', s:SILVERFACE, z:{ face:GOLDFACE }, model:'models/xlvi.glb', anchors:HUMAN, paint:{
+              'RS Material_1': { c:'#7e1016', metal:0.85, rough:0.3 }, 'RS Material': { c:'#b3ada0', metal:1, rough:0.25 },
+              'Metal': { c:'#3a3c41', metal:0.9, rough:0.4 }, 'Body': { c:'#1e1f22', metal:0.6, rough:0.55 },
+              'emmision': { c:'#d8f6ff', glow:'#a8ecff' }, 'Red': '#7e1016' } },
+  XLVII:    { p:RED, s:SILVERFACE, model:'models/xlvii.glb', anchors:HUMAN, paint:{
+              'RS Material_1': { c:'#9a1419', metal:0.85, rough:0.28 }, 'Material.003': { c:'#9a1419', metal:0.85, rough:0.28 },
+              'Metal': { c:'#c4c9cf', metal:1, rough:0.22 }, 'RS Material': { c:'#d2d6dc', metal:1, rough:0.2 },
+              'Body': { c:'#1e1f22', metal:0.6, rough:0.55 }, 'Material.001': { c:'#2a2c30', metal:0.8, rough:0.45 },
+              'Material.005': { c:'#2a2c30', metal:0.8, rough:0.45 }, 'Material': '#2a2c30',
+              'emmision': { c:'#d8f6ff', glow:'#a8ecff' }, 'Red': '#9a1419' } },
   L:        { core:'hex', nano:true },
   XLIX:     { p:'#2f5fae', s:'#7c4fb0', build:'slim', nano:true, sc:0.93 },
-  LXXXV:    { p:'#a61c1c', nano:true },
+  LXXXV:    { p:'#a61c1c', nano:true, model:MK85, paint:mk85Paint('#a8191b', '#c79a3c', '#2f3136'), anchors:HUMAN },
 };
 
 function lookOf(s) {
@@ -1416,6 +1483,22 @@ const USE3D = !!(window.Forge && Forge.available());
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const suitMesh = s => Forge.suit(s.mark, lookOf(s));
 
+// Real 3D model (js/real3d.js, three.js) for suits that have one: returned once loaded, otherwise the
+// download starts and the procedural render stands in until onReady fires.
+const waitingForReal3D = new Set();     // callbacks from before js/real3d.js (a module) had loaded
+function realModel(s, onReady) {
+  const L = lookOf(s);
+  if (!L.model) return null;
+  if (!window.Real3D) { if (onReady) waitingForReal3D.add(onReady); return null; }
+  const m = Real3D.get(L.model, L.paint);
+  if (!m) Real3D.load(L.model, L.anchors, L.paint).then(() => onReady && onReady(), () => {});
+  return m;
+}
+const drawModel = (cv, mesh, o) => (mesh.kind === 'real' ? Real3D.draw : Forge.draw)(cv, mesh, o);
+const modelOf = (s, onReady) => realModel(s, onReady) || suitMesh(s);
+function real3dReady() { waitingForReal3D.forEach(f => f()); waitingForReal3D.clear(); }
+if (window.Real3D) real3dReady(); else window.addEventListener('real3d-ready', real3dReady);
+
 // a still render, filled in when it scrolls near the viewport
 function still(s, mode, yaw = 0) {
   if (!USE3D) return suitSVG(s);
@@ -1429,12 +1512,13 @@ function renderStill(img) {
   const w = Math.round(r.width * DPR), h = Math.round(r.height * DPR), key = w + 'x' + h;
   if (img.dataset.done === key) return;
   workCanvas.width = w; workCanvas.height = h;
+  const mesh = modelOf(s, () => { delete img.dataset.done; queueStill(img); });
   if (img.dataset.mode === 'bay') {
     // fixed pixels-per-metre for every bay, so the suits stay to scale with each other
     const ch = parseFloat(getComputedStyle(document.getElementById('wall')).gridAutoRows) * DPR;
-    Forge.draw(workCanvas, suitMesh(s), { ppm: ch * 0.66 / 1.95, footPx: ch * 0.05, yaw: +img.dataset.yaw, light: 'bay', glow: 3 * DPR });
+    drawModel(workCanvas, mesh, { ppm: ch * 0.66 / 1.95, footPx: ch * 0.05, yaw: +img.dataset.yaw, light: 'bay', glow: 3 * DPR });
   } else {
-    Forge.draw(workCanvas, suitMesh(s), { fit: 0.88, yaw: 0.32, light: 'bay', glow: 2 * DPR });
+    drawModel(workCanvas, mesh, { fit: 0.88, yaw: 0.32, light: 'bay', glow: 2 * DPR });
   }
   img.dataset.done = key;
   img.src = workCanvas.toDataURL('image/webp', 0.9);
@@ -1680,12 +1764,102 @@ function wirePlatform() {
 // ================================================================
 //  MODAL
 // ================================================================
-function callouts(a) {
-  const right = (pt, y, label) =>
-    `<g class="callout"><circle cx="${pt[0]}" cy="${pt[1]}" r=".8"/><polyline points="${pt} 88,${y} 112,${y}"/><text x="112" y="${y - 1.4}" text-anchor="end">${label}</text></g>`;
-  const left = (pt, y, label) =>
-    `<g class="callout"><circle cx="${pt[0]}" cy="${pt[1]}" r=".8"/><polyline points="${pt} 12,${y} -12,${y}"/><text x="-12" y="${y - 1.4}">${label}</text></g>`;
-  return right(a.eye, 15, 'OPTICS') + left(a.core, 38, 'ARC REACTOR') + right(a.palm, 94, 'REPULSOR') + left(a.foot, 144, 'THRUSTERS');
+// What is new or unique about each Mark: [body point, label]. Only features seen or named on screen;
+// a Mark with nothing distinctive enough to pin is left unlabelled rather than given generic tags.
+const FEATURES = {
+  I:      [['forearm', 'FLAMETHROWERS'], ['core', 'FIRST MINIATURE ARC REACTOR'], ['chest', 'SCRAP-IRON PLATING'], ['foot', 'BOOT ROCKETS']],
+  II:     [['chest', 'BARE SILVER ALLOY'], ['back', 'FLIGHT STABILISER FLAPS'], ['palm', 'FIRST REPULSOR FLIGHT']],
+  III:    [['chest', 'GOLD-TITANIUM ALLOY: NO ICING'], ['shoulder', 'SHOULDER MICRO-MISSILES'], ['forearm', 'FOREARM ROCKET'], ['back', 'FLARES']],
+  IV:     [['chest', 'REFINED MARK III SHELL']],
+  V:      [['core', 'FOLDS INTO A BRIEFCASE'], ['chest', 'LIGHTWEIGHT SILVER-AND-RED SHELL']],
+  VI:     [['core', 'TRIANGULAR ARC REACTOR'], ['forearm', 'WRIST LASER']],
+  VII:    [['forearm', 'HOMES ON TONY’S WRIST CUFFS']],
+  XV:     [['chest', 'STEALTH FINISH']],
+  XVII:   [['core', 'OVERSIZED UNIBEAM']],
+  XXI:    [['chest', 'ALL-GOLD FINISH']],
+  XXV:    [['forearm', 'PNEUMATIC HAMMER ARMS']],
+  XXXIII: [['chest', 'SILVER CENTURION LIVERY']],
+  XXXV:   [['palm', 'CLAW HANDS']],
+  XXXVIII:[['core', 'HEAVY-LIFT FRAME']],
+  XXXIX:  [['back', 'ORBITAL BOOSTER']],
+  XL:     [['back', 'HYPERSONIC AIRFRAME']],
+  XLI:    [['chest', 'SKELETAL FRAME']],
+  XLII:   [['forearm', 'PREHENSILE SELF-ASSEMBLY'], ['eye', 'IMPLANT-LINKED REMOTE CONTROL']],
+  XLIV:   [['back', 'DROPPED IN BY VERONICA'], ['forearm', 'REPLACEABLE ARMS'], ['core', 'WORN OVER MARK XLIII']],
+  XLV:    [['eye', 'F.R.I.D.A.Y. ON BOARD']],
+  XLVI:   [['eye', 'HELMET FOLDS INTO THE SUIT']],
+  XLVII:  [['eye', 'REMOTE-PILOTED']],
+  L:      [['core', 'NANOTECH HOUSING'], ['forearm', 'NANO BLADES & SHIELDS']],
+  XLIX:   [['core', 'NANOTECH'], ['chest', 'BUILT FOR PEPPER POTTS']],
+  LXXXV:  [['core', 'NANOTECH'], ['palm', 'HOLDS ALL SIX STONES']],
+};
+
+// One line from the films per Mark, verbatim as transcribed on Wikiquote, spoken in or about that suit.
+// A Mark without a line that can be checked gets none (no invented quotes).
+const QUOTES = {
+  I:     ['TONY STARK WAS ABLE TO BUILD THIS IN A CAVE! WITH A BOX OF SCRAPS!', 'Obadiah Stane, Iron Man (2008)'],
+  II:    ['You don’t know better. I didn’t give it to him. He took it.', 'Tony Stark, Iron Man 2 (2010), after Rhodey flies off in the Mark II'],
+  III:   ['How’d you solve the icing problem?', 'Iron Man, Iron Man (2008)'],
+  IV:    ['I am Iron Man. The suit and I are one.', 'Tony Stark, Iron Man 2 (2010)'],
+  VI:    ['Tastes like coconut... ...and metal. OH, WOW! YEAH!', 'Tony Stark, Iron Man 2 (2010), fitting the new arc reactor'],
+  VII:   ['Deploy! Deploy!', 'Tony Stark, The Avengers (2012)'],
+  XLII:  ['You can take away my house, all my tricks and toys. One thing you can’t take away...I am Iron Man.', 'Tony Stark, Iron Man 3 (2013)'],
+  XLIII: ['Guys, stop. We gotta talk this through… It was a good talk.', 'Iron Man, Avengers: Age of Ultron (2015)'],
+  XLIV:  ['Go to sleep. Go to sleep. Go to sleep.', 'Tony Stark, Avengers: Age of Ultron (2015)'],
+  XLV:   ['I don’t know. How much time you got?', 'Iron Man to Ultron, Avengers: Age of Ultron (2015)'],
+  XLVI:  ['Alright. I’ve run out of patience. Underoos!', 'Iron Man, Captain America: Civil War (2016)'],
+  XLVII: ['If you’re nothing without this suit, then you shouldn’t have it, okay?', 'Tony Stark, Spider-Man: Homecoming (2017)'],
+  L:     ['I’m sorry, Earth is closed today!', 'Tony Stark, Avengers: Infinity War (2018)'],
+  LXXXV: ['And I... am... Iron Man.', 'Iron Man, Avengers: Endgame (2019)'],
+};
+
+// Who made each real model (index.html credits dialog has the full list)
+const BY = (u, who, lic) => `3D model: <a href="${u}" target="_blank" rel="noopener">${who}</a>, ${lic}`;
+const CCBY = 'CC BY 4.0';
+const MODEL_CREDIT = {
+  'models/mk7.glb':     BY('https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5', 'Iron Man Mark 7 by Gource', CCBY),
+  'models/mk85.glb':    BY('https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93', 'Iron Man Mark 85 by HarlowFX', CCBY),
+  'models/xliv.glb':    BY('https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7', 'Hulkbuster by grandriley', CCBY),
+  'models/v.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0', 'Iron Man Mark V by wonderstark', CCBY),
+  'models/xlii.glb':    BY('https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891', 'Iron Man Mark 42 by Joe Nicolas (thesilent33)', CCBY),
+  'models/xxxviii.glb': BY('https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68', 'MK-38 Armour: IGOR by JorelPaul', CCBY),
+  'models/xlvi.glb':   BY('https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354', 'Iron Man Mark 46 by Keycon, shared by Gource', CCBY),
+  'models/xlvii.glb':  BY('https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2', 'Iron Man Mark 47 by Gource (same rig and parts as Keycon’s Mark 46)', CCBY),
+  'models/i.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386', 'Iron Man - Mark 1 by Nathang30 (Dolga’s Studio)', 'CC BY-NC-SA 4.0, fan art; re-textured from a Marvel Duel model, property of NetEase Games Global'),
+};
+const UNTEXTURED = new Set(['models/xlvi.glb', 'models/xlvii.glb']);   // downloads without their textures
+function creditOf(L) {
+  if (!L.model) return 'Procedural render made for this site.';
+  if (UNTEXTURED.has(L.model)) return MODEL_CREDIT[L.model] + '; posed and painted for this site.';
+  return MODEL_CREDIT[L.model] + (L.paint ? ', recoloured for this Mark.' : '.');
+}
+
+// Body points from a suit's four anchors (3D metres, or 2D SVG units for the no-WebGL fallback)
+function pointOf(a, key) {
+  if (a.eye.length < 3) return a[{ chest: 'core', back: 'core', forearm: 'palm', shoulder: 'core' }[key] || key];
+  const { eye, core, palm } = a;
+  switch (key) {
+    case 'chest': return [core[0] + 0.07 * Math.sign(palm[0]), core[1] + 0.12, core[2] * 0.9];
+    case 'back': return [core[0], core[1], -core[2]];
+    case 'shoulder': return [palm[0] * 0.62, core[1] + (eye[1] - core[1]) * 0.45, 0];
+    case 'forearm': return [palm[0] * 0.95, palm[1] + (core[1] - palm[1]) * 0.45, palm[2]];
+    default: return a[key];
+  }
+}
+const featuresOf = s => (FEATURES[s.mark] || []);
+
+function callouts(a, feats) {
+  const out = [];
+  const ys = { 1: [], '-1': [] };
+  feats.forEach(([key, label], i) => {
+    const pt = pointOf(a, key), side = i % 2 ? -1 : 1;
+    let y = pt[1];
+    for (const u of ys[side]) if (Math.abs(u - y) < 9) y = u + 9;   // keep labels apart
+    ys[side].push(y);
+    const x1 = side > 0 ? 88 : 12, x2 = side > 0 ? 112 : -12;
+    out.push(`<g class="callout"><circle cx="${pt[0]}" cy="${pt[1]}" r=".8"/><polyline points="${pt[0]},${pt[1]} ${x1},${y} ${x2},${y}"/><text x="${x2}" y="${y - 1.4}"${side > 0 ? ' text-anchor="end"' : ''}>${label}</text></g>`);
+  });
+  return out.join('');
 }
 
 function openModal(mark, list) {
@@ -1699,21 +1873,32 @@ function openModal(mark, list) {
 
 // HUD callouts that follow the model as it turns
 function drawCallouts(ctx, project, mesh, dpr) {
-  const a = mesh.anchors, W = ctx.canvas.width;
-  const items = [[a.eye, 'OPTICS', 1], [a.core, 'ARC REACTOR', -1], [a.palm, 'REPULSOR', 1], [a.foot, 'THRUSTERS', -1]];
+  const a = mesh.anchors, W = ctx.canvas.width, s = modalList[modalIdx];
+  if (!a || !a.eye || !s) return;
+  const items = featuresOf(s).map(([key, label], i) => {
+    const pt = pointOf(a, key), q = project(pt), centre = project([0, pt[1], 0]);
+    return { q, label, side: i % 2 ? -1 : 1, behind: q[2] > centre[2] + 0.02, y: q[1] };
+  });
+  const gap = 16 * dpr;
+  for (const side of [1, -1]) {                       // spread labels on each side so none overlap
+    const col = items.filter(it => it.side === side).sort((p, q) => p.y - q.y);
+    for (let i = 1; i < col.length; i++) col[i].y = Math.max(col[i].y, col[i - 1].y + gap);
+  }
   ctx.save();
   ctx.font = `${10 * dpr}px 'Share Tech Mono', monospace`;
   ctx.lineWidth = dpr;
-  for (const [pt, label, side] of items) {
-    if (!pt) continue;
-    const q = project(pt), centre = project([0, pt[1], 0]), behind = q[2] > centre[2] + 0.02;
+  for (const { q, label, side, behind, y } of items) {
     const x1 = side > 0 ? W * 0.8 : W * 0.2, x2 = side > 0 ? W - 14 * dpr : 14 * dpr;
     ctx.globalAlpha = behind ? 0.35 : 0.95;
     ctx.strokeStyle = 'rgba(240,184,32,0.7)'; ctx.fillStyle = '#f0b820';
     ctx.beginPath(); ctx.arc(q[0], q[1], 2.4 * dpr, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(x1, q[1]); ctx.lineTo(x2, q[1]); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
     ctx.textAlign = side > 0 ? 'right' : 'left';
-    ctx.fillText(label, x2, q[1] - 5 * dpr);
+    const tw = ctx.measureText(label).width, tx = side > 0 ? x2 - tw : x2;
+    ctx.fillStyle = 'rgba(8,6,4,0.72)';                // backing so a long label stays legible over the suit
+    ctx.fillRect(tx - 3 * dpr, y - 16 * dpr, tw + 6 * dpr, 14 * dpr);
+    ctx.fillStyle = '#f0b820';
+    ctx.fillText(label, x2, y - 5 * dpr);
   }
   ctx.restore();
 }
@@ -1728,15 +1913,24 @@ function showModal() {
     const yaw = modalViewer ? modalViewer.state.yaw : 0.5;
     if (modalViewer) modalViewer.stop();
     wrap.innerHTML = `<canvas class="modal-cv" role="img" aria-label="${s.name}, 3D model: drag to rotate"></canvas><span class="drag-hint">DRAG TO ROTATE</span>`;
-    modalViewer = Forge.viewer(wrap.firstElementChild, () => suitMesh(s), {
-      yaw, pitch: 0.05, spin: 0.45,
+    modalViewer = Forge.viewer(wrap.firstElementChild, () => modelOf(s), {
+      yaw, pitch: 0.05, spin: 0.45, drawFn: drawModel,
       draw: { fit: 0.84, light: 'studio', glow: 3 * DPR },
       wire: () => wireView, after: drawCallouts,
     });
   } else {
     const { inner, anchors } = figure(s);
-    wrap.innerHTML = `<svg class="modal-fig ${wireView ? 'wire' : ''}" viewBox="-14 2 128 156" role="img" aria-label="${s.name}">${inner}${callouts(anchors)}</svg>`;
+    wrap.innerHTML = `<svg class="modal-fig ${wireView ? 'wire' : ''}" viewBox="-14 2 128 156" role="img" aria-label="${s.name}">${inner}${callouts(anchors, featuresOf(s))}</svg>`;
   }
+  const qt = QUOTES[s.mark], qEl = document.getElementById('modal-quote');
+  qEl.hidden = !qt;
+  qEl.innerHTML = '';
+  if (qt) {
+    const p = document.createElement('p'), f = document.createElement('footer');
+    p.textContent = `“${qt[0]}”`; f.textContent = `— ${qt[1]}`;
+    qEl.append(p, f);
+  }
+  document.getElementById('modal-credit').innerHTML = creditOf(L);
   document.getElementById('modal-name').textContent = s.name;
   document.getElementById('modal-meta').textContent = `MARK ${s.mark}  ·  ${s.movie.toUpperCase()}  ·  ${s.year}`;
   document.getElementById('modal-badge-wrap').innerHTML = `<span class="film-badge ${s.badge}">${s.movie}</span>`;
@@ -1802,7 +1996,7 @@ function renderAI() {
     document.getElementById(id).innerHTML = list.map(a => `
       <div class="ai-card">
         ${a.type === 'primary' && window.HUD
-          ? `<div class="ai-visual">${HUD.svg(a.id, a.avatarColor)}</div>`
+          ? `<div class="ai-visual hud-sphere" data-hud="${a.id}" tabindex="0" style="--hud:${HUD.colour(a.id, a.avatarColor)}" aria-label="${a.name} heads-up display in a 360° scene: drag or use the arrow keys to look around"><canvas class="pano-cv"></canvas><div class="hud-marks"></div>${HUD.svg(a.id, a.avatarColor)}<span class="drag-hint">DRAG TO LOOK AROUND</span></div>`
           : USE3D ? `<div class="ai-visual bot"><canvas class="bot-cv" data-bot="${a.id}" data-accent="${a.avatarColor}" role="img" aria-label="${a.name}, 3D model: drag to rotate"></canvas><span class="drag-hint">DRAG TO ROTATE</span></div>` : ''}
         <div class="ai-header-band" style="background:${a.bandBg};">
           <div class="ai-avatar" style="background:${a.avatarBg};color:${a.avatarColor};border:1.5px solid ${a.avatarColor}55;">
@@ -1829,6 +2023,8 @@ function renderAI() {
       </div>
     `).join('');
   });
+  if (window.HUDSphere) HUDSphere.mountAll();
+  else window.addEventListener('hudsphere-ready', () => HUDSphere.mountAll(), { once: true });
   if (USE3D) document.querySelectorAll('.bot-cv').forEach((cv, i) =>
     Forge.viewer(cv, () => Forge.robot(cv.dataset.bot, cv.dataset.accent), {
       yaw: 0.7 + i * 0.9, pitch: 0.16, spin: 0.3, draw: { fit: 0.84, light: 'studio', glow: 2 * DPR },

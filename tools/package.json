@@ -1,0 +1,18 @@
+{
+  "name": "stark-armoury-tools",
+  "private": true,
+  "description": "Build-time only: converts downloaded or generated suit models into the web-ready GLBs in /models. Nothing here is served.",
+  "type": "module",
+  "scripts": {
+    "model": "node build-model.mjs",
+    "vendor-three": "node vendor-three.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "meshoptimizer": "^0.22.0",
+    "sharp": "^0.35.6",
+    "three": "^0.170.0"
+  }
+}
