@@ -1,0 +1,45 @@
+# Model tools (build-time only, not served)
+
+Turns downloaded suit models into the slim GLB files in `../models/`. Source files and
+reference images live in `../refs/`, which is git-ignored because they are copyrighted.
+
+## Setup
+
+```
+cd tools
+npm install                # gltf-transform, meshoptimizer, sharp, three
+npm run vendor-three       # copies three.js into ../js/vendor/three (only when upgrading)
+```
+
+`sharp` must stay on the same version as the copy gltf-transform's `ndarray-pixels` uses, or npm installs
+two copies and libvips fails with "colourspace: parameter space not set".
+
+## A downloaded model (OBJ or GLB)
+
+Add an entry to `models.json` (source path, height in metres, `rotY` so it faces +z, simplify `ratio`,
+texture files), then `npm run model -- <name>`.
+
+For a GLB, the build bakes node transforms, turns the model by `rotY` to face +z, scales it to `height`, and
+prints every material's name. Those names are what the page repaints.
+
+## .blend and .fbx downloads
+
+Convert with Blender first (a portable Blender, kept outside the repo, is enough):
+
+```
+blender -b -P blend2glb.py -- <in.blend|in.fbx> <out.glb>
+```
+
+It applies modifiers, keeps the rest pose and prints the material names. Then point `models.json` at the
+GLB. `drop: [material names]` removes parts such as a display stand before the model is measured.
+
+## Reskins (one base model, many Marks)
+
+In `index.html`, a Mark's `looks` entry points at the base and repaints materials by name:
+
+```js
+VI: { model: 'models/mk7.glb', paint: { Red: '#9a1c17', Gold: { c: '#c9a23a', metal: 1, rough: 0.3 } } },
+```
+
+A value is a colour or `{ c, metal, rough, glow, flat }`. `flat: true` drops a texture so the colour is exact;
+otherwise the colour tints the texture. Geometry and textures are downloaded once and shared.

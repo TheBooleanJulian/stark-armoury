@@ -4,12 +4,27 @@
 - [x] **Repair the Drive copy**: done 2026-12-11. The broken `stark-db` folder was replaced by a fresh `stark-armoury` clone.
 - [x] **Rename the local dev clone**: done 2026-12-11 (`C:\Users\Temp\dev\stark-armoury`).
 
-## Real 3D models: pilot (Mk III, Mk XLII, Hulkbuster)
+## Real 3D models (decided 2026-12-11)
 
-Source decided 2026-12-11: existing fan models whose licence allows reuse, credited, with AI image-to-3D for gaps.
-No game rips. Sketchfab downloads need a logged-in account, so these steps are yours. Save the files into `refs/models/`,
-which is git-ignored; I convert and slim them before anything is published.
+Quality bar = the Hulkbuster: hand-made fan models only, credited; no AI-generated shapes (tried for Mk III /
+XLII, rejected: fine from the front, bad once rotated); no game rips. Where a Mark has no model of its own, it
+is a **reskin** of a base armour: the page recolours the base's materials per Mark (`paint:` in `looks`).
 
-- [ ] **Hulkbuster**: download the glTF/GLB of [Hulkbuster by grandriley](https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7) (CC BY, film-accurate, 538k faces).
-- [ ] **Optional, Mk VII**: [Iron Man Mark-7 (Subsurf) by benjamin.borromeo](https://sketchfab.com/3d-models/iron-man-mark-7subsurf-a13c067e70814dc7b2ebc3f0ace10961) (CC BY, made by the uploader). Not in the pilot, but the best standard suit found.
-- [ ] **Mk III and Mk XLII**: no usable original fan model was found (candidates were game rips or re-uploads), so these need AI image-to-3D. Pick local or hosted (see the reply in the session).
+Download each as **glTF / GLB** (Sketchfab needs your login) into `refs/models/<name>/`. All four were checked:
+uploaded by the person who made them, CC BY.
+
+- [x] Hulkbuster (XLIV), Mark V, Igor (XXXVIII), Mark 42: own models, built.
+- [x] Mark 7 base: Mark VII, plus reskins for III, IV, VI.
+- [x] Mark 85 base: Mark LXXXV, plus reskins for XLIII, XLV, XLVI (XLVI now has its own model).
+- [x] **Mark I**: kept, decided 2026-12-11. It is Nathang30's re-texture of a Marvel Duel (NetEase) model,
+      credited in full on the page, in the modal and in `models/CREDITS.md`.
+- [ ] **Send the permission message to Nathang30** (draft: `docs/nathang30-message.md`), via Sketchfab or
+      Instagram @dolgasstudio. If they say no, delete `models/i.glb` and its `looks` entry (Mark I falls back
+      to the procedural suit).
+- [x] **Mark 46 and Mark 47**: built 2026-12-12 (arms lowered in Blender, painted on the page). The 46 is Keycon's file
+      re-shared by Gource and the 47 shares its rig; Keycon calls it a "blender port", so where they came from first is unknown.
+- [ ] **Mark II and the Iron Legion**: nothing hand-made with a usable licence on Sketchfab. Printables and
+      Thingiverse have human-made printable suits (e.g. Printables 22892 "Iron Man Mk3 Helmet & Suit"), but those
+      sites block automated reading: browse them and send links that fit.
+- [ ] More reskins: Iron Legion (VIII to XLI) from the Mark 7 / Mark 85 bases, once the look is approved.
+- [ ] Compare on dev before anything goes to `main`.
