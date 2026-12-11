@@ -16,8 +16,15 @@ uploaded by the person who made them, CC BY.
 - [x] Hulkbuster (XLIV), Mark V, Igor (XXXVIII), Mark 42: own models, built.
 - [x] Mark 7 base: Mark VII, plus reskins for III, IV, VI.
 - [x] Mark 85 base: Mark LXXXV, plus reskins for XLIII, XLV, XLVI (XLV and XLVI look alike: same shape).
-- [ ] **Mark I**: the Nathang30 model turned out to be ripped from Marvel Duel (NetEase), per its LICENSE
-      file, and its terms also ask for permission first. Decide: keep the procedural Mark I, or ask Nathang30
-      and accept a game-derived asset (takedown risk).
+- [x] **Mark I**: kept, decided 2026-12-11. It is Nathang30's re-texture of a Marvel Duel (NetEase) model,
+      credited in full on the page, in the modal and in `models/CREDITS.md`.
+- [ ] **Send the permission message to Nathang30** (draft: `docs/nathang30-message.md`), via Sketchfab or
+      Instagram @dolgasstudio. If they say no, delete `models/i.glb` and its `looks` entry (Mark I falls back
+      to the procedural suit).
+- [ ] **Download two more Gource models** (Sketchfab, CC BY): Mark 46 and Mark 47. Both are in a T-pose, so
+      they need posing in Blender before they can replace the Mk 85 reskin (XLVI) and the procedural XLVII.
+- [ ] **Mark II and the Iron Legion**: nothing hand-made with a usable licence on Sketchfab. Printables and
+      Thingiverse have human-made printable suits (e.g. Printables 22892 "Iron Man Mk3 Helmet & Suit"), but those
+      sites block automated reading: browse them and send links that fit.
 - [ ] More reskins: Iron Legion (VIII to XLI) from the Mark 7 / Mark 85 bases, once the look is approved.
 - [ ] Compare on dev before anything goes to `main`.

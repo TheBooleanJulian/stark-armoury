@@ -604,6 +604,11 @@ main {
   margin-bottom: 12px; letter-spacing: 0.07em;
 }
 .modal-fn { font-size: 14px; color: var(--text-muted); line-height: 1.72; }
+.modal-quote { margin: 0 0 14px; padding: 2px 0 2px 12px; border-left: 2px solid var(--gold, #f0b820); }
+.modal-quote p { font-size: 15px; font-style: italic; line-height: 1.5; }
+.modal-quote footer { all: unset; display: block; margin-top: 4px; font-size: 11px; letter-spacing: .08em; color: var(--text-muted); }
+.modal-credit { margin-top: 14px; font-size: 11px; line-height: 1.5; color: var(--text-muted); }
+.modal-credit a { color: inherit; }
 
 /* ── ARMOURY: one tall wall, viewed from a moving platform ── */
 .armoury {
@@ -1032,6 +1037,7 @@ footer {
       <div class="modal-name" id="modal-name"></div>
       <div class="modal-meta" id="modal-meta"></div>
       <div style="margin-bottom:14px;" id="modal-badge-wrap"></div>
+      <blockquote class="modal-quote" id="modal-quote" hidden></blockquote>
       <div class="modal-fn" id="modal-fn"></div>
       <dl class="spec" id="modal-spec"></dl>
       <div class="modal-nav">
@@ -1039,6 +1045,7 @@ footer {
         <span class="modal-pos" id="modal-pos"></span>
         <button class="film-btn" onclick="stepModal(1)" aria-label="Next suit">NEXT ▶</button>
       </div>
+      <p class="modal-credit" id="modal-credit"></p>
     </div>
   </div>
 </div>
@@ -1064,6 +1071,7 @@ footer {
   <h3>CHARACTERS &amp; NAMES</h3>
   <p>Iron Man, Tony Stark, the Mark armours, J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U and Butterfingers are trademarks of Marvel. This is an unofficial fan site, not affiliated with or endorsed by Marvel Studios or The Walt Disney Company.</p>
   <h3>ARTWORK</h3>
+  <p>Film quotes are short excerpts from the Iron Man and Avengers films (Marvel Studios), as transcribed on <a href="https://en.wikiquote.org" target="_blank" rel="noopener">Wikiquote</a>.</p>
   <p>Most suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
   <p>3D models, all reduced and re-encoded for the web; rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT):</p>
   <ul class="credits-models">
@@ -1073,6 +1081,7 @@ footer {
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0" target="_blank" rel="noopener">Iron Man Mark V</a> by wonderstark, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark V.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891" target="_blank" rel="noopener">Iron Man Mark 42</a> by Joe Nicolas (thesilent33), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XLII.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68" target="_blank" rel="noopener">MK-38 Armour: IGOR</a> by JorelPaul, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XXXVIII.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386" target="_blank" rel="noopener">Iron Man - Mark 1</a> by Nathang30 (Dolga’s Studio, @dolgasstudio), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, fan art only: Mark I. Per its author, re-textured from a Marvel Duel model, property of NetEase Games Global. The reduced copy here is shared under the same licence, non-commercially.</li>
   </ul>
   <h3>FONTS</h3>
   <p>Orbitron, Share Tech Mono and Barlow, from Google Fonts under the SIL Open Font License.</p>
@@ -1243,7 +1252,8 @@ const mk7Paint = (red, gold, silver) => ({ 'good red': red, 'gold paint': gold, 
 const mk85Paint = (red, gold, dark) => ({ 'Mat.1': { c:red, metal:0.9, rough:0.28 }, 'Mat.2': { c:gold, metal:1, rough:0.25 },
   'Mat': { c:dark, metal:0.9, rough:0.4 }, 'Материал.6': { c:'#d8f6ff', glow:'#a8ecff' } });
 const looks = {
-  I:        { p:'#6a6d66', s:'#8a8d86', build:'heavy', helm:'box', scheme:'mono', sc:1.06 },
+  I:        { p:'#6a6d66', s:'#8a8d86', build:'heavy', helm:'box', scheme:'mono', sc:1.06,
+              model:'models/i.glb', anchors:{ eye:[0,1.93,0.14], core:[0,1.62,0.2], palm:[0.58,1.05,0.1], foot:[-0.2,0.06,0.18] } },
   II:       { p:'#b9c0c8', s:'#d6dbe0', scheme:'mono' },
   III:      { model:MK7, paint:mk7Paint('#8e1712', '#c9a23a', '#5a5d63'), anchors:HUMAN },
   IV:       { p:'#c0261e', model:MK7, paint:mk7Paint('#a81c16', '#d1aa45', '#6a6e75'), anchors:HUMAN },
@@ -1720,12 +1730,97 @@ function wirePlatform() {
 // ================================================================
 //  MODAL
 // ================================================================
-function callouts(a) {
-  const right = (pt, y, label) =>
-    `<g class="callout"><circle cx="${pt[0]}" cy="${pt[1]}" r=".8"/><polyline points="${pt} 88,${y} 112,${y}"/><text x="112" y="${y - 1.4}" text-anchor="end">${label}</text></g>`;
-  const left = (pt, y, label) =>
-    `<g class="callout"><circle cx="${pt[0]}" cy="${pt[1]}" r=".8"/><polyline points="${pt} 12,${y} -12,${y}"/><text x="-12" y="${y - 1.4}">${label}</text></g>`;
-  return right(a.eye, 15, 'OPTICS') + left(a.core, 38, 'ARC REACTOR') + right(a.palm, 94, 'REPULSOR') + left(a.foot, 144, 'THRUSTERS');
+// What is new or unique about each Mark: [body point, label]. Only features seen or named on screen;
+// a Mark with nothing distinctive enough to pin is left unlabelled rather than given generic tags.
+const FEATURES = {
+  I:      [['forearm', 'FLAMETHROWERS'], ['core', 'FIRST MINIATURE ARC REACTOR'], ['chest', 'SCRAP-IRON PLATING'], ['foot', 'BOOT ROCKETS']],
+  II:     [['chest', 'BARE SILVER ALLOY'], ['back', 'FLIGHT STABILISER FLAPS'], ['palm', 'FIRST REPULSOR FLIGHT']],
+  III:    [['chest', 'GOLD-TITANIUM ALLOY: NO ICING'], ['shoulder', 'SHOULDER MICRO-MISSILES'], ['forearm', 'FOREARM ROCKET'], ['back', 'FLARES']],
+  IV:     [['chest', 'REFINED MARK III SHELL']],
+  V:      [['core', 'FOLDS INTO A BRIEFCASE'], ['chest', 'LIGHTWEIGHT SILVER-AND-RED SHELL']],
+  VI:     [['core', 'TRIANGULAR ARC REACTOR'], ['forearm', 'WRIST LASER']],
+  VII:    [['forearm', 'HOMES ON TONY’S WRIST CUFFS']],
+  XV:     [['chest', 'STEALTH FINISH']],
+  XVII:   [['core', 'OVERSIZED UNIBEAM']],
+  XXI:    [['chest', 'ALL-GOLD FINISH']],
+  XXV:    [['forearm', 'PNEUMATIC HAMMER ARMS']],
+  XXXIII: [['chest', 'SILVER CENTURION LIVERY']],
+  XXXV:   [['palm', 'CLAW HANDS']],
+  XXXVIII:[['core', 'HEAVY-LIFT FRAME']],
+  XXXIX:  [['back', 'ORBITAL BOOSTER']],
+  XL:     [['back', 'HYPERSONIC AIRFRAME']],
+  XLI:    [['chest', 'SKELETAL FRAME']],
+  XLII:   [['forearm', 'PREHENSILE SELF-ASSEMBLY'], ['eye', 'IMPLANT-LINKED REMOTE CONTROL']],
+  XLIV:   [['back', 'DROPPED IN BY VERONICA'], ['forearm', 'REPLACEABLE ARMS'], ['core', 'WORN OVER MARK XLIII']],
+  XLV:    [['eye', 'F.R.I.D.A.Y. ON BOARD']],
+  XLVII:  [['eye', 'REMOTE-PILOTED']],
+  L:      [['core', 'NANOTECH HOUSING'], ['forearm', 'NANO BLADES & SHIELDS']],
+  XLIX:   [['core', 'NANOTECH'], ['chest', 'BUILT FOR PEPPER POTTS']],
+  LXXXV:  [['core', 'NANOTECH'], ['palm', 'HOLDS ALL SIX STONES']],
+};
+
+// One line from the films per Mark, verbatim as transcribed on Wikiquote, spoken in or about that suit.
+// A Mark without a line that can be checked gets none (no invented quotes).
+const QUOTES = {
+  I:     ['TONY STARK WAS ABLE TO BUILD THIS IN A CAVE! WITH A BOX OF SCRAPS!', 'Obadiah Stane, Iron Man (2008)'],
+  II:    ['You don’t know better. I didn’t give it to him. He took it.', 'Tony Stark, Iron Man 2 (2010), after Rhodey flies off in the Mark II'],
+  III:   ['How’d you solve the icing problem?', 'Iron Man, Iron Man (2008)'],
+  IV:    ['I am Iron Man. The suit and I are one.', 'Tony Stark, Iron Man 2 (2010)'],
+  VI:    ['Tastes like coconut... ...and metal. OH, WOW! YEAH!', 'Tony Stark, Iron Man 2 (2010), fitting the new arc reactor'],
+  VII:   ['Deploy! Deploy!', 'Tony Stark, The Avengers (2012)'],
+  XLII:  ['You can take away my house, all my tricks and toys. One thing you can’t take away...I am Iron Man.', 'Tony Stark, Iron Man 3 (2013)'],
+  XLIII: ['Guys, stop. We gotta talk this through… It was a good talk.', 'Iron Man, Avengers: Age of Ultron (2015)'],
+  XLIV:  ['Go to sleep. Go to sleep. Go to sleep.', 'Tony Stark, Avengers: Age of Ultron (2015)'],
+  XLV:   ['I don’t know. How much time you got?', 'Iron Man to Ultron, Avengers: Age of Ultron (2015)'],
+  XLVI:  ['Alright. I’ve run out of patience. Underoos!', 'Iron Man, Captain America: Civil War (2016)'],
+  XLVII: ['If you’re nothing without this suit, then you shouldn’t have it, okay?', 'Tony Stark, Spider-Man: Homecoming (2017)'],
+  L:     ['I’m sorry, Earth is closed today!', 'Tony Stark, Avengers: Infinity War (2018)'],
+  LXXXV: ['And I... am... Iron Man.', 'Iron Man, Avengers: Endgame (2019)'],
+};
+
+// Who made each real model (index.html credits dialog has the full list)
+const BY = (u, who, lic) => `3D model: <a href="${u}" target="_blank" rel="noopener">${who}</a>, ${lic}`;
+const CCBY = 'CC BY 4.0';
+const MODEL_CREDIT = {
+  'models/mk7.glb':     BY('https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5', 'Iron Man Mark 7 by Gource', CCBY),
+  'models/mk85.glb':    BY('https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93', 'Iron Man Mark 85 by HarlowFX', CCBY),
+  'models/xliv.glb':    BY('https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7', 'Hulkbuster by grandriley', CCBY),
+  'models/v.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0', 'Iron Man Mark V by wonderstark', CCBY),
+  'models/xlii.glb':    BY('https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891', 'Iron Man Mark 42 by Joe Nicolas (thesilent33)', CCBY),
+  'models/xxxviii.glb': BY('https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68', 'MK-38 Armour: IGOR by JorelPaul', CCBY),
+  'models/i.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386', 'Iron Man - Mark 1 by Nathang30 (Dolga’s Studio)', 'CC BY-NC-SA 4.0, fan art; re-textured from a Marvel Duel model, property of NetEase Games Global'),
+};
+function creditOf(L) {
+  if (!L.model) return 'Procedural render made for this site.';
+  return MODEL_CREDIT[L.model] + (L.paint ? ', recoloured for this Mark.' : '.');
+}
+
+// Body points from a suit's four anchors (3D metres, or 2D SVG units for the no-WebGL fallback)
+function pointOf(a, key) {
+  if (a.eye.length < 3) return a[{ chest: 'core', back: 'core', forearm: 'palm', shoulder: 'core' }[key] || key];
+  const { eye, core, palm } = a;
+  switch (key) {
+    case 'chest': return [core[0] + 0.07 * Math.sign(palm[0]), core[1] + 0.12, core[2] * 0.9];
+    case 'back': return [core[0], core[1], -core[2]];
+    case 'shoulder': return [palm[0] * 0.62, core[1] + (eye[1] - core[1]) * 0.45, 0];
+    case 'forearm': return [palm[0] * 0.95, palm[1] + (core[1] - palm[1]) * 0.45, palm[2]];
+    default: return a[key];
+  }
+}
+const featuresOf = s => (FEATURES[s.mark] || []);
+
+function callouts(a, feats) {
+  const out = [];
+  const ys = { 1: [], '-1': [] };
+  feats.forEach(([key, label], i) => {
+    const pt = pointOf(a, key), side = i % 2 ? -1 : 1;
+    let y = pt[1];
+    for (const u of ys[side]) if (Math.abs(u - y) < 9) y = u + 9;   // keep labels apart
+    ys[side].push(y);
+    const x1 = side > 0 ? 88 : 12, x2 = side > 0 ? 112 : -12;
+    out.push(`<g class="callout"><circle cx="${pt[0]}" cy="${pt[1]}" r=".8"/><polyline points="${pt[0]},${pt[1]} ${x1},${y} ${x2},${y}"/><text x="${x2}" y="${y - 1.4}"${side > 0 ? ' text-anchor="end"' : ''}>${label}</text></g>`);
+  });
+  return out.join('');
 }
 
 function openModal(mark, list) {
@@ -1739,21 +1834,32 @@ function openModal(mark, list) {
 
 // HUD callouts that follow the model as it turns
 function drawCallouts(ctx, project, mesh, dpr) {
-  const a = mesh.anchors, W = ctx.canvas.width;
-  const items = [[a.eye, 'OPTICS', 1], [a.core, 'ARC REACTOR', -1], [a.palm, 'REPULSOR', 1], [a.foot, 'THRUSTERS', -1]];
+  const a = mesh.anchors, W = ctx.canvas.width, s = modalList[modalIdx];
+  if (!a || !a.eye || !s) return;
+  const items = featuresOf(s).map(([key, label], i) => {
+    const pt = pointOf(a, key), q = project(pt), centre = project([0, pt[1], 0]);
+    return { q, label, side: i % 2 ? -1 : 1, behind: q[2] > centre[2] + 0.02, y: q[1] };
+  });
+  const gap = 16 * dpr;
+  for (const side of [1, -1]) {                       // spread labels on each side so none overlap
+    const col = items.filter(it => it.side === side).sort((p, q) => p.y - q.y);
+    for (let i = 1; i < col.length; i++) col[i].y = Math.max(col[i].y, col[i - 1].y + gap);
+  }
   ctx.save();
   ctx.font = `${10 * dpr}px 'Share Tech Mono', monospace`;
   ctx.lineWidth = dpr;
-  for (const [pt, label, side] of items) {
-    if (!pt) continue;
-    const q = project(pt), centre = project([0, pt[1], 0]), behind = q[2] > centre[2] + 0.02;
+  for (const { q, label, side, behind, y } of items) {
     const x1 = side > 0 ? W * 0.8 : W * 0.2, x2 = side > 0 ? W - 14 * dpr : 14 * dpr;
     ctx.globalAlpha = behind ? 0.35 : 0.95;
     ctx.strokeStyle = 'rgba(240,184,32,0.7)'; ctx.fillStyle = '#f0b820';
     ctx.beginPath(); ctx.arc(q[0], q[1], 2.4 * dpr, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(x1, q[1]); ctx.lineTo(x2, q[1]); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
     ctx.textAlign = side > 0 ? 'right' : 'left';
-    ctx.fillText(label, x2, q[1] - 5 * dpr);
+    const tw = ctx.measureText(label).width, tx = side > 0 ? x2 - tw : x2;
+    ctx.fillStyle = 'rgba(8,6,4,0.72)';                // backing so a long label stays legible over the suit
+    ctx.fillRect(tx - 3 * dpr, y - 16 * dpr, tw + 6 * dpr, 14 * dpr);
+    ctx.fillStyle = '#f0b820';
+    ctx.fillText(label, x2, y - 5 * dpr);
   }
   ctx.restore();
 }
@@ -1775,8 +1881,17 @@ function showModal() {
     });
   } else {
     const { inner, anchors } = figure(s);
-    wrap.innerHTML = `<svg class="modal-fig ${wireView ? 'wire' : ''}" viewBox="-14 2 128 156" role="img" aria-label="${s.name}">${inner}${callouts(anchors)}</svg>`;
+    wrap.innerHTML = `<svg class="modal-fig ${wireView ? 'wire' : ''}" viewBox="-14 2 128 156" role="img" aria-label="${s.name}">${inner}${callouts(anchors, featuresOf(s))}</svg>`;
   }
+  const qt = QUOTES[s.mark], qEl = document.getElementById('modal-quote');
+  qEl.hidden = !qt;
+  qEl.innerHTML = '';
+  if (qt) {
+    const p = document.createElement('p'), f = document.createElement('footer');
+    p.textContent = `“${qt[0]}”`; f.textContent = `— ${qt[1]}`;
+    qEl.append(p, f);
+  }
+  document.getElementById('modal-credit').innerHTML = creditOf(L);
   document.getElementById('modal-name').textContent = s.name;
   document.getElementById('modal-meta').textContent = `MARK ${s.mark}  ·  ${s.movie.toUpperCase()}  ·  ${s.year}`;
   document.getElementById('modal-badge-wrap').innerHTML = `<span class="film-badge ${s.badge}">${s.movie}</span>`;

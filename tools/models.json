@@ -67,5 +67,14 @@
     "tex": {
       "base": "maps/42.png"
     }
+  },
+  "i": {
+    "about": "Iron Man - Mark 1 by Nathang30 (Dolga's Studio), CC BY-NC-SA 4.0, re-textured from a Marvel Duel (NetEase) model, https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386",
+    "dir": "../refs/models/iron-man-mark-1",
+    "src": "mk1.glb",
+    "height": 2.05,
+    "rotY": 0,
+    "ratio": 0.8,
+    "texSize": 1024
   }
 }
