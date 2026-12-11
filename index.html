@@ -449,7 +449,7 @@ main {
 /* HUD mock-ups (primary AIs) and 3D bays (robots) */
 .ai-visual { position: relative; aspect-ratio: 16 / 9; background: #050507; border-bottom: 1px solid var(--border); overflow: hidden; }
 .hud { display: block; width: 100%; height: 100%; }
-.hud text { font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; }
+.hud text { font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: .7px; stroke-linejoin: round; }
 .hud .spin { animation: spin 14s linear infinite; transform-box: view-box; }
 .hud .spin.rev { animation-duration: 9s; animation-direction: reverse; }
 .hud .blink { animation: hud-blink 1.6s steps(2, start) infinite; }
@@ -470,6 +470,21 @@ main {
 .bot-cv { display: block; width: 100%; height: 100%; cursor: grab; }
 .bot-cv:active { cursor: grabbing; }
 .ai-visual .drag-hint { top: auto; bottom: 10px; right: 12px; }
+/* 360° scene behind each AI's HUD (js/hudsphere.js) */
+.hud-sphere { cursor: grab; touch-action: pan-y; }
+.hud-sphere.grabbing { cursor: grabbing; }
+.hud-sphere:focus-visible { outline: 2px solid var(--hud); outline-offset: -2px; }
+.hud-sphere.flat { background-size: cover; background-position: center; }
+.hud-sphere .pano-cv, .hud-sphere .hud-marks, .hud-sphere .hud { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hud-sphere .hud, .hud-sphere .hud-marks { pointer-events: none; }
+.hud-marks { overflow: hidden; }
+.hud-mark { position: absolute; left: 0; top: 0; color: var(--hud); will-change: transform; }
+.hud-mark.hostile { color: #ff4a5a; }
+.hud-mark svg { display: block; width: 34px; height: 34px; margin: -17px 0 0 -17px; fill: none; stroke: currentColor; stroke-width: 1.6; filter: drop-shadow(0 0 3px currentColor); }
+.hud-mark span { position: absolute; left: 22px; top: -22px; font: 10px/1.35 'Share Tech Mono', monospace; letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.hud-mark b { display: block; font-weight: 400; }
+.hud-mark i { display: block; font-style: normal; opacity: .75; }
+.hud .spin.c { transform-box: fill-box; transform-origin: center; }
 /* primary AIs: one per row, HUD large on the left */
 #ai-primary-grid { grid-template-columns: 1fr; }
 #ai-primary-grid .ai-card { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
@@ -1072,6 +1087,7 @@ footer {
   <p>Iron Man, Tony Stark, the Mark armours, J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U and Butterfingers are trademarks of Marvel. This is an unofficial fan site, not affiliated with or endorsed by Marvel Studios or The Walt Disney Company.</p>
   <h3>ARTWORK</h3>
   <p>Film quotes are short excerpts from the Iron Man and Avengers films (Marvel Studios), as transcribed on <a href="https://en.wikiquote.org" target="_blank" rel="noopener">Wikiquote</a>.</p>
+  <p>360° scenes behind the AI HUDs: “Qwantani Dusk 2”, “Roofless Ruins”, “Cobblestone Parish Road” and “Modern Buildings Night” from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). The HUDs drawn over them are original, modelled on the look of the films.</p>
   <p>Most suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
   <p>3D models, all reduced and re-encoded for the web; rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT):</p>
   <ul class="credits-models">
@@ -1098,6 +1114,7 @@ footer {
 <script src="js/forge.js"></script>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/build/three.module.min.js", "three/addons/": "./js/vendor/three/examples/jsm/" } }</script>
 <script type="module" src="js/real3d.js"></script>
+<script type="module" src="js/hudsphere.js"></script>
 <script src="js/hud.js"></script>
 
 <script>
@@ -1151,7 +1168,7 @@ const suits = [
   { mark:"XLIII",   name:"Mark XLIII",              era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"Refined combat suit — improved post-IM3 design used during the Hydra NEXUS raid and early Ultron conflict. Upgraded repulsor output over Mark XLII." },
   { mark:"XLIV",    name:"Mark XLIV — Hulkbuster",  era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"special-hulkbuster", fn:"Hulk containment armor — a massive modular shell worn over Mark XLIII. Extreme structural durability and physical strength engineered specifically to match and restrain the Hulk." },
   { mark:"XLV",     name:"Mark XLV",               era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"Sokovia battle suit — stronger repulsors, improved flight systems, and significant structural upgrades over Mark XLIII. Used during the Ultron siege." },
-  { mark:"XLVI",    name:"Mark XLVI",              era:"cw",  badge:"badge-cw",  movie:"Captain America: Civil War",     year:2016, special:"",                 fn:"Advanced combat suit — used at the Leipzig airport battle and against Rogers and Barnes. Features highly responsive nano-assisted assembly and multi-modal blasters." },
+  { mark:"XLVI",    name:"Mark XLVI",              era:"cw",  badge:"badge-cw",  movie:"Captain America: Civil War",     year:2016, special:"",                 fn:"Tony's suit for the Accords conflict — worn at the Leipzig airport battle and in the fight against Rogers and Barnes in Siberia. A conventional plated armour, not nanotech (that arrived with Mark L); its helmet folds away fully into the suit." },
   { mark:"XLVII",   name:"Mark XLVII",             era:"sm",  badge:"badge-sm",  movie:"Spider-Man: Homecoming",         year:2017, special:"",                 fn:"Quick-response suit — kept at the Avengers Compound. Briefly deployed to respond to the Vulture situation in Washington D.C." },
   { mark:"L",       name:"Mark L — Bleeding Edge",  era:"iw",  badge:"badge-iw",  movie:"Avengers: Infinity War",         year:2018, special:"special-nano",     fn:"Nanotech suit — stored entirely within a compact arc reactor chest piece. Assembles from nanobots on demand and can form any weapon, shield, or tool in real time during combat." },
   { mark:"XLIX",    name:"Mark XLIX — Rescue",      era:"eg",  badge:"badge-eg",  movie:"Avengers: Endgame",              year:2019, special:"",                 fn:"Built for Pepper Potts — a full-capability rescue and support suit. Debuted during the final battle against Thanos's army." },
@@ -1753,6 +1770,7 @@ const FEATURES = {
   XLII:   [['forearm', 'PREHENSILE SELF-ASSEMBLY'], ['eye', 'IMPLANT-LINKED REMOTE CONTROL']],
   XLIV:   [['back', 'DROPPED IN BY VERONICA'], ['forearm', 'REPLACEABLE ARMS'], ['core', 'WORN OVER MARK XLIII']],
   XLV:    [['eye', 'F.R.I.D.A.Y. ON BOARD']],
+  XLVI:   [['eye', 'HELMET FOLDS INTO THE SUIT']],
   XLVII:  [['eye', 'REMOTE-PILOTED']],
   L:      [['core', 'NANOTECH HOUSING'], ['forearm', 'NANO BLADES & SHIELDS']],
   XLIX:   [['core', 'NANOTECH'], ['chest', 'BUILT FOR PEPPER POTTS']],
@@ -1957,7 +1975,7 @@ function renderAI() {
     document.getElementById(id).innerHTML = list.map(a => `
       <div class="ai-card">
         ${a.type === 'primary' && window.HUD
-          ? `<div class="ai-visual">${HUD.svg(a.id, a.avatarColor)}</div>`
+          ? `<div class="ai-visual hud-sphere" data-hud="${a.id}" tabindex="0" style="--hud:${HUD.colour(a.id, a.avatarColor)}" aria-label="${a.name} heads-up display in a 360° scene: drag or use the arrow keys to look around"><canvas class="pano-cv"></canvas><div class="hud-marks"></div>${HUD.svg(a.id, a.avatarColor)}<span class="drag-hint">DRAG TO LOOK AROUND</span></div>`
           : USE3D ? `<div class="ai-visual bot"><canvas class="bot-cv" data-bot="${a.id}" data-accent="${a.avatarColor}" role="img" aria-label="${a.name}, 3D model: drag to rotate"></canvas><span class="drag-hint">DRAG TO ROTATE</span></div>` : ''}
         <div class="ai-header-band" style="background:${a.bandBg};">
           <div class="ai-avatar" style="background:${a.avatarBg};color:${a.avatarColor};border:1.5px solid ${a.avatarColor}55;">
@@ -1984,6 +2002,8 @@ function renderAI() {
       </div>
     `).join('');
   });
+  if (window.HUDSphere) HUDSphere.mountAll();
+  else window.addEventListener('hudsphere-ready', () => HUDSphere.mountAll(), { once: true });
   if (USE3D) document.querySelectorAll('.bot-cv').forEach((cv, i) =>
     Forge.viewer(cv, () => Forge.robot(cv.dataset.bot, cv.dataset.accent), {
       yaw: 0.7 + i * 0.9, pitch: 0.16, spin: 0.3, draw: { fit: 0.84, light: 'studio', glow: 2 * DPR },

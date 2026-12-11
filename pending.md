@@ -21,8 +21,11 @@ uploaded by the person who made them, CC BY.
 - [ ] **Send the permission message to Nathang30** (draft: `docs/nathang30-message.md`), via Sketchfab or
       Instagram @dolgasstudio. If they say no, delete `models/i.glb` and its `looks` entry (Mark I falls back
       to the procedural suit).
-- [ ] **Download two more Gource models** (Sketchfab, CC BY): Mark 46 and Mark 47. Both are in a T-pose, so
-      they need posing in Blender before they can replace the Mk 85 reskin (XLVI) and the procedural XLVII.
+- [ ] **Download two more Gource models** (Sketchfab, CC BY, glTF), into `refs/models/`. Both are in a T-pose, so
+      they need posing in Blender before they can replace the Mk 85 reskin (XLVI, wrongly nanotech-shaped) and
+      the procedural XLVII:
+      - Mark 46: https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354
+      - Mark 47: https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2
 - [ ] **Mark II and the Iron Legion**: nothing hand-made with a usable licence on Sketchfab. Printables and
       Thingiverse have human-made printable suits (e.g. Printables 22892 "Iron Man Mk3 Helmet & Suit"), but those
       sites block automated reading: browse them and send links that fit.
