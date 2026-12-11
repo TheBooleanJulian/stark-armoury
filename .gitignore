@@ -7,3 +7,5 @@ node_modules/
 
 # reference images: copyrighted, never commit
 refs/
+# Google Drive / Windows folder metadata, never commit
+desktop.ini
