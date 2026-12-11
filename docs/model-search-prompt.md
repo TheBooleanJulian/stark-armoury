@@ -1,0 +1,74 @@
+# Prompt: find human-made 3D models for the missing Iron Man suits
+
+Paste everything below the line into an LLM that can browse the web (ChatGPT with search, Gemini, Perplexity, Claude with web search, and so on).
+
+---
+
+I run a free, non-commercial Iron Man fan site, with no ads. It shows every film Mark as a 3D model in a wall of display bays. I need 3D models of the suits that are still missing. Please search thoroughly and report what you find. Don't guess.
+
+## What I need
+
+Full-body 3D models of these Iron Man armours from the Marvel films:
+
+- **Mark II** (Iron Man, 2008): the bare silver flight prototype. Rhodey's first War Machine, built from it in Iron Man 2, is a related lead.
+- **The Iron Legion, Marks VIII to XLI** (Iron Man 3, 2013), the "House Party Protocol" suits. Priority:
+  - XVII Heartbreaker, XXXIII Silver Centurion, XXXIX Gemini / Starboost, XL Shotgun, XLI Bones,
+  - XV Sneaky, XVI Nightclub, XXI Midas, XXXV Red Snapper, XXXVII Hammerhead,
+  - then any of VIII to XIV, XVIII to XX, XXII to XXXII, XXXIV and XXXVI.
+- **Mark XLIII** and **Mark XLV** (Age of Ultron), **Mark XLIX "Rescue"** (Endgame) and **Mark L "Bleeding Edge"** (Infinity War).
+- A high-quality **generic classic suit** (Mark VI, VII or XLII style), as a base I can recolour for Legion suits that have no model of their own.
+
+## Hard requirements
+
+1. **Made by a person.** It must be modelled by hand by the uploader, or by a credited artist who allows sharing.
+   - Not AI-generated: no Meshy, Tripo, Luma, CSM, Rodin or Hunyuan3D, and no "createdwithai" tags.
+   - Not ripped from a video game (for example Iron Man 2 for PS3, Marvel's Avengers, Marvel Future Fight, Marvel Duel, Fortnite or LEGO games), and not a re-upload of someone else's work.
+   - Say how you judged this: the author's description, their other uploads, WIP posts or an ArtStation page.
+2. **A licence that allows redistribution with credit**, because the reduced model file sits in a public GitHub repo:
+   - acceptable: CC0, CC BY, or CC BY-NC / BY-NC-SA (the site is non-commercial);
+   - not acceptable: "royalty free" store licences (CGTrader, TurboSquid, RigModels, Free3D), "editorial", or no licence stated.
+   - Report models that are not downloadable or have no licence separately, as **permission candidates**, with the artist's contact (Sketchfab, ArtStation or Instagram).
+3. **Full body, film-accurate.** Busts, helmets only, chibi, LEGO or low-poly toys under about 3,000 faces don't count. 3D-printing files (STL) do count if they are a full suit and human-made.
+
+## Already found: don't report these again
+
+- On the site:
+  - Hulkbuster by grandriley
+  - Mark V by wonderstark
+  - Mark 7 by Gource
+  - Mark 85 by HarlowFX
+  - Mark 42 by Joe Nicolas (thesilent33)
+  - Igor (XXXVIII) by JorelPaul
+  - Mark 1 by Nathang30
+  - Mark 46 by Keycon, and Mark 47, both shared by Gource
+- Rejected:
+  - the uzzi47 / BLITZ2 "Iron Man 2 – PS3" set (game rips)
+  - lunchbox7985 Mark 33 (from the Iron Man 3 game)
+  - TizzleMod3 War Machine (a Marvel's Avengers mod)
+  - arnavkajjewad2008 Mark 2 and Mark 50 (look AI-generated)
+  - "Rise of the Iron Legion" (Meshy AI)
+  - mitchellgarcia1009's Legion set (about 500 faces each)
+  - ZeTime Mark 11 (too crude)
+  - biswayan "IRON-legion" (Age of Ultron drones, not the Marks)
+- Known permission candidates:
+  - Aurélien Leroy (aurel91), Mark II and Mark III, not downloadable
+  - grandriley, "Iron Man" (CC BY-NC); check whether it is full-body and which Mark it is
+
+## Where to look
+
+- Sketchfab: search each Mark number and nickname.
+- ArtStation: portfolio pieces where the artist sells or gives away the file.
+- Blend Swap, Printables, Thingiverse, Cults3D (free CC files only), MyMiniFactory, the Blender Artists forum, the r/blender and r/3Dmodeling showcases.
+- DeviantArt (XPS / MMD fan models; check whether they are original), TheRPF 3D-model threads.
+
+## Report format
+
+A table with one row per model:
+
+| Mark | Title | Artist | URL | Licence | Downloadable | Face count | Formats | Why you think it's human-made | Accuracy notes |
+
+Then:
+- a separate list of **permission candidates**, with the artist's contact;
+- a short list of anything you rejected and why.
+
+Cite every URL. If you can't open a page, say so. Don't infer a licence you didn't see.
