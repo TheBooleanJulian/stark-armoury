@@ -4,7 +4,7 @@
 // textures shrunk to WebP (AO + roughness + metalness packed into one map) -> quantise + meshopt.
 import sharp from 'sharp';            // first: loading it after gltf-transform breaks libvips on Windows
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { Document, NodeIO } from '@gltf-transform/core';
+import { Document, NodeIO, PropertyType } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
 import { simplify, weld, quantize, meshopt, dedup, prune, flatten, transformMesh, getBounds, join } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
@@ -143,6 +143,9 @@ if (cfg.src.endsWith('.obj')) {
     node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   }
   for (const node of doc.getRoot().listNodes()) node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives())   // e.g. a display stand
+    if ((cfg.drop || []).includes(p.getMaterial()?.getName())) p.dispose();
+  await doc.transform(prune());
   const scene = doc.getRoot().listScenes()[0], { min, max } = getBounds(scene);
   const sc = cfg.height / (max[1] - min[1]), c = Math.cos(cfg.rotY || 0), s = Math.sin(cfg.rotY || 0);
   const cx = (min[0] + max[0]) / 2, cz = (min[2] + max[2]) / 2;
@@ -163,7 +166,7 @@ if (cfg.src.endsWith('.obj')) {
 await doc.transform(
   weld(),
   simplify({ simplifier: MeshoptSimplifier, ratio: cfg.ratio ?? 0.25, error: cfg.error ?? 0.0008 }),
-  dedup(), prune(),
+  dedup({ propertyTypes: [PropertyType.ACCESSOR, PropertyType.MESH, PropertyType.TEXTURE] }), prune(),   // keep materials: the page repaints them by name
   quantize(),
   meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
 );

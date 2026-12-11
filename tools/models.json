@@ -24,5 +24,48 @@
     "rotY": 1.5707963,
     "ratio": 0.6,
     "texSize": 1024
+  },
+  "mk7": {
+    "about": "Iron Man Mark 7 by Gource, CC BY 4.0, https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5",
+    "dir": "../refs/models/iron-man-mark-7",
+    "src": "mk7.glb",
+    "height": 1.95,
+    "rotY": 3.14159265,
+    "ratio": 0.2,
+    "texSize": 1024
+  },
+  "mk85": {
+    "about": "Iron Man Mark 85 by HarlowFX (Sketchfab: glodyator), CC BY 4.0, https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93",
+    "dir": "../refs/models/iron-man-mark-85",
+    "src": "mk85.glb",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 0.1,
+    "texSize": 1024
+  },
+  "xxxviii": {
+    "about": "Iron-Man MK-38 Armour: IGOR by JorelPaul, CC BY 4.0, https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68",
+    "dir": "../refs/models/iron-mans-mk-38-armour-igor-blender-283",
+    "src": "igor.glb",
+    "height": 2.75,
+    "rotY": 0,
+    "ratio": 0.7,
+    "texSize": 1024,
+    "drop": [
+      "Material.015"
+    ]
+  },
+  "xlii": {
+    "about": "Iron Man Mark 42 by thesilent33 (Joe Nicolas), CC BY 4.0, https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891",
+    "dir": "../refs/models/iron-man-mark-42/x/Iron_Man_Mark_42",
+    "src": "Mark 42.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/42.png"
+    }
   }
 }

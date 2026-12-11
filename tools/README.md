@@ -22,6 +22,17 @@ texture files), then `npm run model -- <name>`.
 For a GLB, the build bakes node transforms, turns the model by `rotY` to face +z, scales it to `height`, and
 prints every material's name. Those names are what the page repaints.
 
+## .blend and .fbx downloads
+
+Convert with Blender first (a portable Blender, kept outside the repo, is enough):
+
+```
+blender -b -P blend2glb.py -- <in.blend|in.fbx> <out.glb>
+```
+
+It applies modifiers, keeps the rest pose and prints the material names. Then point `models.json` at the
+GLB. `drop: [material names]` removes parts such as a display stand before the model is measured.
+
 ## Reskins (one base model, many Marks)
 
 In `index.html`, a Mark's `looks` entry points at the base and repaints materials by name:
