@@ -6,7 +6,7 @@ import sharp from 'sharp';            // first: loading it after gltf-transform 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
-import { simplify, weld, quantize, meshopt, dedup, prune, flatten, transformMesh, getBounds } from '@gltf-transform/functions';
+import { simplify, weld, quantize, meshopt, dedup, prune, flatten, transformMesh, getBounds, join } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 
 const name = process.argv[2];
@@ -126,6 +126,12 @@ if (cfg.src.endsWith('.obj')) {
   // a downloaded GLB: bake every node's transform into its mesh, then face +z, scale to the height,
   // feet on y = 0, centred on x/z. Materials keep their names: the page repaints them per Mark.
   doc = await io.read(tex(cfg.src));
+  // rigged downloads: drop the rig and keep the rest pose (the page never animates)
+  for (const node of doc.getRoot().listNodes()) node.setSkin(null);
+  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives())
+    for (const sem of p.listSemantics()) if (/^(JOINTS|WEIGHTS)_/.test(sem)) p.setAttribute(sem, null);
+  for (const a of doc.getRoot().listAnimations()) a.dispose();
+  for (const sk of doc.getRoot().listSkins()) sk.dispose();
   await doc.transform(flatten());
   const done = new Set();
   for (const node of doc.getRoot().listNodes()) {
@@ -143,6 +149,7 @@ if (cfg.src.endsWith('.obj')) {
   const M = [sc * c, 0, -sc * s, 0, 0, sc, 0, 0, sc * s, 0, sc * c, 0,
     sc * (-c * cx - s * cz), -sc * min[1], sc * (s * cx - c * cz), 1];
   for (const mesh of doc.getRoot().listMeshes()) transformMesh(mesh, M);
+  await doc.transform(join({ keepNamed: false }));        // one draw per material instead of one per part
   for (const t of doc.getRoot().listTextures()) {          // textures: WebP, capped at texSize
     const img = t.getImage();
     if (!img) continue;

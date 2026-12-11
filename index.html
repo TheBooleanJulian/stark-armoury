@@ -1064,7 +1064,7 @@ footer {
   <p>Iron Man, Tony Stark, the Mark armours, J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U and Butterfingers are trademarks of Marvel. This is an unofficial fan site, not affiliated with or endorsed by Marvel Studios or The Walt Disney Company.</p>
   <h3>ARTWORK</h3>
   <p>Most suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
-  <p>3D models: <a href="https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7" target="_blank" rel="noopener">Hulkbuster</a> by grandriley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, reduced and re-textured for the web. Rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT).</p>
+  <p>3D models: <a href="https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7" target="_blank" rel="noopener">Hulkbuster</a> by grandriley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, reduced and re-textured for the web. <a href="https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0" target="_blank" rel="noopener">Mark V</a> by wonderstark, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, unrigged and reduced. Rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT).</p>
   <h3>FONTS</h3>
   <p>Orbitron, Share Tech Mono and Barlow, from Google Fonts under the SIL Open Font License.</p>
   <h3>BUILT BY</h3>
@@ -1231,7 +1231,8 @@ const looks = {
   I:        { p:'#6a6d66', s:'#8a8d86', build:'heavy', helm:'box', scheme:'mono', sc:1.06 },
   II:       { p:'#b9c0c8', s:'#d6dbe0', scheme:'mono' },
   IV:       { p:'#c0261e' },
-  V:        { p:'#c3c8cf', s:RED, build:'slim', z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', forearm:'s', shin:'s', belt:'s', boot:'s', bicep:'p', thigh:'p' } },
+  V:        { p:'#c3c8cf', s:RED, build:'slim', z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', forearm:'s', shin:'s', belt:'s', boot:'s', bicep:'p', thigh:'p' },
+              model:'models/v.glb', anchors:{ eye:[0.035,1.8,0.13], core:[0,1.46,0.16], palm:[0.47,0.98,0.05], foot:[-0.14,0.06,0.15] } },
   VI:       { core:'tri' },
   VIII:     { p:'#8e2a1c', s:'#b8893a', scheme:'trim' },
   IX:       { p:'#9a2a1e', s:'#b8893a', scheme:'trim' },

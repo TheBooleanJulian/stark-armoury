@@ -15,5 +15,14 @@
       "roughness": "textures/Untitled_1_DefaultMaterial_Roughness.1001.png",
       "emissive": "textures/Hulkbuster_Emissive_1001.png"
     }
+  },
+  "v": {
+    "about": "Iron Man - Mark V Rig by wonderstark (Sketchfab: nonamejarvis), CC BY 4.0, https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0",
+    "dir": "../refs/models/iron-man-mark-v-rig-low-poly",
+    "src": "gltf/Iron Man Mark V Rig Materials.gltf",
+    "height": 1.95,
+    "rotY": 1.5707963,
+    "ratio": 0.6,
+    "texSize": 1024
   }
 }
