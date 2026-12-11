@@ -113,6 +113,7 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-12**: Marks XLVI and XLVII get their own models (Keycon's Mark 46 and a Mark 47 built on it, shared by Gource, CC BY 4.0), posed and painted; empty bays are powered down
 - **2026-12-11**: AI HUDs rebuilt from film stills (J.A.R.V.I.S. warm curved panels with weapon readouts, F.R.I.D.A.Y. violet hexagons, E.D.I.T.H. blue glasses panels) and set inside 360° photo scenes (CC0, Poly Haven) you drag to look around; markers stay pinned in the scene and the heading follows the view. Mark XLVI no longer described as nanotech
 - **2026-12-11**: Real 3D models for 13 Marks: fan models under CC BY 4.0 (Hulkbuster by grandriley, Mark V by wonderstark, Mark 7 by Gource, Mark 85 by HarlowFX, Mark 42 by Joe Nicolas, Igor by JorelPaul), with Marks III, IV, VI, XLIII, XLV and XLVI as recoloured Mark 7 / Mark 85 bases; drawn with three.js on the wall and in the inspection view. Mark I uses Nathang30's model (CC BY-NC-SA 4.0, re-textured from Marvel Duel). The inspection view now labels only each Mark's distinctive features, shows a film quote (from Wikiquote) where one can be checked, and credits the model's maker
 - **2026-12-11**: Suits rebuilt against the in-film armoury displays: anatomical body surfaces with fitted, bevelled plates; head-shaped helmet with a conforming faceplate; per-Mark paint layouts (e.g. Mk III gold face, biceps and thighs) and corrected colours; new Hulkbuster frame, also used for Igor

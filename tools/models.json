@@ -76,5 +76,29 @@
     "rotY": 0,
     "ratio": 0.8,
     "texSize": 1024
+  },
+  "xlvi": {
+    "about": "Iron Man Mark 46, made by Keycon, shared on Sketchfab by Gource, CC BY 4.0, https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354; arms lowered from the T-pose with blend2glb.py",
+    "dir": "../refs/models/iron-man-mark-46",
+    "src": "mk46.glb",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 0.1,
+    "texSize": 1024,
+    "drop": [
+      "enviroment"
+    ]
+  },
+  "xlvii": {
+    "about": "Iron Man Mark 47, uploaded by Gource (same rig and parts as Keycon's Mark 46), CC BY 4.0, https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2; arms lowered from the T-pose with blend2glb.py",
+    "dir": "../refs/models/iron-man-mark-47",
+    "src": "mk47.glb",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 0.1,
+    "texSize": 1024,
+    "drop": [
+      "enviroment"
+    ]
   }
 }

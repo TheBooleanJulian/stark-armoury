@@ -15,17 +15,14 @@ uploaded by the person who made them, CC BY.
 
 - [x] Hulkbuster (XLIV), Mark V, Igor (XXXVIII), Mark 42: own models, built.
 - [x] Mark 7 base: Mark VII, plus reskins for III, IV, VI.
-- [x] Mark 85 base: Mark LXXXV, plus reskins for XLIII, XLV, XLVI (XLV and XLVI look alike: same shape).
+- [x] Mark 85 base: Mark LXXXV, plus reskins for XLIII, XLV, XLVI (XLVI now has its own model).
 - [x] **Mark I**: kept, decided 2026-12-11. It is Nathang30's re-texture of a Marvel Duel (NetEase) model,
       credited in full on the page, in the modal and in `models/CREDITS.md`.
 - [ ] **Send the permission message to Nathang30** (draft: `docs/nathang30-message.md`), via Sketchfab or
       Instagram @dolgasstudio. If they say no, delete `models/i.glb` and its `looks` entry (Mark I falls back
       to the procedural suit).
-- [ ] **Download two more Gource models** (Sketchfab, CC BY, glTF), into `refs/models/`. Both are in a T-pose, so
-      they need posing in Blender before they can replace the Mk 85 reskin (XLVI, wrongly nanotech-shaped) and
-      the procedural XLVII:
-      - Mark 46: https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354
-      - Mark 47: https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2
+- [x] **Mark 46 and Mark 47**: built 2026-12-12 (arms lowered in Blender, painted on the page). The 46 is Keycon's file
+      re-shared by Gource and the 47 shares its rig; Keycon calls it a "blender port", so where they came from first is unknown.
 - [ ] **Mark II and the Iron Legion**: nothing hand-made with a usable licence on Sketchfab. Printables and
       Thingiverse have human-made printable suits (e.g. Printables 22892 "Iron Man Mk3 Helmet & Suit"), but those
       sites block automated reading: browse them and send links that fit.

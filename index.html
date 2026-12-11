@@ -798,6 +798,13 @@ body.armoury-on footer { display: none; }
 .alcove .suit-img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; transition: filter 0.3s; }
 .alcove:hover .suit-img, .alcove:focus-visible .suit-img { filter: brightness(1.18) drop-shadow(0 0 14px rgba(160,230,255,0.22)); }
 .alcove.vacant { cursor: default; }
+/* empty bays are powered down: no downlight, plinth glow or light strip, placard dimmed */
+.alcove.vacant { background: linear-gradient(180deg, #0b0a0e, #07070a 62%, #0c0b0f); box-shadow: inset 0 16px 30px rgba(0,0,0,0.9); }
+.alcove.vacant .downlight { background: #2a2620; box-shadow: none; }
+.alcove.vacant .plinth { border-top-color: rgba(255,210,110,0.12); box-shadow: none; }
+.alcove.vacant .strip { background: linear-gradient(180deg, #24282e, #2c3137 50%, #23272d); box-shadow: none; }
+.alcove.vacant .slats { opacity: 0.35; }
+.alcove.vacant .holo { opacity: 0.35; filter: saturate(0.4); }
 .alcove.vacant .suit-fig { opacity: 0.08; filter: none; }
 
 /* holographic placard, above the helmet line */
@@ -1092,7 +1099,8 @@ footer {
   <p>3D models, all reduced and re-encoded for the web; rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT):</p>
   <ul class="credits-models">
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5" target="_blank" rel="noopener">Iron Man Mark 7</a> by Gource, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark VII, and recoloured for Marks III, IV and VI.</li>
-    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93" target="_blank" rel="noopener">Iron Man Mark 85</a> by HarlowFX, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark LXXXV, and recoloured for Marks XLIII, XLV and XLVI.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93" target="_blank" rel="noopener">Iron Man Mark 85</a> by HarlowFX, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark LXXXV, and recoloured for Marks XLIII and XLV.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354" target="_blank" rel="noopener">Iron Man Mark 46</a> and <a href="https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2" target="_blank" rel="noopener">Iron Man Mark 47</a> on Sketchfab by Gource (the Mark 46 is Keycon’s work, which Gource shared; the Mark 47 uses the same rig and parts), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Marks XLVI and XLVII, posed and painted for this site.</li>
     <li><a href="https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7" target="_blank" rel="noopener">Hulkbuster</a> by grandriley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XLIV.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0" target="_blank" rel="noopener">Iron Man Mark V</a> by wonderstark, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark V.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891" target="_blank" rel="noopener">Iron Man Mark 42</a> by Joe Nicolas (thesilent33), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XLII.</li>
@@ -1169,7 +1177,7 @@ const suits = [
   { mark:"XLIV",    name:"Mark XLIV — Hulkbuster",  era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"special-hulkbuster", fn:"Hulk containment armor — a massive modular shell worn over Mark XLIII. Extreme structural durability and physical strength engineered specifically to match and restrain the Hulk." },
   { mark:"XLV",     name:"Mark XLV",               era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"Sokovia battle suit — stronger repulsors, improved flight systems, and significant structural upgrades over Mark XLIII. Used during the Ultron siege." },
   { mark:"XLVI",    name:"Mark XLVI",              era:"cw",  badge:"badge-cw",  movie:"Captain America: Civil War",     year:2016, special:"",                 fn:"Tony's suit for the Accords conflict — worn at the Leipzig airport battle and in the fight against Rogers and Barnes in Siberia. A conventional plated armour, not nanotech (that arrived with Mark L); its helmet folds away fully into the suit." },
-  { mark:"XLVII",   name:"Mark XLVII",             era:"sm",  badge:"badge-sm",  movie:"Spider-Man: Homecoming",         year:2017, special:"",                 fn:"Quick-response suit — kept at the Avengers Compound. Briefly deployed to respond to the Vulture situation in Washington D.C." },
+  { mark:"XLVII",   name:"Mark XLVII",             era:"sm",  badge:"badge-sm",  movie:"Spider-Man: Homecoming",         year:2017, special:"",                 fn:"Tony's suit in Spider-Man: Homecoming, often flown remotely: it pulls Peter out of the lake after the Vulture drops him, with Tony far away. Red over a silver body." },
   { mark:"L",       name:"Mark L — Bleeding Edge",  era:"iw",  badge:"badge-iw",  movie:"Avengers: Infinity War",         year:2018, special:"special-nano",     fn:"Nanotech suit — stored entirely within a compact arc reactor chest piece. Assembles from nanobots on demand and can form any weapon, shield, or tool in real time during combat." },
   { mark:"XLIX",    name:"Mark XLIX — Rescue",      era:"eg",  badge:"badge-eg",  movie:"Avengers: Endgame",              year:2019, special:"",                 fn:"Built for Pepper Potts — a full-capability rescue and support suit. Debuted during the final battle against Thanos's army." },
   { mark:"LXXXV",   name:"Mark LXXXV",              era:"eg",  badge:"badge-eg",  movie:"Avengers: Endgame",              year:2019, special:"special-nano",     fn:"Tony's final and most advanced suit — upgraded nanotech architecture capable of housing all six Infinity Stones simultaneously. Used to perform the Stark Snap that reversed the Blip, at the cost of Tony's life." },
@@ -1317,8 +1325,17 @@ const looks = {
   XLIV:     { build:'hulk', span:2, sc:1.2, model:'models/xliv.glb',
               anchors:{ eye:[0.07, 2.9, 0.42], core:[0, 2.48, 0.6], palm:[0.95, 1.45, 0.35], foot:[-0.55, 0.12, 0.62] } },
   XLV:      { p:'#a61c1c', s:GOLDFACE, model:MK85, paint:mk85Paint('#b01e1e', '#d6a640', '#2e3035'), anchors:HUMAN },
-  XLVI:     { p:'#a01a20', s:SILVERFACE, z:{ face:GOLDFACE }, model:MK85, paint:mk85Paint('#9c1a1f', '#c9a23a', '#8d939c'), anchors:HUMAN },
-  XLVII:    { p:RED, s:SILVERFACE },
+  // Mk 46 / 47 models came untextured: every material is painted here (zones checked against the reference sheet)
+  XLVI:     { p:'#a01a20', s:SILVERFACE, z:{ face:GOLDFACE }, model:'models/xlvi.glb', anchors:HUMAN, paint:{
+              'RS Material_1': { c:'#7e1016', metal:0.85, rough:0.3 }, 'RS Material': { c:'#b3ada0', metal:1, rough:0.25 },
+              'Metal': { c:'#3a3c41', metal:0.9, rough:0.4 }, 'Body': { c:'#1e1f22', metal:0.6, rough:0.55 },
+              'emmision': { c:'#d8f6ff', glow:'#a8ecff' }, 'Red': '#7e1016' } },
+  XLVII:    { p:RED, s:SILVERFACE, model:'models/xlvii.glb', anchors:HUMAN, paint:{
+              'RS Material_1': { c:'#9a1419', metal:0.85, rough:0.28 }, 'Material.003': { c:'#9a1419', metal:0.85, rough:0.28 },
+              'Metal': { c:'#c4c9cf', metal:1, rough:0.22 }, 'RS Material': { c:'#d2d6dc', metal:1, rough:0.2 },
+              'Body': { c:'#1e1f22', metal:0.6, rough:0.55 }, 'Material.001': { c:'#2a2c30', metal:0.8, rough:0.45 },
+              'Material.005': { c:'#2a2c30', metal:0.8, rough:0.45 }, 'Material': '#2a2c30',
+              'emmision': { c:'#d8f6ff', glow:'#a8ecff' }, 'Red': '#9a1419' } },
   L:        { core:'hex', nano:true },
   XLIX:     { p:'#2f5fae', s:'#7c4fb0', build:'slim', nano:true, sc:0.93 },
   LXXXV:    { p:'#a61c1c', nano:true, model:MK85, paint:mk85Paint('#a8191b', '#c79a3c', '#2f3136'), anchors:HUMAN },
@@ -1806,10 +1823,14 @@ const MODEL_CREDIT = {
   'models/v.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0', 'Iron Man Mark V by wonderstark', CCBY),
   'models/xlii.glb':    BY('https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891', 'Iron Man Mark 42 by Joe Nicolas (thesilent33)', CCBY),
   'models/xxxviii.glb': BY('https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68', 'MK-38 Armour: IGOR by JorelPaul', CCBY),
+  'models/xlvi.glb':   BY('https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354', 'Iron Man Mark 46 by Keycon, shared by Gource', CCBY),
+  'models/xlvii.glb':  BY('https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2', 'Iron Man Mark 47 by Gource (same rig and parts as Keycon’s Mark 46)', CCBY),
   'models/i.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386', 'Iron Man - Mark 1 by Nathang30 (Dolga’s Studio)', 'CC BY-NC-SA 4.0, fan art; re-textured from a Marvel Duel model, property of NetEase Games Global'),
 };
+const UNTEXTURED = new Set(['models/xlvi.glb', 'models/xlvii.glb']);   // downloads without their textures
 function creditOf(L) {
   if (!L.model) return 'Procedural render made for this site.';
+  if (UNTEXTURED.has(L.model)) return MODEL_CREDIT[L.model] + '; posed and painted for this site.';
   return MODEL_CREDIT[L.model] + (L.paint ? ', recoloured for this Mark.' : '.');
 }
 
