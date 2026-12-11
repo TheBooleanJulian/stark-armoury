@@ -44,7 +44,7 @@ Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron 
 |---|---|
 | Frontend | Pure HTML, CSS, and vanilla JavaScript — zero dependencies, zero build step |
 | 3D | Real models (GLB in `models/`) drawn with three.js r170, vendored in `js/vendor/three` (no build step); every other suit uses the hand-written WebGL renderer in `js/forge.js` |
-| Model pipeline | Build-time only, in `tools/`: Node + gltf-transform to slim models, local Hunyuan3D-2mini to generate missing ones (see `tools/README.md`) |
+| Model pipeline | Build-time only, in `tools/`: Node + gltf-transform to slim licensed fan models for the web (see `tools/README.md`) |
 | Fonts | Google Fonts: Orbitron, Share Tech Mono, Barlow |
 | Structure | `index.html`, scripts in `js/`, models in `models/` |
 
@@ -113,7 +113,7 @@ stark-armoury/
 
 ## Changelog
 
-- **2026-12-11**: Real 3D models pilot: the Hulkbuster (fan model by grandriley, CC BY 4.0) and Mk III / Mk XLII (generated locally with Hunyuan3D-2mini from the armoury display, painted by projection), drawn with three.js on the wall and in the inspection view
+- **2026-12-11**: Real 3D models pilot: the Hulkbuster (fan model by grandriley, CC BY 4.0), drawn with three.js on the wall and in the inspection view
 - **2026-12-11**: Suits rebuilt against the in-film armoury displays: anatomical body surfaces with fitted, bevelled plates; head-shaped helmet with a conforming faceplate; per-Mark paint layouts (e.g. Mk III gold face, biceps and thighs) and corrected colours; new Hulkbuster frame, also used for Igor
 - **2026-12-11**: Suits remodelled closer to the film armour (dark undersuit with layered plates and seams, classic faceplate, segmented abs, gauntlets, knee and shin guards); AI HUDs shown large, one per row
 - **2026-12-11**: 3D-rendered suits and lab robots (WebGL, drag to rotate), AI HUD mock-ups, underground shaft artwork, background music via YouTube's player, credits and disclaimer

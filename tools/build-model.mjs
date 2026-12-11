@@ -6,7 +6,7 @@ import sharp from 'sharp';            // first: loading it after gltf-transform 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
-import { simplify, weld, quantize, meshopt, dedup, prune } from '@gltf-transform/functions';
+import { simplify, weld, quantize, meshopt, dedup, prune, flatten, transformMesh, getBounds } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 
 const name = process.argv[2];
@@ -123,30 +123,41 @@ if (cfg.src.endsWith('.obj')) {
   doc.createScene().addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)));
   doc.createExtension(EXTTextureWebP).setRequired(true);
 } else {
-  // a generated + painted model (gen-shape.py, paint-front.py): sRGB vertex colours, a 'glow' part
+  // a downloaded GLB: bake every node's transform into its mesh, then face +z, scale to the height,
+  // feet on y = 0, centred on x/z. Materials keep their names: the page repaints them per Mark.
   doc = await io.read(tex(cfg.src));
-  const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
-    const c = p.getAttribute('COLOR_0');
-    if (c) {               // glTF vertex colours are linear; keep them as floats so dark red doesn't band
-      const n = c.getCount(), k = c.getElementSize(), out = new Float32Array(n * 3), e = [];
-      const gain = cfg.gain ?? 1;   // the photo already holds its own lighting: < 1 keeps it from being lit twice
-      for (let i = 0; i < n; i++) { c.getElement(i, e); for (let j = 0; j < 3; j++) out[i * 3 + j] = lin(e[j]) * gain; }
-      p.setAttribute('COLOR_0', doc.createAccessor().setType('VEC3').setArray(out).setBuffer(c.getBuffer()));
-    }
-    const glow = mesh.getName() === 'glow';
-    const mat = doc.createMaterial(glow ? 'glow' : name).setBaseColorFactor([1, 1, 1, 1])
-      .setMetallicFactor(glow ? 0 : cfg.metal ?? 0.5).setRoughnessFactor(glow ? 1 : cfg.rough ?? 0.4);
-    if (glow) mat.setEmissiveFactor(cfg.glow || [0.8, 0.95, 1]);
-    p.setMaterial(mat);
+  await doc.transform(flatten());
+  const done = new Set();
+  for (const node of doc.getRoot().listNodes()) {
+    let mesh = node.getMesh();
+    if (!mesh) continue;
+    if (done.has(mesh)) { mesh = mesh.clone(); node.setMesh(mesh); }   // shared mesh: give each node its own
+    transformMesh(mesh, node.getWorldMatrix());
+    done.add(mesh);
+    node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   }
+  for (const node of doc.getRoot().listNodes()) node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const scene = doc.getRoot().listScenes()[0], { min, max } = getBounds(scene);
+  const sc = cfg.height / (max[1] - min[1]), c = Math.cos(cfg.rotY || 0), s = Math.sin(cfg.rotY || 0);
+  const cx = (min[0] + max[0]) / 2, cz = (min[2] + max[2]) / 2;
+  const M = [sc * c, 0, -sc * s, 0, 0, sc, 0, 0, sc * s, 0, sc * c, 0,
+    sc * (-c * cx - s * cz), -sc * min[1], sc * (s * cx - c * cz), 1];
+  for (const mesh of doc.getRoot().listMeshes()) transformMesh(mesh, M);
+  for (const t of doc.getRoot().listTextures()) {          // textures: WebP, capped at texSize
+    const img = t.getImage();
+    if (!img) continue;
+    const S = cfg.texSize || 2048;
+    t.setImage(await sharp(Buffer.from(img)).resize(S, S, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 88 }).toBuffer()).setMimeType('image/webp');
+  }
+  if (doc.getRoot().listTextures().length) doc.createExtension(EXTTextureWebP).setRequired(true);
+  for (const m of doc.getRoot().listMaterials()) console.log(`material "${m.getName()}" base ${m.getBaseColorFactor().map(v => v.toFixed(2))} metal ${m.getMetallicFactor()} rough ${m.getRoughnessFactor()}${m.getBaseColorTexture() ? ' +texture' : ''}`);
 }
 
 await doc.transform(
   weld(),
   simplify({ simplifier: MeshoptSimplifier, ratio: cfg.ratio ?? 0.25, error: cfg.error ?? 0.0008 }),
   dedup(), prune(),
-  quantize({ quantizeColor: 12 }),
+  quantize(),
   meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
 );
 let tris = 0;

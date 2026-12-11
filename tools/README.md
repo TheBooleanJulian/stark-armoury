@@ -1,6 +1,6 @@
 # Model tools (build-time only, not served)
 
-Turns downloaded or generated suit models into the slim GLB files in `../models/`. Source files and
+Turns downloaded suit models into the slim GLB files in `../models/`. Source files and
 reference images live in `../refs/`, which is git-ignored because they are copyrighted.
 
 ## Setup
@@ -19,23 +19,16 @@ two copies and libvips fails with "colourspace: parameter space not set".
 Add an entry to `models.json` (source path, height in metres, `rotY` so it faces +z, simplify `ratio`,
 texture files), then `npm run model -- <name>`.
 
-## A generated model (no usable fan model)
+For a GLB, the build bakes node transforms, turns the model by `rotY` to face +z, scales it to `height`, and
+prints every material's name. Those names are what the page repaints.
 
-Needs a local [Hunyuan3D-2](https://github.com/Tencent/Hunyuan3D-2) checkout in its own Python 3.12 venv
-(torch with CUDA, `transformers<5`, `diffusers<0.36`). Runs on an 8 GB card in 1 to 5 minutes. The
-model weights download on first use.
+## Reskins (one base model, many Marks)
 
-1. Crop the suit's front view from a reference image, figure only, to `refs/crops/<name>.png`.
-2. Shape: `<venv python> gen-shape.py ../refs/crops/<name>.png ../refs/models/gen/<name>.glb --octree 384 --steps 50`
-   (also writes `<name>.cut.png`, the image with its background removed).
-3. Paint: `<venv python> paint-front.py <shape.glb> <cut.png> ../refs/models/gen/<name>.painted.glb --height 1.95 --glow x,y,r ... --back-paint x0,y0,x1,y1,#rrggbb`
-   - `--glow`: arc reactor and eyes, in cut-image pixels. It prints their 3D positions, which go into the
-     page's `anchors`.
-   - `--back-paint`: a region whose sides and back differ from its front, e.g. a red helmet behind a gold
-     faceplate.
-4. Add a `models.json` entry with `src` set to the painted file. `gain` (< 1 darkens the photo paint),
-   `metal`, `rough` and `glow` (emissive colour) tune the look. Then run `npm run model -- <name>`.
-5. In `index.html`, give the Mark's `looks` entry `model:'models/<name>.glb'` and `anchors`. Credit it in
-   `models/CREDITS.md` and in the credits dialog.
+In `index.html`, a Mark's `looks` entry points at the base and repaints materials by name:
 
-Projection paint is accurate from the front and weaker on the sides and back.
+```js
+VI: { model: 'models/mk7.glb', paint: { Red: '#9a1c17', Gold: { c: '#c9a23a', metal: 1, rough: 0.3 } } },
+```
+
+A value is a colour or `{ c, metal, rough, glow, flat }`. `flat: true` drops a texture so the colour is exact;
+otherwise the colour tints the texture. Geometry and textures are downloaded once and shared.

@@ -31,22 +31,51 @@ const LIGHTS = {
 };
 
 // ---------------------------------------------------------------- loading
-const models = new Map();    // url -> model | Promise
+const models = new Map();    // url (+ paint) -> model | Promise
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const mats = new WeakMap();  // mesh -> { lit, glow }: kept out of userData, which clone() serialises
 
-function load(url, anchors = {}) {
-  if (models.has(url)) return Promise.resolve(models.get(url));
+function prepare(root) {
+  const emit = [];
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (m.emissiveMap || (m.emissive && m.emissive.getHex())) emit.push(o);
+    // emissive-only twin for the glow pass
+    const glow = new THREE.MeshBasicMaterial({ map: m.emissiveMap || null, color: m.emissive ? m.emissive.clone() : 0x000000 });
+    mats.set(o, { lit: m, glow });
+  });
+  return emit;
+}
+
+// Reskin: one base model serves several Marks. paint maps a material name to a colour ('#rrggbb') or to
+// { c, metal, rough, glow } ; the geometry and textures are shared, only the named materials are cloned.
+function repaint(base, paint, key) {
+  const root = base.root.clone();
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const p = paint[o.material.name];
+    if (!p) return;
+    const q = typeof p === 'string' ? { c: p } : p, m = o.material.clone();
+    if (q.c) { m.color.set(q.c); if (q.flat) m.map = null; }
+    if (q.metal != null) m.metalness = q.metal;
+    if (q.rough != null) m.roughness = q.rough;
+    if (q.glow) { m.emissive.set(q.glow); m.emissiveIntensity = 1; }
+    o.material = m;
+  });
+  const model = { ...base, key, root, emit: prepare(root) };
+  models.set(key, model);
+  return model;
+}
+
+const keyOf = (url, paint) => (paint ? url + '#' + JSON.stringify(paint) : url);
+
+function load(url, anchors = {}, paint = null) {
+  const key = keyOf(url, paint);
+  if (models.has(key)) return Promise.resolve(models.get(key));
+  if (paint) return load(url, anchors).then(base => models.get(key) || repaint(base, paint, key));
   const p = loader.loadAsync(url).then(g => {
-    const root = g.scene, emit = [];
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      const m = o.material;
-      if (m.emissiveMap || (m.emissive && m.emissive.getHex())) emit.push(o);
-      // emissive-only twin for the glow pass
-      o.userData.lit = m;
-      o.userData.glow = new THREE.MeshBasicMaterial({ map: m.emissiveMap || null, color: m.emissive ? m.emissive.clone() : 0x000000 });
-      o.userData.glow.map && (o.userData.glow.map.colorSpace = THREE.SRGBColorSpace);
-    });
+    const root = g.scene, emit = prepare(root);
     const box = new THREE.Box3().setFromObject(root);
     let rh = 0;
     root.traverse(o => {
@@ -62,7 +91,7 @@ function load(url, anchors = {}) {
   p.catch(e => { console.warn('Real3D: could not load', url, e); models.delete(url); });
   return p;
 }
-const get = url => { const m = models.get(url); return m && !(m instanceof Promise) ? m : null; };
+const get = (url, paint = null) => { const m = models.get(keyOf(url, paint)); return m && !(m instanceof Promise) ? m : null; };
 
 // ---------------------------------------------------------------- drawing
 const wireMat = new THREE.MeshBasicMaterial({ color: 0xf0b820, wireframe: true, transparent: true, opacity: 0.55 });
@@ -118,10 +147,10 @@ function draw(canvas, model, o = {}) {
 
   if (o.glow && !o.wire && model.emit.length) {      // bloom: emissive-only pass, blurred and added
     scene.environment = null;
-    model.root.traverse(m => { if (m.isMesh) m.material = m.userData.glow; });
+    model.root.traverse(m => { if (m.isMesh) m.material = mats.get(m).glow; });
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.render(scene, cam);
-    model.root.traverse(m => { if (m.isMesh) m.material = m.userData.lit; });
+    model.root.traverse(m => { if (m.isMesh) m.material = mats.get(m).lit; });
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if ('filter' in ctx) {

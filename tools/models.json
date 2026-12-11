@@ -15,33 +15,5 @@
       "roughness": "textures/Untitled_1_DefaultMaterial_Roughness.1001.png",
       "emissive": "textures/Hulkbuster_Emissive_1001.png"
     }
-  },
-  "iii": {
-    "about": "Generated locally with Hunyuan3D-2mini from a front reference image, painted by projection",
-    "dir": "../refs/models/gen",
-    "src": "iii.painted.glb",
-    "ratio": 0.6,
-    "metal": 0.45,
-    "rough": 0.38,
-    "glow": [
-      0.6,
-      0.9,
-      1
-    ],
-    "gain": 1.15
-  },
-  "xlii": {
-    "about": "Generated locally with Hunyuan3D-2mini from a front reference image, painted by projection",
-    "dir": "../refs/models/gen",
-    "src": "xlii.painted.glb",
-    "ratio": 0.6,
-    "metal": 0.3,
-    "rough": 0.5,
-    "glow": [
-      0.6,
-      0.9,
-      1
-    ],
-    "gain": 0.7
   }
 }
