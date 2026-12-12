@@ -4,7 +4,26 @@
 - [x] **Repair the Drive copy**: done 2026-12-11. The broken `stark-db` folder was replaced by a fresh `stark-armoury` clone.
 - [x] **Rename the local dev clone**: done 2026-12-11 (`C:\Users\Temp\dev\stark-armoury`).
 
-## Real 3D models (decided 2026-12-11)
+## Real 3D models (decided 2026-12-11, loosened 2026-12-13)
+
+**Rule since 2026-12-13:** game rips are allowed when no hand-made model exists. Their credit names the game, its publisher and
+the uploader, plus "game asset, fan use only" (as for Mark I). AI-generated models stay banned. A hand-made model replaces a
+rip whenever one turns up.
+
+- [ ] **Download these game rips** (glTF, into `refs/models/<name>/`):
+      - Mark II: uzzi47, "Iron Man Mark 2 (Iron Man 2 - PS3)" (ripped from Iron Man 2, PS3, © Marvel & SEGA 2010; the
+        description credits BigChillGhost's QuickBMS script): https://sketchfab.com/models/f14ceb54e3ef4fff9b50b4da4bfc5d96
+      - Mark XVI Nightclub: Risingprime250 (no description; the same mesh as beholdmidia's 2016 set, probably from Iron Man 3 by
+        Gameloft): https://sketchfab.com/models/ceb19809310847ad84a3cafd87745701
+      - Mark XXXIII Silver Centurion: lunchbox7985 ("not made by me"; source: a 3D Warehouse upload from the Iron Man 3 game):
+        https://sketchfab.com/models/626afb79391a43188ee86c1bc72d494f
+      - Mark XL Shotgun: 3D WORLD (same set as Nightclub): https://sketchfab.com/models/cb8878daebde4509b15528d0e2c2c16d
+      - Mark L Bleeding Edge: Rein2610, "Marvels Future Fight - Iron Man Infinity War" (from Marvel Future Fight, Netmarble):
+        https://sketchfab.com/models/46984cdf6b64483f8379033646ac8f92
+- [ ] **TheRPF thread "[Iron Man 3 armors] 3D models release"**: someone shared the Iron Man 3 mobile game's armours
+      there, possibly including the Iron Legion suits not on Sketchfab (Heartbreaker, Gemini, Hammerhead and more). It blocks
+      automated fetches, so open it in a browser and check whether the download links still work:
+      https://www.therpf.com/forums/threads/iron-man-3-armors-3d-models-release-for-reference-or-foundation.183705/
 
 Quality bar = the Hulkbuster: hand-made fan models only, credited; no AI-generated shapes (tried for Mk III /
 XLII, rejected: fine from the front, bad once rotated); no game rips. Where a Mark has no model of its own, it

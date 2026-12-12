@@ -20,15 +20,16 @@ Full-body 3D models of these Iron Man armours from the Marvel films:
 
 ## Hard requirements
 
-1. **Made by a person.** It must be modelled by hand by the uploader, or by a credited artist who allows sharing.
-   - Not AI-generated: no Meshy, Tripo, Luma, CSM, Rodin or Hunyuan3D, and no "createdwithai" tags.
-   - Not ripped from a video game (for example Iron Man 2 for PS3, Marvel's Avengers, Marvel Future Fight, Marvel Duel, Fortnite or LEGO games), and not a re-upload of someone else's work.
-   - Say how you judged this: the author's description, their other uploads, WIP posts or an ArtStation page.
-2. **A licence that allows redistribution with credit**, because the reduced model file sits in a public GitHub repo:
-   - acceptable: CC0, CC BY, or CC BY-NC / BY-NC-SA (the site is non-commercial);
-   - not acceptable: "royalty free" store licences (CGTrader, TurboSquid, RigModels, Free3D), "editorial", or no licence stated.
-   - Report models that are not downloadable or have no licence separately, as **permission candidates**, with the artist's contact (Sketchfab, ArtStation or Instagram).
-3. **Full body, film-accurate.** Busts, helmets only, chibi, LEGO or low-poly toys under about 3,000 faces don't count. 3D-printing files (STL) do count if they are a full suit and human-made.
+1. **Not AI-generated.** No Meshy, Tripo, Luma, CSM, Rodin or Hunyuan3D, and no "createdwithai" tags.
+   - First choice: modelled by hand by the uploader, or by a credited artist who allows sharing.
+   - Also accepted: models extracted from a video game (for example Iron Man 3 by Gameloft, Marvel Future Fight, Marvel's Avengers, Iron Man 2 for PS3), provided the game can be named so it can be credited. Film-style suits only: no Fortnite, LEGO or cartoon styles.
+   - Say how you judged the source: the uploader's description, matching face counts with other uploads, their other uploads, WIP posts or an ArtStation page.
+2. **Free to download and share**, because the reduced model file sits in a public GitHub repo:
+   - hand-made models: CC0, CC BY, or CC BY-NC / BY-NC-SA (the site is non-commercial);
+   - game rips: any free public download (for example on Sketchfab, DeviantArt, The Models Resource or a forum); report the uploader and the game;
+   - not acceptable: paid store files or personal-use-only licences (CGTrader, TurboSquid, RigModels, Free3D, Do3D, Cults, Patreon), "editorial", or a hand-made model with no licence stated.
+   - Report hand-made models that are not downloadable or have no licence separately, as **permission candidates**, with the artist's contact (Sketchfab, ArtStation or Instagram).
+3. **Full body, film-accurate.** Busts, helmets only, chibi, LEGO or low-poly toys under about 3,000 faces don't count. 3D-printing files (STL) do count if they are a full suit.
 
 ## Already found: don't report these again
 
@@ -41,17 +42,22 @@ Full-body 3D models of these Iron Man armours from the Marvel films:
   - Igor (XXXVIII) by JorelPaul
   - Mark 1 by Nathang30
   - Mark 46 by Keycon, and Mark 47, both shared by Gource
+- Game rips already found (being added):
+  - Mark II: uzzi47's "Iron Man 2 – PS3" set (also Marks III to VI and War Machine; BLITZ2 re-uploaded the Mark 2)
+  - Mark XXXIII: lunchbox7985 (from the Iron Man 3 game)
+  - Mark XVI Nightclub (Risingprime250) and Mark XL Shotgun (3D WORLD): re-uploads of beholdmidia's set
+  - Mark L: Rein2610, "Marvels Future Fight - Iron Man Infinity War"; Shivam.Yadav's Bleeding Edge
+  - "Old Fortnite Asset" Iron Man suits (El_Scrubster) and the Fortnite Mark 45: rejected, Fortnite style
 - Rejected:
-  - the uzzi47 / BLITZ2 "Iron Man 2 – PS3" set (game rips)
-  - lunchbox7985 Mark 33 (from the Iron Man 3 game)
   - TizzleMod3 War Machine (a Marvel's Avengers mod)
   - arnavkajjewad2008 Mark 2 and Mark 50 (look AI-generated)
   - "Rise of the Iron Legion" (Meshy AI)
   - mitchellgarcia1009's Legion set (about 500 faces each)
   - ZeTime Mark 11 (too crude)
   - biswayan "IRON-legion" (Age of Ultron drones, not the Marks)
-  - beholdmidia's whole Iron Man set on Sketchfab (Nightclub, Heartbreaker, Gemini, Shotgun, Silver Centurion, Hot Rod, Red Snapper, Hammerhead, Mark II and more): 5,000–15,000 faces each, uploaded in one batch in 2016 with no description, together with comic suits. It looks like a game roster rip.
-  - re-uploads of that set: 3D WORLD "Ironman Nightclub" (identical face count) and the RigModels "Iron Man Mark II" page (a mirror of beholdmidia's)
+  - beholdmidia's whole Iron Man set on Sketchfab (Heartbreaker, Gemini, Silver Centurion, Hot Rod, Red Snapper, Hammerhead, Mark II and more): 5,000–15,000 faces each, uploaded in one batch in 2016 with no description, together with comic suits, so probably a rip of the Iron Man 3 mobile game's roster. **Not downloadable there. A downloadable copy of any of these suits (same face count) is wanted**, especially Heartbreaker, Gemini / Starboost, Hot Rod, Red Snapper and Hammerhead.
+  - the RigModels "Iron Man Mark II" page (a mirror of beholdmidia's)
+  - a TheRPF thread, "[Iron Man 3 armors] 3D models release (For reference or Foundation)", shared that game's models. If you can open it, report which suits it has and whether the download links work.
   - the "3D MODELS" (3dworldz) account's many CC BY Iron Man uploads (re-uploads)
   - store and personal-use files: Do3D, ARTIST_3D (Cults / Patreon), HS3DMODELS, the ArtStation Marketplace Mark II, TurboSquid
   - GubaForge3D Mark 45 (AI-generated); myzeeme Rescue (helmet only)
