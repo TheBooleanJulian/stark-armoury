@@ -22,6 +22,14 @@ texture files), then `npm run model -- <name>`.
 For a GLB, the build bakes node transforms, turns the model by `rotY` to face +z, scales it to `height`, and
 prints every material's name. Those names are what the page repaints.
 
+Options for OBJ sources (game rips are often unrigged and dark):
+
+- `drop: [group names]` skips OBJ groups (`g` lines), e.g. an effect plane.
+- `baseLevel: [multiply, add]` brightens the base texture, e.g. `[1.9, 10]` turns the Mark II's grey into bare silver.
+- `armsDown: { deg, x, y, zMin }` lowers T- or A-posed arms without a rig: everything beyond the shoulder at `x`
+  (metres, after scaling) turns down `deg` degrees about the shoulder at height `y`, blended across the shoulder.
+  `zMin` keeps back-mounted parts, such as wings, in place.
+
 ## .blend and .fbx downloads
 
 Convert with Blender first (a portable Blender, kept outside the repo, is enough):

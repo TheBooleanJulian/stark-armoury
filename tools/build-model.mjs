@@ -20,10 +20,12 @@ sharp.cache(false);
 function readObj(path) {
   const text = readFileSync(path, 'utf8');
   const V = [], T = [], key = new Map(), pos = [], uv = [], vid = [], idx = [];
+  let skip = false;   // inside a group named in cfg.drop (e.g. an effect plane)
   for (const line of text.split('\n')) {
     if (line.startsWith('v ')) { const p = line.split(/\s+/); V.push(+p[1], +p[2], +p[3]); }
     else if (line.startsWith('vt ')) { const p = line.split(/\s+/); T.push(+p[1], +p[2]); }
-    else if (line.startsWith('f ')) {
+    else if (line.startsWith('g ')) skip = (cfg.drop || []).includes(line.slice(2).trim());
+    else if (line.startsWith('f ') && !skip) {
       const corners = line.trim().split(/\s+/).slice(1).map(c => {
         const [a, b] = c.split('/');
         const vi = (+a < 0 ? V.length / 3 + +a : +a - 1), ti = b ? (+b < 0 ? T.length / 2 + +b : +b - 1) : -1;
@@ -74,6 +76,22 @@ function place(pos, nrm, { height, rotY = 0 }) {
   return { w: (hi[0] - lo[0]) * sc, d: (hi[2] - lo[2]) * sc };
 }
 
+// Lower T- or A-posed arms of an unrigged mesh (in metres, after place): every vertex beyond the shoulder
+// turns down about the shoulder pivot, blended across `band` so the shoulder bends rather than tears.
+// Below the shoulder, the line between arm and torso slants outward by `slope` per metre, so hips stay put.
+// `zMin` leaves back-mounted parts (wings, packs) where they are.
+function armsDown(pos, nrm, { deg, x: sx, y: sy, band = 0.06, slope = 0.35, zMin = -Infinity }) {
+  const turn = (A, i, a) => { const c = Math.cos(a), s = Math.sin(a), x = A[i], y = A[i + 1]; A[i] = c * x - s * y; A[i + 1] = s * x + c * y; };
+  for (let i = 0; i < pos.length; i += 3) {
+    const edge = sx + Math.max(0, sy - pos[i + 1]) * slope;
+    const ax = Math.abs(pos[i]), t = Math.min(1, Math.max(0, (ax - edge + band) / (2 * band)));
+    if (!t || pos[i + 2] < zMin) continue;
+    const w = t * t * (3 - 2 * t), a = -Math.sign(pos[i]) * deg * Math.PI / 180 * w, px = Math.sign(pos[i]) * sx;
+    pos[i] -= px; pos[i + 1] -= sy; turn(pos, i, a); pos[i] += px; pos[i + 1] += sy;
+    turn(nrm, i, a);
+  }
+}
+
 // ---------- textures ----------
 const tex = f => `${cfg.dir}/${f}`;
 async function webp(file, size, q = 86) {
@@ -96,7 +114,9 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 if (cfg.src.endsWith('.obj')) {
   // textures first: the 8K source images need the memory before the mesh is loaded
   const S = cfg.texSize || 2048, T = {};
-  if (cfg.tex.base) T.base = await webp(cfg.tex.base, S);
+  if (cfg.tex.base) T.base = cfg.baseLevel   // [multiply, add], e.g. to lift a too-dark game texture
+    ? await sharp(tex(cfg.tex.base)).resize(S, S).linear(...cfg.baseLevel).webp({ quality: 86 }).toBuffer()
+    : await webp(cfg.tex.base, S);
   if (cfg.tex.normal) T.normal = await webp(cfg.tex.normal, S, 92);
   T.orm = await orm(S);
   if (cfg.tex.emissive) T.emissive = await webp(cfg.tex.emissive, S / 2);
@@ -104,6 +124,7 @@ if (cfg.src.endsWith('.obj')) {
   const m = readObj(tex(cfg.src));
   const nrm = normals(m);
   const size = place(m.pos, nrm, cfg);
+  if (cfg.armsDown) armsDown(m.pos, nrm, cfg.armsDown);
   console.log(`read ${m.idx.length / 3} triangles; ${size.w.toFixed(2)} x ${cfg.height} x ${size.d.toFixed(2)} m`);
   doc = new Document();
   const buf = doc.createBuffer();

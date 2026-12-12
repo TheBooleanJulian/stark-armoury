@@ -56,7 +56,7 @@
     ]
   },
   "xlii": {
-    "about": "Iron Man Mark 42 by thesilent33 (Joe Nicolas), CC BY 4.0, https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891",
+    "about": "Iron Man Mark 42 uploaded by thesilent33 (Joe Nicolas), CC BY 4.0 on Sketchfab, https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891; the same files as Balmung's 2013 extraction from Iron Man 3: The Official Game (Gameloft)",
     "dir": "../refs/models/iron-man-mark-42/x/Iron_Man_Mark_42",
     "src": "Mark 42.obj",
     "height": 1.95,
@@ -100,5 +100,133 @@
     "drop": [
       "enviroment"
     ]
+  },
+  "ii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Mark 2",
+    "src": "Mark2.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/mk2.png"
+    },
+    "baseLevel": [
+      1.9,
+      10
+    ]
+  },
+  "xvii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Heartbreaker",
+    "src": "Heartbreaker.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/heart.png"
+    }
+  },
+  "xxii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Hot rod",
+    "src": "Hot rod.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/wm2.png"
+    }
+  },
+  "xxxiii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Silver Centurion",
+    "src": "Silver Centurion.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/SC.png"
+    }
+  },
+  "xxxv": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Red Snapper",
+    "src": "Red Snapper.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/red snapper.png"
+    }
+  },
+  "xxxvii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Hammerhead",
+    "src": "Hammerhead.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/deep sea.png"
+    }
+  },
+  "xxxix": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Gemini",
+    "src": "Gemini.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/orbital.png"
+    }
+  },
+  "xl": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Shotgun",
+    "src": "Shotgun.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/Shotgun.png"
+    }
+  },
+  "l": {
+    "about": "Iron Man Bleeding Edge, uploaded by Shivam.Yadav, source not stated (probably a game), https://sketchfab.com/3d-models/iron-man-bleeding-edge-46b3422fe06a426aa1b7bc541d9d00c6",
+    "dir": "../refs/models/bleeding-edge",
+    "src": "iron man.obj",
+    "height": 1.95,
+    "rotY": -1.5707963,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "IronMan_Movie_Diff.png",
+      "normal": "IronMan_Movie_Norm.png"
+    },
+    "armsDown": {
+      "deg": 48,
+      "x": 0.2,
+      "y": 1.55,
+      "zMin": -0.12
+    }
   }
 }

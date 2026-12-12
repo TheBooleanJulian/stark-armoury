@@ -10,7 +10,14 @@
 the uploader, plus "game asset, fan use only" (as for Mark I). AI-generated models stay banned. A hand-made model replaces a
 rip whenever one turns up.
 
-- [ ] **Download these game rips** (glTF, into `refs/models/<name>/`):
+- [x] **Game rips built 2026-12-13**: Balmung's Iron Man 3 (Gameloft) pack from TheRPF gives Marks II, XVII, XXII,
+      XXXIII, XXXV, XXXVII, XXXIX and XL; Shivam.Yadav's Bleeding Edge gives Mark L. Not used: Risingprime250's Nightclub
+      (Julian: too slim, unlike the film suit), the PS3 Mark 2 (T-pose; lowering its arms bent them into the chest),
+      lunchbox7985's Mark 33 and 3D WORLD's Shotgun (Balmung's originals used instead), the pack's Thumper (not a film
+      Mark) and its Igor (JorelPaul's hand-made one stays). The pack also has Marks 3 to 7 if a reskin ever looks worse.
+- [ ] **Still without a model**: Legion VIII to XVI, XVIII to XXI, XXIII to XXXII, XXXIV, XXXVI, XLI; XLIII, XLV (Mark 85
+      reskins), XLIX Rescue. Leads below and in the prompt.
+- Original download list (done):
       - Mark II: uzzi47, "Iron Man Mark 2 (Iron Man 2 - PS3)" (ripped from Iron Man 2, PS3, © Marvel & SEGA 2010; the
         description credits BigChillGhost's QuickBMS script): https://sketchfab.com/models/f14ceb54e3ef4fff9b50b4da4bfc5d96
       - Mark XVI Nightclub: Risingprime250 (no description; the same mesh as beholdmidia's 2016 set, probably from Iron Man 3 by
@@ -20,9 +27,8 @@ rip whenever one turns up.
       - Mark XL Shotgun: 3D WORLD (same set as Nightclub): https://sketchfab.com/models/cb8878daebde4509b15528d0e2c2c16d
       - Mark L Bleeding Edge: Rein2610, "Marvels Future Fight - Iron Man Infinity War" (from Marvel Future Fight, Netmarble):
         https://sketchfab.com/models/46984cdf6b64483f8379033646ac8f92
-- [ ] **TheRPF thread "[Iron Man 3 armors] 3D models release"**: someone shared the Iron Man 3 mobile game's armours
-      there, possibly including the Iron Legion suits not on Sketchfab (Heartbreaker, Gemini, Hammerhead and more). It blocks
-      automated fetches, so open it in a browser and check whether the download links still work:
+- [x] **TheRPF thread "[Iron Man 3 armors] 3D models release"**: downloaded 2026-12-13 (IM3 armor.rar, IM armor.rar).
+      Later pages may hold more suits (posters asked for War Machine and Iron Patriot):
       https://www.therpf.com/forums/threads/iron-man-3-armors-3d-models-release-for-reference-or-foundation.183705/
 
 Quality bar = the Hulkbuster: hand-made fan models only, credited; no AI-generated shapes (tried for Mk III /
