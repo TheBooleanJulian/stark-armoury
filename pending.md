@@ -32,6 +32,17 @@ uploaded by the person who made them, CC BY.
             https://sketchfab.com/3d-models/iron-man-mark-ii-742bbb39bd3145688a799650ec63af6a
       - [ ] **Printables "Iron Man Mark II (2)" by ShaggyDawg** (CC, STL figure): https://www.printables.com/model/1867790-iron-man-mark-ii-2.
             Check it's a full suit and human-made, then download the STL.
-      - [ ] Run `docs/model-search-prompt.md` through other LLMs with web search, then send the links that pass.
+      - [x] Run `docs/model-search-prompt.md` through ChatGPT (2026-12-13). It found no new usable model. Its Sketchfab
+            "collection" leads for the Legion suits are all beholdmidia's 2016 low-poly batch (no licence, not downloadable, probably a game rip): rejected.
+            New permission candidates (not downloadable, no licence):
+            - Alex Lysenko, Mark IX: https://sketchfab.com/3d-models/iron-man-mark-ix-c1bd7937b7c147dba179ce8815259333
+            - SoMuch3D, Mark XLIII: https://www.artstation.com/artwork/3GmvD
+            - Josh Herman, Mark 45: https://droidsforsale.artstation.com/projects/yD4WJ
+            - Jackson Omlid, Mark 50: https://jomlid.artstation.com/projects/nYWxB6
+            - Nicholas Pleasant, Mark 2 & 3 (unfinished): https://nap3d.artstation.com/projects/bZakn
+      - [ ] Run the prompt through Gemini / Perplexity too (optional).
+- [ ] **Decide on the Mark 42** (`models/xlii.glb`, thesilent33). It has exactly 4,982 faces, the same as two uploads from
+      2014 by F12berlinetta and beholdmidia, made two years before thesilent33's. That suggests a common source (likely a game),
+      even though its description says "Maya work". Keep it, or drop it back to the procedural suit?
 - [ ] More reskins: Iron Legion (VIII to XLI) from the Mark 7 / Mark 85 bases, once the look is approved.
 - [ ] Compare on dev before anything goes to `main`.

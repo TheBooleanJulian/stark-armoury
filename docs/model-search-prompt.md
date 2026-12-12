@@ -50,9 +50,19 @@ Full-body 3D models of these Iron Man armours from the Marvel films:
   - mitchellgarcia1009's Legion set (about 500 faces each)
   - ZeTime Mark 11 (too crude)
   - biswayan "IRON-legion" (Age of Ultron drones, not the Marks)
-- Known permission candidates:
-  - Aurélien Leroy (aurel91), Mark II and Mark III, not downloadable
-  - grandriley, "Iron Man" (CC BY-NC); check whether it is full-body and which Mark it is
+  - beholdmidia's whole Iron Man set on Sketchfab (Nightclub, Heartbreaker, Gemini, Shotgun, Silver Centurion, Hot Rod, Red Snapper, Hammerhead, Mark II and more): 5,000–15,000 faces each, uploaded in one batch in 2016 with no description, together with comic suits. It looks like a game roster rip.
+  - re-uploads of that set: 3D WORLD "Ironman Nightclub" (identical face count) and the RigModels "Iron Man Mark II" page (a mirror of beholdmidia's)
+  - the "3D MODELS" (3dworldz) account's many CC BY Iron Man uploads (re-uploads)
+  - store and personal-use files: Do3D, ARTIST_3D (Cults / Patreon), HS3DMODELS, the ArtStation Marketplace Mark II, TurboSquid
+  - GubaForge3D Mark 45 (AI-generated); myzeeme Rescue (helmet only)
+- Known permission candidates (already contacted or listed, so no need to report again):
+  - Aurélien Leroy (aurel91): Mark II and Mark III, not downloadable
+  - Alex Lysenko (Oleksandra_Lysenko): Mark IX on Sketchfab, not downloadable
+  - Nicholas Pleasant (ArtStation): Mark 2 & 3
+  - SoMuch3D (ArtStation): Mark XLIII
+  - Josh Herman (ArtStation): Mark 45
+  - Jackson Omlid and Jonathan Brito (ArtStation): Mark 50
+- Downloadable but not yet checked: grandriley, "Iron Man" (CC BY-NC). Check whether it is full-body and which Mark it is.
 
 ## Where to look
 
