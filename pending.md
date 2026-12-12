@@ -16,6 +16,14 @@ rip whenever one turns up.
       lunchbox7985's Mark 33 and 3D WORLD's Shotgun (Balmung's originals used instead) and the pack's Igor (JorelPaul's
       hand-made one stays). Also from the pack: Marks III, IV and VI (replacing the Mark 7 reskins, whose shapes were
       the Mark 7's) and XXV Striker (the game's "Thumper"). Marks V and VII keep their hand-made models.
+- [ ] **Download Mark XLIII and XLV from 3D Warehouse** (needs a free Trimble/SketchUp login). Both by "The Captain"
+      (2015, "From Avengers 2", textured, full body; probably game rips). Choose glTF/GLB if offered, else Collada (.dae);
+      not .skp. Put them in `refs/incoming/`:
+      - Mark 43: https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc
+      - Mark 45: https://3dwarehouse.sketchup.com/model/u45389ecb-c17f-4484-977c-6de1a085f8e7
+- [ ] **Hall of Armor wiki page** (https://ironman.fandom.com/wiki/Hall_of_Armor): fandom blocks automated reads, so
+      save it as a PDF or screenshots into `refs/imgs/` if the code names and types should be checked against it.
+      Arc reactor shapes were checked 2026-12-13 against `hall-grid-I-XLVII-complete.png` instead.
 - [ ] **Still without a model**: Legion VIII to XVI, XVIII to XXI, XXIII, XXIV, XXVI to XXXII, XXXIV, XXXVI, XLI;
       XLIII, XLV (Mark 85 reskins), XLIX Rescue. Leads below and in the prompt.
 - Original download list (done):

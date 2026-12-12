@@ -142,7 +142,8 @@
     "metal": 0.6,
     "tex": {
       "base": "maps/wm2.png"
-    }
+    },
+    "pattern": "hotrod"
   },
   "xxxiii": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -168,6 +169,12 @@
     "metal": 0.6,
     "tex": {
       "base": "maps/red snapper.png"
+    },
+    "armsDown": {
+      "deg": 55,
+      "x": 0.32,
+      "y": 1.62,
+      "back": 35
     }
   },
   "xxxvii": {

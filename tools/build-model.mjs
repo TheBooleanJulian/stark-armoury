@@ -8,6 +8,7 @@ import { Document, NodeIO, PropertyType } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
 import { simplify, weld, quantize, meshopt, dedup, prune, flatten, transformMesh, getBounds, join } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import { PATTERNS, bakePattern } from './patterns.mjs';
 
 const name = process.argv[2];
 const all = JSON.parse(readFileSync('models.json', 'utf8'));
@@ -79,16 +80,20 @@ function place(pos, nrm, { height, rotY = 0 }) {
 // Lower T- or A-posed arms of an unrigged mesh (in metres, after place): every vertex beyond the shoulder
 // turns down about the shoulder pivot, blended across `band` so the shoulder bends rather than tears.
 // Below the shoulder, the line between arm and torso slants outward by `slope` per metre, so hips stay put.
-// `zMin` leaves back-mounted parts (wings, packs) where they are.
-function armsDown(pos, nrm, { deg, x: sx, y: sy, band = 0.06, slope = 0.35, zMin = -Infinity }) {
+// `zMin` leaves back-mounted parts (wings, packs) where they are. `back` (degrees) then swings arms that
+// reach forward back to the body's side.
+function armsDown(pos, nrm, { deg, x: sx, y: sy, band = 0.06, slope = 0.35, zMin = -Infinity, back = 0 }) {
   const turn = (A, i, a) => { const c = Math.cos(a), s = Math.sin(a), x = A[i], y = A[i + 1]; A[i] = c * x - s * y; A[i + 1] = s * x + c * y; };
+  const pitch = (A, i, a) => { const c = Math.cos(a), s = Math.sin(a), y = A[i + 1], z = A[i + 2]; A[i + 1] = c * y - s * z; A[i + 2] = s * y + c * z; };
   for (let i = 0; i < pos.length; i += 3) {
     const edge = sx + Math.max(0, sy - pos[i + 1]) * slope;
     const ax = Math.abs(pos[i]), t = Math.min(1, Math.max(0, (ax - edge + band) / (2 * band)));
     if (!t || pos[i + 2] < zMin) continue;
     const w = t * t * (3 - 2 * t), a = -Math.sign(pos[i]) * deg * Math.PI / 180 * w, px = Math.sign(pos[i]) * sx;
-    pos[i] -= px; pos[i + 1] -= sy; turn(pos, i, a); pos[i] += px; pos[i + 1] += sy;
-    turn(nrm, i, a);
+    pos[i] -= px; pos[i + 1] -= sy; turn(pos, i, a); turn(nrm, i, a);
+    const b = back * Math.PI / 180 * w;
+    if (b) { pitch(pos, i, b); pitch(nrm, i, b); }
+    pos[i] += px; pos[i + 1] += sy;
   }
 }
 
@@ -125,6 +130,11 @@ if (cfg.src.endsWith('.obj')) {
   const nrm = normals(m);
   const size = place(m.pos, nrm, cfg);
   if (cfg.armsDown) armsDown(m.pos, nrm, cfg.armsDown);
+  if (cfg.pattern) {   // paint baked in by 3D position (patterns.mjs), e.g. Hot Rod's flames
+    const { data } = await sharp(tex(cfg.tex.base)).resize(S, S).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    bakePattern(data, S, m, PATTERNS[cfg.pattern]);
+    T.base = await sharp(data, { raw: { width: S, height: S, channels: 4 } }).webp({ quality: 86 }).toBuffer();
+  }
   console.log(`read ${m.idx.length / 3} triangles; ${size.w.toFixed(2)} x ${cfg.height} x ${size.d.toFixed(2)} m`);
   doc = new Document();
   const buf = doc.createBuffer();

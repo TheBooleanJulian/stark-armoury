@@ -28,7 +28,10 @@ Options for OBJ sources (game rips are often unrigged and dark):
 - `baseLevel: [multiply, add]` brightens the base texture, e.g. `[1.9, 10]` turns the Mark II's grey into bare silver.
 - `armsDown: { deg, x, y, zMin }` lowers T- or A-posed arms without a rig: everything beyond the shoulder at `x`
   (metres, after scaling) turns down `deg` degrees about the shoulder at height `y`, blended across the shoulder.
-  `zMin` keeps back-mounted parts, such as wings, in place.
+  `zMin` keeps back-mounted parts, such as wings, in place. `back` (degrees) swings arms that also reach forward
+  back to the body's side (Red Snapper).
+- `pattern: "<name>"` paints the base texture by 3D position, so it works whatever the UV layout. Patterns live
+  in `patterns.mjs` (e.g. `hotrod`: red forearms and legs with flames up the shins).
 
 ## .blend and .fbx downloads
 

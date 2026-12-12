@@ -1265,7 +1265,8 @@ const RED = '#b3201b', GOLD = '#d4a017', SILVER = '#a9b0ba', CHROME = '#c9ccd2',
 
 const BUILD = { slim: 0.88, std: 1, heavy: 1.14, bulk: 1.3, hulk: 1.6 };
 const BUILD_CLASS = { slim: 'LIGHT FRAME', std: 'STANDARD FRAME', heavy: 'HEAVY FRAME', bulk: 'SUPERHEAVY FRAME', hulk: 'EXO-SHELL · WORN OVER MK XLIII' };
-const CORE_NAME = { round: 'Circular arc reactor', tri: 'Triangular arc reactor', big: 'Oversized chest reactor', hex: 'Nano-housing reactor' };
+const CORE_NAME = { round: 'Circular arc reactor', tri: 'Triangular arc reactor', big: 'Oversized chest reactor', hex: 'Nano-housing reactor',
+  rect: 'Upright rectangular arc reactor', bar: 'Horizontal rectangular arc reactor' };
 
 // scheme = which zones take the secondary colour (see SCHEMES in js/forge.js): classic = Mk III layout
 // (gold face, biceps, thighs), trim = accents on knees/cuffs/collar, mono = face only; z overrides single zones.
@@ -1291,34 +1292,34 @@ const looks = {
   X:        { p:'#a8321e', s:'#c0903a', scheme:'trim' },
   XI:       { p:'#8a2418', s:'#a8803a', scheme:'trim' },
   XII:      { p:'#a9b0b8', s:'#b89a4a', scheme:'mono', z:{ face:'p', abs:'s', side:'s' } },
-  XIII:     { p:'#3c3e43', s:'#b8bec6', scheme:'mono' },
+  XIII:     { core:'rect', p:'#3c3e43', s:'#b8bec6', scheme:'mono' },
   XIV:      { p:'#4a4944', s:'#9a958a', build:'heavy', scheme:'mono' },
-  XV:       { p:'#3e4148', s:'#a8b0ba', build:'slim', scheme:'trim' },
+  XV:       { core:'tri', p:'#3e4148', s:'#a8b0ba', build:'slim', scheme:'trim' },
   XVI:      { p:'#1c1d22', s:'#8a919b', build:'slim', scheme:'mono', v:'#7fd0ff' },
   XVII:     { p:'#a51d1d', s:GOLD, build:'heavy', core:'big', sc:1.03, z:{ chest:'s', abs:'s' }, model:'models/xvii.glb', anchors:HUMAN },
-  XVIII:    { p:'#36383d', s:'#c4c9d0', scheme:'mono' },
+  XVIII:    { core:'big', p:'#36383d', s:'#c4c9d0', scheme:'mono' },
   XIX:      { p:'#b8241e', s:SILVERFACE, build:'heavy' },
   XX:       { p:'#2a2b2e', s:GOLDFACE },
   XXI:      { p:'#c9a227', s:'#e0c060', scheme:'mono' },
-  XXII:     { p:'#c9ccd2', s:'#c8321c', build:'slim', scheme:'mono', z:{ face:'p', shin:'s', calf:'s', boot:'s' }, model:'models/xxii.glb', anchors:HUMAN },
-  XXIII:    { p:'#8c9096', s:'#b4b8bd', scheme:'mono' },
-  XXIV:     { p:'#5c4232', s:'#8c6c4c', build:'heavy', scheme:'mono' },
-  XXV:      { p:'#4c4c4a', s:'#9a8a5a', build:'heavy', arms:'hammer', scheme:'trim', model:'models/xxv.glb', anchors:HUMAN },
-  XXVI:     { p:'#4f7a3c', s:'#5a5d61', build:'heavy', arms:'hammer', scheme:'mono', z:{ face:SILVERFACE } },
+  XXII:     { core:'bar', p:'#c9ccd2', s:'#c8321c', build:'slim', scheme:'mono', z:{ face:'p', shin:'s', calf:'s', boot:'s' }, model:'models/xxii.glb', anchors:HUMAN },
+  XXIII:    { core:'rect', p:'#8c9096', s:'#b4b8bd', scheme:'mono' },
+  XXIV:     { core:'big', p:'#5c4232', s:'#8c6c4c', build:'heavy', scheme:'mono' },
+  XXV:      { core:'rect', p:'#4c4c4a', s:'#9a8a5a', build:'heavy', arms:'hammer', scheme:'trim', model:'models/xxv.glb', anchors:HUMAN },
+  XXVI:     { core:'rect', p:'#4f7a3c', s:'#5a5d61', build:'heavy', arms:'hammer', scheme:'mono', z:{ face:SILVERFACE } },
   XXVII:    { p:'#2e3fa0', s:'#e07a1a', z:{ face:SILVERFACE } },
   XXVIII:   { p:'#c86c1c', s:'#2c2c2e', z:{ face:'p' } },
-  XXIX:     { p:'#55585e', s:'#a6acb4', scheme:'mono', arms:'left' },
+  XXIX:     { core:'big', p:'#55585e', s:'#a6acb4', scheme:'mono', arms:'left' },
   XXX:      { p:'#2d5fa0', s:'#bcc4cc', scheme:'mono' },
   XXXI:     { p:'#2a6e68', s:'#585c62', build:'heavy', scheme:'mono', z:{ face:SILVERFACE } },
-  XXXII:    { p:'#38393d', s:'#a8aeb6', scheme:'mono' },
-  XXXIII:   { p:RED, s:SILVERFACE, scheme:'trim', model:'models/xxxiii.glb', anchors:HUMAN },
+  XXXII:    { core:'big', p:'#38393d', s:'#a8aeb6', scheme:'mono' },
+  XXXIII:   { core:'tri', p:RED, s:SILVERFACE, scheme:'trim', model:'models/xxxiii.glb', anchors:HUMAN },
   XXXIV:    { p:'#3a3b3f', s:'#a8aeb6', scheme:'mono', arms:'left' },
-  XXXV:     { p:RED, s:SILVERFACE, scheme:'trim', claws:true, model:'models/xxxv.glb', anchors:{ eye:[0.035,1.8,0.12], core:[0,1.45,0.15], palm:[1.0,1.1,0.05], foot:[-0.14,0.06,0.15] } },
-  XXXVI:    { p:'#c8862a', s:'#4a4a4e', build:'heavy', scheme:'trim', z:{ face:'p' } },
+  XXXV:     { core:'rect', p:RED, s:SILVERFACE, scheme:'trim', claws:true, model:'models/xxxv.glb', anchors:HUMAN },
+  XXXVI:    { core:'rect', p:'#c8862a', s:'#4a4a4e', build:'heavy', scheme:'trim', z:{ face:'p' } },
   XXXVII:   { p:'#3f6b54', s:'#5c605c', build:'heavy', scheme:'mono', z:{ face:'p' }, model:'models/xxxvii.glb', anchors:HUMAN },
-  XXXVIII:  { p:'#2f5fae', s:'#9aa4b0', build:'bulk', span:2, sc:1.0, model:'models/xxxviii.glb', paint:{ 'Material.003': { c:'#1f3f86', metal:0.8, rough:0.38 } }, anchors:{ eye:[0,2.45,0.3], core:[0,2.0,0.45], palm:[0.95,1.15,0.3], foot:[-0.45,0.1,0.5] } },
-  XXXIX:    { p:'#e2e6ec', s:'#3a3d44', build:'heavy', sc:1.05, scheme:'mono', z:{ face:GOLDFACE }, model:'models/xxxix.glb', anchors:HUMAN },
-  XL:       { p:'#a3adb9', s:'#3c4450', build:'slim', scheme:'mono', z:{ face:'p' }, model:'models/xl.glb', anchors:HUMAN },
+  XXXVIII:  { core:'bar', p:'#2f5fae', s:'#9aa4b0', build:'bulk', span:2, sc:1.0, model:'models/xxxviii.glb', paint:{ 'Material.003': { c:'#1f3f86', metal:0.8, rough:0.38 } }, anchors:{ eye:[0,2.45,0.3], core:[0,2.0,0.45], palm:[0.95,1.15,0.3], foot:[-0.45,0.1,0.5] } },
+  XXXIX:    { core:'tri', p:'#e2e6ec', s:'#3a3d44', build:'heavy', sc:1.05, scheme:'mono', z:{ face:GOLDFACE }, model:'models/xxxix.glb', anchors:HUMAN },
+  XL:       { core:'rect', p:'#a3adb9', s:'#3c4450', build:'slim', scheme:'mono', z:{ face:'p' }, model:'models/xl.glb', anchors:HUMAN },
   XLI:      { p:'#9a7a3e', s:'#2a2a2c', build:'slim', skel:true, sc:0.97, scheme:'mono', z:{ face:'p' } },
   XLII:     { p:GOLD, s:RED, z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', shin:'s', boot:'s', back:'s', bicep:'p', thigh:'p' }, model:'models/xlii.glb', anchors:HUMAN },
   XLIII:    { model:MK85, paint:mk85Paint('#a3191a', '#c9a23a', '#3a3d43'), anchors:HUMAN },
@@ -1432,6 +1433,10 @@ function figure(s) {
   if (L.core === 'tri') {
     o += part('M44.4,42.4 L55.6,42.4 L50,51 Z', J);
     o += `<path class="reactor glow" d="M45.8,43.4 L54.2,43.4 L50,49.6 Z" fill="${V}"/>`;
+  } else if (L.core === 'rect' || L.core === 'bar') {
+    const [w, h] = L.core === 'rect' ? [3.2, 6.4] : [7.6, 3.2];
+    o += `<rect class="pt" x="${r1(50 - w / 2 - 1.1)}" y="${r1(46 - h / 2 - 1.1)}" width="${r1(w + 2.2)}" height="${r1(h + 2.2)}" rx="1.2" fill="${J}"/>`;
+    o += `<rect class="reactor glow" x="${r1(50 - w / 2)}" y="${r1(46 - h / 2)}" width="${w}" height="${h}" rx="0.8" fill="${V}"/>`;
   } else if (L.core === 'hex') {
     const hex = r => [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 3 * i + Math.PI / 6; return `${r1(50 + r * Math.cos(a))},${r1(46 + r * Math.sin(a))}`; }).join(' ');
     o += `<polygon class="pt" points="${hex(5)}" fill="${J}"/><polygon class="reactor glow" points="${hex(3.6)}" fill="${V}"/>`;
