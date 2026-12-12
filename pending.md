@@ -41,8 +41,7 @@ uploaded by the person who made them, CC BY.
             - Jackson Omlid, Mark 50: https://jomlid.artstation.com/projects/nYWxB6
             - Nicholas Pleasant, Mark 2 & 3 (unfinished): https://nap3d.artstation.com/projects/bZakn
       - [ ] Run the prompt through Gemini / Perplexity too (optional).
-- [ ] **Decide on the Mark 42** (`models/xlii.glb`, thesilent33). It has exactly 4,982 faces, the same as two uploads from
-      2014 by F12berlinetta and beholdmidia, made two years before thesilent33's. That suggests a common source (likely a game),
-      even though its description says "Maya work". Keep it, or drop it back to the procedural suit?
+- [x] **Mark 42** (`models/xlii.glb`, thesilent33): kept, decided 2026-12-13. It has exactly 4,982 faces, the same as two
+      uploads from 2014, so it may come from a game, even though its description says "Maya work".
 - [ ] More reskins: Iron Legion (VIII to XLI) from the Mark 7 / Mark 85 bases, once the look is approved.
 - [ ] Compare on dev before anything goes to `main`.
