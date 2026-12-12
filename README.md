@@ -113,6 +113,7 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-13**: Marks III, IV and VI get their own models instead of recoloured Mark 7s; XXV Striker gets one too (all from the Iron Man 3 game)
 - **2026-12-13**: Real models for nine more Marks: II, XVII Heartbreaker, XXII Hot Rod, XXXIII Silver Centurion, XXXV Red Snapper, XXXVII Hammerhead, XXXIX Gemini and XL Shotgun from *Iron Man 3: The Official Game* (Gameloft, extracted by Balmung), and L Bleeding Edge (game asset uploaded by Shivam.Yadav). Game assets are now used, credited, where no hand-made model exists; the Mark XLII turned out to be one too
 - **2026-12-12**: Marks XLVI and XLVII get their own models (Keycon's Mark 46 and a Mark 47 built on it, shared by Gource, CC BY 4.0), posed and painted; empty bays are powered down
 - **2026-12-11**: AI HUDs rebuilt from film stills (J.A.R.V.I.S. warm curved panels with weapon readouts, F.R.I.D.A.Y. violet hexagons, E.D.I.T.H. blue glasses panels) and set inside 360° photo scenes (CC0, Poly Haven) you drag to look around; markers stay pinned in the scene and the heading follows the view. Mark XLVI no longer described as nanotech

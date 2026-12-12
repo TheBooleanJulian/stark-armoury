@@ -1098,12 +1098,12 @@ footer {
   <p>Most suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
   <p>3D models, all reduced and re-encoded for the web; rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT):</p>
   <ul class="credits-models">
-    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5" target="_blank" rel="noopener">Iron Man Mark 7</a> by Gource, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark VII, and recoloured for Marks III, IV and VI.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5" target="_blank" rel="noopener">Iron Man Mark 7</a> by Gource, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark VII.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93" target="_blank" rel="noopener">Iron Man Mark 85</a> by HarlowFX, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark LXXXV, and recoloured for Marks XLIII and XLV.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354" target="_blank" rel="noopener">Iron Man Mark 46</a> and <a href="https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2" target="_blank" rel="noopener">Iron Man Mark 47</a> on Sketchfab by Gource (the Mark 46 is Keycon’s work, which Gource shared; the Mark 47 uses the same rig and parts), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Marks XLVI and XLVII, posed and painted for this site.</li>
     <li><a href="https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7" target="_blank" rel="noopener">Hulkbuster</a> by grandriley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XLIV.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0" target="_blank" rel="noopener">Iron Man Mark V</a> by wonderstark, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark V.</li>
-    <li>Game assets from <i>Iron Man 3: The Official Game</i> (Gameloft, 2013), extracted and <a href="https://www.therpf.com/forums/threads/iron-man-3-armors-3d-models-release-for-reference-or-foundation.183705/" target="_blank" rel="noopener">shared on TheRPF</a> by Balmung; fan use only: Marks II, XVII, XXII, XXXIII, XXXV, XXXVII, XXXIX and XL. The Mark XLII is the same game’s model, as <a href="https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891" target="_blank" rel="noopener">uploaded to Sketchfab</a> by Joe Nicolas (thesilent33).</li>
+    <li>Game assets from <i>Iron Man 3: The Official Game</i> (Gameloft, 2013), extracted and <a href="https://www.therpf.com/forums/threads/iron-man-3-armors-3d-models-release-for-reference-or-foundation.183705/" target="_blank" rel="noopener">shared on TheRPF</a> by Balmung; fan use only: Marks II, III, IV, VI, XVII, XXII, XXV, XXXIII, XXXV, XXXVII, XXXIX and XL. The Mark XLII is the same game’s model, as <a href="https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891" target="_blank" rel="noopener">uploaded to Sketchfab</a> by Joe Nicolas (thesilent33).</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-bleeding-edge-46b3422fe06a426aa1b7bc541d9d00c6" target="_blank" rel="noopener">Iron Man Bleeding Edge</a> uploaded by Shivam.Yadav; a game asset, source not stated; fan use only: Mark L, arms lowered for this site.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68" target="_blank" rel="noopener">MK-38 Armour: IGOR</a> by JorelPaul, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XXXVIII.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386" target="_blank" rel="noopener">Iron Man - Mark 1</a> by Nathang30 (Dolga’s Studio, @dolgasstudio), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, fan art only: Mark I. Per its author, re-textured from a Marvel Duel model, property of NetEase Games Global. The reduced copy here is shared under the same licence, non-commercially.</li>
@@ -1274,18 +1274,17 @@ const SILVERFACE = '#c3c9d1', GOLDFACE = '#c9a23a';
 // Real models (js/real3d.js). Bases are recoloured per Mark by material name; see tools/README.md.
 const MK7 = 'models/mk7.glb', MK85 = 'models/mk85.glb';
 const HUMAN = { eye:[0.035,1.8,0.12], core:[0,1.45,0.15], palm:[0.45,0.95,0.05], foot:[-0.14,0.06,0.15] };
-const mk7Paint = (red, gold, silver) => ({ 'good red': red, 'gold paint': gold, 'Silver.002': silver });
 const mk85Paint = (red, gold, dark) => ({ 'Mat.1': { c:red, metal:0.9, rough:0.28 }, 'Mat.2': { c:gold, metal:1, rough:0.25 },
   'Mat': { c:dark, metal:0.9, rough:0.4 }, 'Материал.6': { c:'#d8f6ff', glow:'#a8ecff' } });
 const looks = {
   I:        { p:'#6a6d66', s:'#8a8d86', build:'heavy', helm:'box', scheme:'mono', sc:1.06,
               model:'models/i.glb', anchors:{ eye:[0,1.93,0.14], core:[0,1.62,0.2], palm:[0.58,1.05,0.1], foot:[-0.2,0.06,0.18] } },
   II:       { p:'#b9c0c8', s:'#d6dbe0', scheme:'mono', model:'models/ii.glb', anchors:HUMAN },
-  III:      { model:MK7, paint:mk7Paint('#8e1712', '#c9a23a', '#5a5d63'), anchors:HUMAN },
-  IV:       { p:'#c0261e', model:MK7, paint:mk7Paint('#a81c16', '#d1aa45', '#6a6e75'), anchors:HUMAN },
+  III:      { model:'models/iii.glb', anchors:HUMAN },
+  IV:       { p:'#c0261e', model:'models/iv.glb', anchors:HUMAN },
   V:        { p:'#c3c8cf', s:RED, build:'slim', z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', forearm:'s', shin:'s', belt:'s', boot:'s', bicep:'p', thigh:'p' },
               model:'models/v.glb', anchors:{ eye:[0.035,1.8,0.13], core:[0,1.46,0.16], palm:[0.47,0.98,0.05], foot:[-0.14,0.06,0.15] } },
-  VI:       { core:'tri', model:MK7, paint:mk7Paint('#a01a14', '#cfa94a', '#b9bec6'), anchors:HUMAN },
+  VI:       { core:'tri', model:'models/vi.glb', anchors:HUMAN },
   VII:      { model:MK7, anchors:HUMAN },
   VIII:     { p:'#8e2a1c', s:'#b8893a', scheme:'trim' },
   IX:       { p:'#9a2a1e', s:'#b8893a', scheme:'trim' },
@@ -1304,7 +1303,7 @@ const looks = {
   XXII:     { p:'#c9ccd2', s:'#c8321c', build:'slim', scheme:'mono', z:{ face:'p', shin:'s', calf:'s', boot:'s' }, model:'models/xxii.glb', anchors:HUMAN },
   XXIII:    { p:'#8c9096', s:'#b4b8bd', scheme:'mono' },
   XXIV:     { p:'#5c4232', s:'#8c6c4c', build:'heavy', scheme:'mono' },
-  XXV:      { p:'#4c4c4a', s:'#9a8a5a', build:'heavy', arms:'hammer', scheme:'trim' },
+  XXV:      { p:'#4c4c4a', s:'#9a8a5a', build:'heavy', arms:'hammer', scheme:'trim', model:'models/xxv.glb', anchors:HUMAN },
   XXVI:     { p:'#4f7a3c', s:'#5a5d61', build:'heavy', arms:'hammer', scheme:'mono', z:{ face:SILVERFACE } },
   XXVII:    { p:'#2e3fa0', s:'#e07a1a', z:{ face:SILVERFACE } },
   XXVIII:   { p:'#c86c1c', s:'#2c2c2e', z:{ face:'p' } },
@@ -1824,7 +1823,7 @@ const MODEL_CREDIT = {
   'models/xliv.glb':    BY('https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7', 'Hulkbuster by grandriley', CCBY),
   'models/v.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0', 'Iron Man Mark V by wonderstark', CCBY),
   'models/xlii.glb':    BY('https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891', 'Iron Man Mark 42 uploaded by Joe Nicolas (thesilent33)', IM3),
-  ...Object.fromEntries(['ii', 'xvii', 'xxii', 'xxxiii', 'xxxv', 'xxxvii', 'xxxix', 'xl'].map(n => [`models/${n}.glb`,
+  ...Object.fromEntries(['ii', 'iii', 'iv', 'vi', 'xvii', 'xxii', 'xxv', 'xxxiii', 'xxxv', 'xxxvii', 'xxxix', 'xl'].map(n => [`models/${n}.glb`,
     BY('https://www.therpf.com/forums/threads/iron-man-3-armors-3d-models-release-for-reference-or-foundation.183705/', 'extracted by Balmung', IM3)])),
   'models/l.glb':       BY('https://sketchfab.com/3d-models/iron-man-bleeding-edge-46b3422fe06a426aa1b7bc541d9d00c6', 'Iron Man Bleeding Edge uploaded by Shivam.Yadav', 'game asset, source not stated; fan use only'),
   'models/xxxviii.glb': BY('https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68', 'MK-38 Armour: IGOR by JorelPaul', CCBY),

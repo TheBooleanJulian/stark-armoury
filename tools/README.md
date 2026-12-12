@@ -46,7 +46,7 @@ GLB. `drop: [material names]` removes parts such as a display stand before the m
 In `index.html`, a Mark's `looks` entry points at the base and repaints materials by name:
 
 ```js
-VI: { model: 'models/mk7.glb', paint: { Red: '#9a1c17', Gold: { c: '#c9a23a', metal: 1, rough: 0.3 } } },
+XLIII: { model: 'models/mk85.glb', paint: { Red: '#9a1c17', Gold: { c: '#c9a23a', metal: 1, rough: 0.3 } } },
 ```
 
 A value is a colour or `{ c, metal, rough, glow, flat }`. `flat: true` drops a texture so the colour is exact;

@@ -228,5 +228,62 @@
       "y": 1.55,
       "zMin": -0.12
     }
+  },
+  "iii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Mark 3",
+    "src": "Mark 3.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/mk3.png"
+    }
+  },
+  "iv": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Mark 4",
+    "src": "Mark 4.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/mark 4.png"
+    }
+  },
+  "vi": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Mark 6",
+    "src": "Mark 6.obj",
+    "height": 1.95,
+    "rotY": 1.5707963,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/mk6.png"
+    }
+  },
+  "xxv": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Thumper",
+    "src": "Thumper.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/Thumper.png"
+    },
+    "armsDown": {
+      "deg": 45,
+      "x": 0.22,
+      "y": 1.65
+    }
   }
 }

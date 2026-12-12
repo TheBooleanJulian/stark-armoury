@@ -13,10 +13,11 @@ rip whenever one turns up.
 - [x] **Game rips built 2026-12-13**: Balmung's Iron Man 3 (Gameloft) pack from TheRPF gives Marks II, XVII, XXII,
       XXXIII, XXXV, XXXVII, XXXIX and XL; Shivam.Yadav's Bleeding Edge gives Mark L. Not used: Risingprime250's Nightclub
       (Julian: too slim, unlike the film suit), the PS3 Mark 2 (T-pose; lowering its arms bent them into the chest),
-      lunchbox7985's Mark 33 and 3D WORLD's Shotgun (Balmung's originals used instead), the pack's Thumper (not a film
-      Mark) and its Igor (JorelPaul's hand-made one stays). The pack also has Marks 3 to 7 if a reskin ever looks worse.
-- [ ] **Still without a model**: Legion VIII to XVI, XVIII to XXI, XXIII to XXXII, XXXIV, XXXVI, XLI; XLIII, XLV (Mark 85
-      reskins), XLIX Rescue. Leads below and in the prompt.
+      lunchbox7985's Mark 33 and 3D WORLD's Shotgun (Balmung's originals used instead) and the pack's Igor (JorelPaul's
+      hand-made one stays). Also from the pack: Marks III, IV and VI (replacing the Mark 7 reskins, whose shapes were
+      the Mark 7's) and XXV Striker (the game's "Thumper"). Marks V and VII keep their hand-made models.
+- [ ] **Still without a model**: Legion VIII to XVI, XVIII to XXI, XXIII, XXIV, XXVI to XXXII, XXXIV, XXXVI, XLI;
+      XLIII, XLV (Mark 85 reskins), XLIX Rescue. Leads below and in the prompt.
 - Original download list (done):
       - Mark II: uzzi47, "Iron Man Mark 2 (Iron Man 2 - PS3)" (ripped from Iron Man 2, PS3, © Marvel & SEGA 2010; the
         description credits BigChillGhost's QuickBMS script): https://sketchfab.com/models/f14ceb54e3ef4fff9b50b4da4bfc5d96
