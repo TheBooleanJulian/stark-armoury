@@ -16,16 +16,16 @@ rip whenever one turns up.
       lunchbox7985's Mark 33 and 3D WORLD's Shotgun (Balmung's originals used instead) and the pack's Igor (JorelPaul's
       hand-made one stays). Also from the pack: Marks III, IV and VI (replacing the Mark 7 reskins, whose shapes were
       the Mark 7's) and XXV Striker (the game's "Thumper"). Marks V and VII keep their hand-made models.
-- [ ] **Download Mark XLIII and XLV from 3D Warehouse** (needs a free Trimble/SketchUp login). Both by "The Captain"
-      (2015, "From Avengers 2", textured, full body; probably game rips). Choose glTF/GLB if offered, else Collada (.dae);
-      not .skp. Put them in `refs/incoming/`:
+- [x] **Mark XLIII and XLV from 3D Warehouse**: built 2026-12-13 (Collada via `tools/dae2obj.py`); the Mark 85
+      recolours are gone. `refs/incoming/` cleared; sources kept in `refs/models/` (`im3-gameloft`, `bleeding-edge`,
+      `w3d-immark43`, `w3d-immark46`):
       - Mark 43: https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc
       - Mark 45: https://3dwarehouse.sketchup.com/model/u45389ecb-c17f-4484-977c-6de1a085f8e7
 - [ ] **Hall of Armor wiki page** (https://ironman.fandom.com/wiki/Hall_of_Armor): fandom blocks automated reads, so
       save it as a PDF or screenshots into `refs/imgs/` if the code names and types should be checked against it.
       Arc reactor shapes were checked 2026-12-13 against `hall-grid-I-XLVII-complete.png` instead.
-- [ ] **Still without a model**: Legion VIII to XVI, XVIII to XXI, XXIII, XXIV, XXVI to XXXII, XXXIV, XXXVI, XLI;
-      XLIII, XLV (Mark 85 reskins), XLIX Rescue. Leads below and in the prompt.
+- [ ] **Still without a model**: Legion VIII to XVI, XVIII to XXI, XXIII, XXIV, XXVI to XXXII, XXXIV, XXXVI, XLI,
+      XLIX Rescue. Leads below and in the prompt.
 - Original download list (done):
       - Mark II: uzzi47, "Iron Man Mark 2 (Iron Man 2 - PS3)" (ripped from Iron Man 2, PS3, © Marvel & SEGA 2010; the
         description credits BigChillGhost's QuickBMS script): https://sketchfab.com/models/f14ceb54e3ef4fff9b50b4da4bfc5d96
@@ -48,8 +48,8 @@ Download each as **glTF / GLB** (Sketchfab needs your login) into `refs/models/<
 uploaded by the person who made them, CC BY.
 
 - [x] Hulkbuster (XLIV), Mark V, Igor (XXXVIII), Mark 42: own models, built.
-- [x] Mark 7 base: Mark VII, plus reskins for III, IV, VI.
-- [x] Mark 85 base: Mark LXXXV, plus reskins for XLIII, XLV, XLVI (XLVI now has its own model).
+- [x] Mark 7 base: Mark VII (the III, IV and VI reskins were replaced by their own models 2026-12-13).
+- [x] Mark 85 base: Mark LXXXV (the XLIII, XLV and XLVI reskins were replaced by their own models).
 - [x] **Mark I**: kept, decided 2026-12-11. It is Nathang30's re-texture of a Marvel Duel (NetEase) model,
       credited in full on the page, in the modal and in `models/CREDITS.md`.
 - [ ] **Send the permission message to Nathang30** (draft: `docs/nathang30-message.md`), via Sketchfab or
@@ -77,5 +77,6 @@ uploaded by the person who made them, CC BY.
       - [ ] Run the prompt through Gemini / Perplexity too (optional).
 - [x] **Mark 42** (`models/xlii.glb`, thesilent33): kept, decided 2026-12-13. It has exactly 4,982 faces, the same as two
       uploads from 2014, so it may come from a game, even though its description says "Maya work".
-- [ ] More reskins: Iron Legion (VIII to XLI) from the Mark 7 / Mark 85 bases, once the look is approved.
+- [ ] Iron Legion (VIII to XLI) still without models: Julian prefers each Mark's own model over a recolour, so
+      keep searching rather than reskinning.
 - [ ] Compare on dev before anything goes to `main`.

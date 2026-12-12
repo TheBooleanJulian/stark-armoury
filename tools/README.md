@@ -24,7 +24,8 @@ prints every material's name. Those names are what the page repaints.
 
 Options for OBJ sources (game rips are often unrigged and dark):
 
-- `drop: [group names]` skips OBJ groups (`g` lines), e.g. an effect plane.
+- `drop: [group names]` skips OBJ groups (`g` lines), e.g. an effect plane; `dropMtl: [material names]` skips
+  faces by material, e.g. the duplicate back faces SketchUp exports.
 - `baseLevel: [multiply, add]` brightens the base texture, e.g. `[1.9, 10]` turns the Mark II's grey into bare silver.
 - `armsDown: { deg, x, y, zMin }` lowers T- or A-posed arms without a rig: everything beyond the shoulder at `x`
   (metres, after scaling) turns down `deg` degrees about the shoulder at height `y`, blended across the shoulder.
@@ -32,6 +33,15 @@ Options for OBJ sources (game rips are often unrigged and dark):
   back to the body's side (Red Snapper).
 - `pattern: "<name>"` paints the base texture by 3D position, so it works whatever the UV layout. Patterns live
   in `patterns.mjs` (e.g. `hotrod`: red forearms and legs with flames up the shins).
+
+## Collada (.dae) downloads, e.g. 3D Warehouse
+
+```
+python dae2obj.py <in.dae> <out.obj>
+```
+
+Standard library only. It walks SketchUp's nested components (which Blender's Collada importer leaves
+unplaced), applies their transforms, turns Z-up into Y-up and writes OBJ + MTL. Point `models.json` at the OBJ.
 
 ## .blend and .fbx downloads
 

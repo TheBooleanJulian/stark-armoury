@@ -21,12 +21,13 @@ sharp.cache(false);
 function readObj(path) {
   const text = readFileSync(path, 'utf8');
   const V = [], T = [], key = new Map(), pos = [], uv = [], vid = [], idx = [];
-  let skip = false;   // inside a group named in cfg.drop (e.g. an effect plane)
+  let skip = false, skipMtl = false;   // inside a group in cfg.drop (e.g. an effect plane) / a material in cfg.dropMtl
   for (const line of text.split('\n')) {
     if (line.startsWith('v ')) { const p = line.split(/\s+/); V.push(+p[1], +p[2], +p[3]); }
     else if (line.startsWith('vt ')) { const p = line.split(/\s+/); T.push(+p[1], +p[2]); }
     else if (line.startsWith('g ')) skip = (cfg.drop || []).includes(line.slice(2).trim());
-    else if (line.startsWith('f ') && !skip) {
+    else if (line.startsWith('usemtl ')) skipMtl = (cfg.dropMtl || []).includes(line.slice(7).trim());
+    else if (line.startsWith('f ') && !skip && !skipMtl) {
       const corners = line.trim().split(/\s+/).slice(1).map(c => {
         const [a, b] = c.split('/');
         const vi = (+a < 0 ? V.length / 3 + +a : +a - 1), ti = b ? (+b < 0 ? T.length / 2 + +b : +b - 1) : -1;

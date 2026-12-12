@@ -1099,7 +1099,8 @@ footer {
   <p>3D models, all reduced and re-encoded for the web; rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT):</p>
   <ul class="credits-models">
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5" target="_blank" rel="noopener">Iron Man Mark 7</a> by Gource, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark VII.</li>
-    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93" target="_blank" rel="noopener">Iron Man Mark 85</a> by HarlowFX, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark LXXXV, and recoloured for Marks XLIII and XLV.</li>
+    <li><a href="https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93" target="_blank" rel="noopener">Iron Man Mark 85</a> by HarlowFX, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark LXXXV.</li>
+    <li>Iron Man <a href="https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc" target="_blank" rel="noopener">Mark 43</a> and <a href="https://3dwarehouse.sketchup.com/model/u45389ecb-c17f-4484-977c-6de1a085f8e7" target="_blank" rel="noopener">Mark 45</a>, uploaded to 3D Warehouse by The Captain (“From Avengers 2”); probably game assets, fan use only: Marks XLIII and XLV.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354" target="_blank" rel="noopener">Iron Man Mark 46</a> and <a href="https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2" target="_blank" rel="noopener">Iron Man Mark 47</a> on Sketchfab by Gource (the Mark 46 is Keycon’s work, which Gource shared; the Mark 47 uses the same rig and parts), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Marks XLVI and XLVII, posed and painted for this site.</li>
     <li><a href="https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7" target="_blank" rel="noopener">Hulkbuster</a> by grandriley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XLIV.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0" target="_blank" rel="noopener">Iron Man Mark V</a> by wonderstark, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark V.</li>
@@ -1322,10 +1323,10 @@ const looks = {
   XL:       { core:'rect', p:'#a3adb9', s:'#3c4450', build:'slim', scheme:'mono', z:{ face:'p' }, model:'models/xl.glb', anchors:HUMAN },
   XLI:      { p:'#9a7a3e', s:'#2a2a2c', build:'slim', skel:true, sc:0.97, scheme:'mono', z:{ face:'p' } },
   XLII:     { p:GOLD, s:RED, z:{ face:'p', cranium:'s', chest:'s', shoulder:'s', shin:'s', boot:'s', back:'s', bicep:'p', thigh:'p' }, model:'models/xlii.glb', anchors:HUMAN },
-  XLIII:    { model:MK85, paint:mk85Paint('#a3191a', '#c9a23a', '#3a3d43'), anchors:HUMAN },
+  XLIII:    { model:'models/xliii.glb', anchors:HUMAN },
   XLIV:     { build:'hulk', span:2, sc:1.2, model:'models/xliv.glb',
               anchors:{ eye:[0.07, 2.9, 0.42], core:[0, 2.48, 0.6], palm:[0.95, 1.45, 0.35], foot:[-0.55, 0.12, 0.62] } },
-  XLV:      { p:'#a61c1c', s:GOLDFACE, model:MK85, paint:mk85Paint('#b01e1e', '#d6a640', '#2e3035'), anchors:HUMAN },
+  XLV:      { p:'#a61c1c', s:GOLDFACE, model:'models/xlv.glb', anchors:HUMAN },
   // Mk 46 / 47 models came untextured: every material is painted here (zones checked against the reference sheet)
   XLVI:     { p:'#a01a20', s:SILVERFACE, z:{ face:GOLDFACE }, model:'models/xlvi.glb', anchors:HUMAN, paint:{
               'RS Material_1': { c:'#7e1016', metal:0.85, rough:0.3 }, 'RS Material': { c:'#b3ada0', metal:1, rough:0.25 },
@@ -1824,6 +1825,8 @@ const CCBY = 'CC BY 4.0';
 const IM3 = 'game asset from Iron Man 3: The Official Game (Gameloft, 2013); fan use only';
 const MODEL_CREDIT = {
   'models/mk7.glb':     BY('https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5', 'Iron Man Mark 7 by Gource', CCBY),
+  'models/xliii.glb':   BY('https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc', 'Iron Man Mark 43 uploaded by The Captain', 'probably a game asset; fan use only'),
+  'models/xlv.glb':     BY('https://3dwarehouse.sketchup.com/model/u45389ecb-c17f-4484-977c-6de1a085f8e7', 'Iron Man Mark 45 uploaded by The Captain', 'probably a game asset; fan use only'),
   'models/mk85.glb':    BY('https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93', 'Iron Man Mark 85 by HarlowFX', CCBY),
   'models/xliv.glb':    BY('https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7', 'Hulkbuster by grandriley', CCBY),
   'models/v.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0', 'Iron Man Mark V by wonderstark', CCBY),
