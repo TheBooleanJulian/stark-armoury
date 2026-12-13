@@ -26,6 +26,19 @@ rip whenever one turns up.
       Arc reactor shapes were checked 2026-12-13 against `hall-grid-I-XLVII-complete.png` instead.
 - [ ] **Still without a model**: Legion VIII to XVI, XVIII to XXI, XXIII, XXIV, XXVI to XXXII, XXXIV, XXXVI, XLI,
       XLIX Rescue. Leads below and in the prompt.
+- [ ] **Fabio D.'s Iron Legion series on 3D Warehouse** (found 2026-12-13): one hand-built SketchUp model per Mark,
+      VIII to XLI, 2013–14, 50–100k polygons, flat colours (no textures), arms down. A step below the game models in
+      polish (faceted, flat paint), but hand-made. Decide whether that bar is acceptable; if so, start with a pilot
+      of three, compare on the wall, then do the rest. Download **GLB** if offered (else the Collada .zip) into
+      `refs/incoming/`; search "IRON MAN MARK <n>" by Fabio D. on 3dwarehouse.sketchup.com.
+      - Colours match the Hall of Armor: VIII, IX, X, XI, XIV, XVIII, XIX Tiger, XX, XXI Midas, XXVI Gamma, XXIX,
+        XXX Blue Steel, XXXIV Southpaw, XXXVI Peacemaker, XLI Bones. Suggested pilot: XIX, XXVI, XXXVI.
+      - Off and would need repainting on the page: XII, XIII, XV (white/gold, not gunmetal), XVI (red, titled
+        "stealth"; Nightclub is dark), XXIII (camouflage; Shades is silver), XXIV (Tank should be brown),
+        XXVII, XXVIII, XXXI ("Typhon", dark green), XXXII (red/gold; Romeo is black).
+      - Rejected: mitchellgarcia1009's Legion on Sketchfab (~600 faces each), ZeTime's Mark 11 (first Blender model,
+        blocky), an untextured 2025 "Mark 14" by Pink (no provenance), Максим Б.'s 3D Warehouse uploads (same
+        Gameloft rips we already have). No Rescue (XLIX) found on Sketchfab or 3D Warehouse.
 - Original download list (done):
       - Mark II: uzzi47, "Iron Man Mark 2 (Iron Man 2 - PS3)" (ripped from Iron Man 2, PS3, © Marvel & SEGA 2010; the
         description credits BigChillGhost's QuickBMS script): https://sketchfab.com/models/f14ceb54e3ef4fff9b50b4da4bfc5d96
