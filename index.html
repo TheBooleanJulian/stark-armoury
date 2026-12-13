@@ -1508,9 +1508,10 @@ const modelOf = (s, onReady) => {
   const L = lookOf(s);
   return L.model && !failedModels.has(L.model) ? realModel(s, onReady) : suitMesh(s);
 };
-// every model starts downloading as the page opens, in wall order (Mark I first), a few at a time;
+// every model (about 24 MB in all) starts downloading as the page opens, in wall order (Mark I first), a few at a time;
 // bays near the viewport jump the queue because drawing them asks for their model directly
 function preloadModels() {
+  if (navigator.connection && navigator.connection.saveData) return;   // data saver: load bays as they come into view
   const urls = [...new Map(suits.map(s => lookOf(s)).filter(L => L.model).map(L => [L.model + JSON.stringify(L.paint || null), L])).values()];
   let i = 0;
   const next = () => { const L = urls[i++]; if (L) Real3D.load(L.model, L.anchors, L.paint).then(next, next); };
