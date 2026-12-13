@@ -1100,6 +1100,7 @@ footer {
   <ul class="credits-models">
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5" target="_blank" rel="noopener">Iron Man Mark 7</a> by Gource, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark VII.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93" target="_blank" rel="noopener">Iron Man Mark 85</a> by HarlowFX, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark LXXXV.</li>
+    <li>Iron Man <a href="https://3dwarehouse.sketchup.com/model/u8a5ad697-08c4-482d-9c71-5cec0e244cf1" target="_blank" rel="noopener">Mark 19</a>, <a href="https://3dwarehouse.sketchup.com/model/udffc3bb0-540c-43bf-b15c-bf3f69c38952" target="_blank" rel="noopener">Mark 26</a> and <a href="https://3dwarehouse.sketchup.com/model/u81ac7edb-5499-4a12-ba8e-0d8eeeb16e43" target="_blank" rel="noopener">Mark 36</a> by Fabio D., hand-built in SketchUp and shared on 3D Warehouse: Marks XIX, XXVI and XXXVI.</li>
     <li>Iron Man <a href="https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc" target="_blank" rel="noopener">Mark 43</a> and <a href="https://3dwarehouse.sketchup.com/model/u45389ecb-c17f-4484-977c-6de1a085f8e7" target="_blank" rel="noopener">Mark 45</a>, uploaded to 3D Warehouse by The Captain (“From Avengers 2”); probably game assets, fan use only: Marks XLIII and XLV.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354" target="_blank" rel="noopener">Iron Man Mark 46</a> and <a href="https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2" target="_blank" rel="noopener">Iron Man Mark 47</a> on Sketchfab by Gource (the Mark 46 is Keycon’s work, which Gource shared; the Mark 47 uses the same rig and parts), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Marks XLVI and XLVII, posed and painted for this site.</li>
     <li><a href="https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7" target="_blank" rel="noopener">Hulkbuster</a> by grandriley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XLIV.</li>
@@ -1299,14 +1300,14 @@ const looks = {
   XVI:      { p:'#1c1d22', s:'#8a919b', build:'slim', scheme:'mono', v:'#7fd0ff' },
   XVII:     { p:'#a51d1d', s:GOLD, build:'heavy', core:'big', sc:1.03, z:{ chest:'s', abs:'s' }, model:'models/xvii.glb', anchors:HUMAN },
   XVIII:    { core:'big', p:'#36383d', s:'#c4c9d0', scheme:'mono' },
-  XIX:      { p:'#b8241e', s:SILVERFACE, build:'heavy' },
+  XIX:      { p:'#b8241e', s:SILVERFACE, build:'heavy', model:'models/xix.glb', anchors:HUMAN },
   XX:       { p:'#2a2b2e', s:GOLDFACE },
   XXI:      { p:'#c9a227', s:'#e0c060', scheme:'mono' },
   XXII:     { core:'bar', p:'#c9ccd2', s:'#c8321c', build:'slim', scheme:'mono', z:{ face:'p', shin:'s', calf:'s', boot:'s' }, model:'models/xxii.glb', anchors:HUMAN },
   XXIII:    { core:'rect', p:'#8c9096', s:'#b4b8bd', scheme:'mono' },
   XXIV:     { core:'big', p:'#5c4232', s:'#8c6c4c', build:'heavy', scheme:'mono' },
   XXV:      { core:'rect', p:'#4c4c4a', s:'#9a8a5a', build:'heavy', arms:'hammer', scheme:'trim', model:'models/xxv.glb', anchors:HUMAN },
-  XXVI:     { core:'rect', p:'#4f7a3c', s:'#5a5d61', build:'heavy', arms:'hammer', scheme:'mono', z:{ face:SILVERFACE } },
+  XXVI:     { core:'rect', p:'#4f7a3c', s:'#5a5d61', build:'heavy', arms:'hammer', scheme:'mono', z:{ face:SILVERFACE }, model:'models/xxvi.glb', anchors:HUMAN },
   XXVII:    { p:'#2e3fa0', s:'#e07a1a', z:{ face:SILVERFACE } },
   XXVIII:   { p:'#c86c1c', s:'#2c2c2e', z:{ face:'p' } },
   XXIX:     { core:'big', p:'#55585e', s:'#a6acb4', scheme:'mono', arms:'left' },
@@ -1316,7 +1317,7 @@ const looks = {
   XXXIII:   { core:'tri', p:RED, s:SILVERFACE, scheme:'trim', model:'models/xxxiii.glb', anchors:HUMAN },
   XXXIV:    { p:'#3a3b3f', s:'#a8aeb6', scheme:'mono', arms:'left' },
   XXXV:     { core:'rect', p:RED, s:SILVERFACE, scheme:'trim', claws:true, model:'models/xxxv.glb', anchors:HUMAN },
-  XXXVI:    { core:'rect', p:'#c8862a', s:'#4a4a4e', build:'heavy', scheme:'trim', z:{ face:'p' } },
+  XXXVI:    { core:'rect', p:'#c8862a', s:'#4a4a4e', build:'heavy', scheme:'trim', z:{ face:'p' }, model:'models/xxxvi.glb', anchors:HUMAN },
   XXXVII:   { p:'#3f6b54', s:'#5c605c', build:'heavy', scheme:'mono', z:{ face:'p' }, model:'models/xxxvii.glb', anchors:HUMAN },
   XXXVIII:  { core:'bar', p:'#2f5fae', s:'#9aa4b0', build:'bulk', span:2, sc:1.0, model:'models/xxxviii.glb', paint:{ 'Material.003': { c:'#1f3f86', metal:0.8, rough:0.38 } }, anchors:{ eye:[0,2.45,0.3], core:[0,2.0,0.45], palm:[0.95,1.15,0.3], foot:[-0.45,0.1,0.5] } },
   XXXIX:    { core:'tri', p:'#e2e6ec', s:'#3a3d44', build:'heavy', sc:1.05, scheme:'mono', z:{ face:GOLDFACE }, model:'models/xxxix.glb', anchors:HUMAN },
@@ -1822,11 +1823,15 @@ const QUOTES = {
 // Who made each real model (index.html credits dialog has the full list)
 const BY = (u, who, lic) => `3D model: <a href="${u}" target="_blank" rel="noopener">${who}</a>, ${lic}`;
 const CCBY = 'CC BY 4.0';
+const FABIO = 'hand-built in SketchUp, 3D Warehouse terms of use';
 const IM3 = 'game asset from Iron Man 3: The Official Game (Gameloft, 2013); fan use only';
 const MODEL_CREDIT = {
   'models/mk7.glb':     BY('https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5', 'Iron Man Mark 7 by Gource', CCBY),
   'models/xliii.glb':   BY('https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc', 'Iron Man Mark 43 uploaded by The Captain', 'probably a game asset; fan use only'),
   'models/xlv.glb':     BY('https://3dwarehouse.sketchup.com/model/u45389ecb-c17f-4484-977c-6de1a085f8e7', 'Iron Man Mark 45 uploaded by The Captain', 'probably a game asset; fan use only'),
+  'models/xix.glb':   BY('https://3dwarehouse.sketchup.com/model/u8a5ad697-08c4-482d-9c71-5cec0e244cf1', 'Iron Man Mark 19 by Fabio D.', FABIO),
+  'models/xxvi.glb':  BY('https://3dwarehouse.sketchup.com/model/udffc3bb0-540c-43bf-b15c-bf3f69c38952', 'Iron Man Mark 26 by Fabio D.', FABIO),
+  'models/xxxvi.glb': BY('https://3dwarehouse.sketchup.com/model/u81ac7edb-5499-4a12-ba8e-0d8eeeb16e43', 'Iron Man Mark 36 by Fabio D.', FABIO),
   'models/mk85.glb':    BY('https://sketchfab.com/3d-models/iron-man-mark-85-3d93663855244a378de31657264d6c93', 'Iron Man Mark 85 by HarlowFX', CCBY),
   'models/xliv.glb':    BY('https://sketchfab.com/3d-models/hulkbuster-df5cb1a239f24919b6e62a82beabecf7', 'Hulkbuster by grandriley', CCBY),
   'models/v.glb':       BY('https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0', 'Iron Man Mark V by wonderstark', CCBY),

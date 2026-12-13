@@ -113,6 +113,7 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-13**: Marks XIX Tiger, XXVI Gamma and XXXVI Peacemaker get their own models: hand-built SketchUp suits by Fabio D. (3D Warehouse), the first of his Iron Legion series. Red Snapper's and Striker's arms now hang clear of the torso
 - **2026-12-13**: Marks XLIII and XLV get their own models (3D Warehouse, The Captain) instead of recoloured Mark 85s; no Mark is a recolour any more
 - **2026-12-13**: Arc reactor shapes checked against the Hall of Armor: new upright and horizontal rectangular reactors (XIII, XXII, XXIII, XXV, XXVI, XXXV, XXXVI, XXXVIII, XL), triangular for XV, XXXIII and XXXIX, oversized for XVIII, XXIV, XXIX and XXXII. Hot Rod gets its red legs and flames; Red Snapper stands with its arms down
 - **2026-12-13**: Marks III, IV and VI get their own models instead of recoloured Mark 7s; XXV Striker gets one too (all from the Iron Man 3 game)

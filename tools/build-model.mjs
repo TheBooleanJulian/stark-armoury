@@ -6,7 +6,7 @@ import sharp from 'sharp';            // first: loading it after gltf-transform 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { Document, NodeIO, PropertyType } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
-import { simplify, weld, quantize, meshopt, dedup, prune, flatten, transformMesh, getBounds, join } from '@gltf-transform/functions';
+import { simplify, weld, unweld, quantize, meshopt, dedup, prune, flatten, transformMesh, getBounds, join } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { PATTERNS, bakePattern } from './patterns.mjs';
 
@@ -20,13 +20,13 @@ sharp.cache(false);
 // ---------- read the source mesh into flat arrays ----------
 function readObj(path) {
   const text = readFileSync(path, 'utf8');
-  const V = [], T = [], key = new Map(), pos = [], uv = [], vid = [], idx = [];
-  let skip = false, skipMtl = false;   // inside a group in cfg.drop (e.g. an effect plane) / a material in cfg.dropMtl
+  const V = [], T = [], key = new Map(), pos = [], uv = [], vid = [], idx = [], tmat = [];
+  let skip = false, skipMtl = false, mtl = '';   // inside a group in cfg.drop (e.g. an effect plane) / a material in cfg.dropMtl
   for (const line of text.split('\n')) {
     if (line.startsWith('v ')) { const p = line.split(/\s+/); V.push(+p[1], +p[2], +p[3]); }
     else if (line.startsWith('vt ')) { const p = line.split(/\s+/); T.push(+p[1], +p[2]); }
     else if (line.startsWith('g ')) skip = (cfg.drop || []).includes(line.slice(2).trim());
-    else if (line.startsWith('usemtl ')) skipMtl = (cfg.dropMtl || []).includes(line.slice(7).trim());
+    else if (line.startsWith('usemtl ')) { mtl = line.slice(7).trim(); skipMtl = (cfg.dropMtl || []).includes(mtl); }
     else if (line.startsWith('f ') && !skip && !skipMtl) {
       const corners = line.trim().split(/\s+/).slice(1).map(c => {
         const [a, b] = c.split('/');
@@ -40,10 +40,25 @@ function readObj(path) {
         }
         return n;
       });
-      for (let i = 1; i + 1 < corners.length; i++) idx.push(corners[0], corners[i], corners[i + 1]);
+      for (let i = 1; i + 1 < corners.length; i++) { idx.push(corners[0], corners[i], corners[i + 1]); tmat.push(mtl); }
     }
   }
-  return { pos: new Float32Array(pos), uv: new Float32Array(uv), idx: new Uint32Array(idx), vid };
+  return { pos: new Float32Array(pos), uv: new Float32Array(uv), idx: new Uint32Array(idx), vid, tmat };
+}
+
+// The MTL beside an OBJ: material name -> { kd: [r, g, b], map: texture file }
+function readMtl(objPath) {
+  const lib = readFileSync(objPath, 'utf8').match(/^mtllib (.+)$/m);
+  const out = {};
+  if (!lib) return out;
+  let cur;
+  for (const line of readFileSync(objPath.replace(/[^/\\]+$/, '') + lib[1].trim(), 'utf8').split('\n')) {
+    const [k, ...v] = line.trim().split(/\s+/);
+    if (k === 'newmtl') out[cur = v.join(' ')] = {};
+    else if (k === 'Kd') out[cur].kd = v.map(Number);
+    else if (k === 'map_Kd') out[cur].map = v.join(' ');
+  }
+  return out;
 }
 
 // smooth normals, shared across UV seams (vertices that came from the same source position)
@@ -98,6 +113,41 @@ function armsDown(pos, nrm, { deg, x: sx, y: sy, band = 0.06, slope = 0.35, zMin
   }
 }
 
+// Normals for an unwelded mesh: each corner averages the faces that share its position and lie within
+// `deg` of its own face, so curved plates shade smoothly and panel edges stay sharp.
+const creaseNormals = deg => doc => {
+  const cos = Math.cos(deg * Math.PI / 180);
+  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
+    const P = p.getAttribute('POSITION').getArray(), nt = P.length / 9, F = new Float32Array(nt * 3), at = new Map();
+    for (let t = 0; t < nt; t++) {
+      const o = t * 9, u = [0, 1, 2].map(k => P[o + 3 + k] - P[o + k]), v = [0, 1, 2].map(k => P[o + 6 + k] - P[o + k]);
+      F[t * 3] = u[1] * v[2] - u[2] * v[1]; F[t * 3 + 1] = u[2] * v[0] - u[0] * v[2]; F[t * 3 + 2] = u[0] * v[1] - u[1] * v[0];
+      for (let c = 0; c < 3; c++) {
+        const k = `${Math.round(P[o + c * 3] * 1e4)},${Math.round(P[o + c * 3 + 1] * 1e4)},${Math.round(P[o + c * 3 + 2] * 1e4)}`;
+        if (!at.has(k)) at.set(k, []);
+        at.get(k).push(t);
+      }
+    }
+    const unit = t => { const l = Math.hypot(F[t * 3], F[t * 3 + 1], F[t * 3 + 2]) || 1; return [F[t * 3] / l, F[t * 3 + 1] / l, F[t * 3 + 2] / l]; };
+    const N = new Float32Array(P.length);
+    for (let t = 0; t < nt; t++) {
+      const me = unit(t);
+      for (let c = 0; c < 3; c++) {
+        const o = t * 9 + c * 3, k = `${Math.round(P[o] * 1e4)},${Math.round(P[o + 1] * 1e4)},${Math.round(P[o + 2] * 1e4)}`;
+        let x = 0, y = 0, z = 0;
+        for (const s of at.get(k)) {
+          const n = unit(s), d = n[0] * me[0] + n[1] * me[1] + n[2] * me[2];
+          if (d >= cos) { x += F[s * 3]; y += F[s * 3 + 1]; z += F[s * 3 + 2]; }
+          else if (-d >= cos) { x -= F[s * 3]; y -= F[s * 3 + 1]; z -= F[s * 3 + 2]; }   // same surface, other winding
+        }
+        const l = Math.hypot(x, y, z) || 1;
+        N[o] = x / l; N[o + 1] = y / l; N[o + 2] = z / l;
+      }
+    }
+    p.setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(N).setBuffer(p.getAttribute('POSITION').getBuffer()));
+  }
+};
+
 // ---------- textures ----------
 const tex = f => `${cfg.dir}/${f}`;
 async function webp(file, size, q = 86) {
@@ -117,7 +167,62 @@ async function orm(size) {          // glTF reads occlusion from R, roughness fr
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
 let doc;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
-if (cfg.src.endsWith('.obj')) {
+if (cfg.flat) {
+  // hand-built SketchUp models (3D Warehouse via dae2obj.py): flat colours, one primitive per material.
+  // A textured material becomes the texture's average colour. Material names are kept for `paint:`.
+  const m = readObj(tex(cfg.src)), lib = readMtl(tex(cfg.src));
+  // SketchUp splits vertices at every hard edge, which leaves the simplifier nothing but borders:
+  // weld by position (no UVs to keep apart), so the mesh can be reduced
+  const canon = new Map(), at = new Uint32Array(m.pos.length / 3);
+  for (let i = 0; i < at.length; i++) {
+    const k = `${Math.round(m.pos[i * 3] * 1e4)},${Math.round(m.pos[i * 3 + 1] * 1e4)},${Math.round(m.pos[i * 3 + 2] * 1e4)}`;
+    if (!canon.has(k)) canon.set(k, i);
+    at[i] = canon.get(k);
+  }
+  for (let i = 0; i < m.idx.length; i++) m.idx[i] = at[m.idx[i]];
+  // SketchUp also exports every face twice (front and back): keep one, the materials are double-sided
+  const seen = new Set(), keep = [], kmat = [];
+  for (let t = 0; t < m.idx.length; t += 3) {
+    const tri = [m.idx[t], m.idx[t + 1], m.idx[t + 2]];
+    const k = [...tri].sort((a, b) => a - b).join(',');
+    if (tri[0] === tri[1] || tri[1] === tri[2] || tri[0] === tri[2] || seen.has(k)) continue;
+    seen.add(k); keep.push(...tri); kmat.push(m.tmat[t / 3]);
+  }
+  m.idx = new Uint32Array(keep); m.tmat = kmat;
+  const nrm = new Float32Array(m.pos.length);   // placeholder: flat normals are computed after simplifying
+  const size = place(m.pos, nrm, cfg);
+  if (cfg.armsDown) armsDown(m.pos, nrm, cfg.armsDown);
+  console.log(`read ${m.idx.length / 3} triangles; ${size.w.toFixed(2)} x ${cfg.height} x ${size.d.toFixed(2)} m`);
+  doc = new Document();
+  const buf = doc.createBuffer();
+  const acc = (type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf);
+  const byMat = new Map();
+  for (let t = 0; t < m.tmat.length; t++) {
+    if (!byMat.has(m.tmat[t])) byMat.set(m.tmat[t], []);
+    byMat.get(m.tmat[t]).push(m.idx[t * 3], m.idx[t * 3 + 1], m.idx[t * 3 + 2]);
+  }
+  const mesh = doc.createMesh(name), lin = v => Math.pow(v, 2.2);   // MTL colours are sRGB, glTF factors linear
+  for (const [mn, ids] of byMat) {
+    const info = lib[mn] || {};
+    let c = info.kd || [0.7, 0.7, 0.7];
+    if (info.map) c = (await sharp(tex(info.map)).stats()).channels.slice(0, 3).map(ch => ch.mean / 255);
+    const remap = new Map(), P = [], I = [];   // compact: each primitive gets only its own vertices
+    for (const v of ids) {
+      let n = remap.get(v);
+      if (n === undefined) { n = remap.size; remap.set(v, n); P.push(m.pos[v * 3], m.pos[v * 3 + 1], m.pos[v * 3 + 2]); }
+      I.push(n);
+    }
+    const mat = doc.createMaterial(mn).setBaseColorFactor([...c.map(lin), 1])
+      .setMetallicFactor(cfg.metal ?? 0.5).setRoughnessFactor(cfg.rough ?? 0.4);
+    const g = (cfg.glow || {})[mn];   // e.g. the arc reactor: { "ID2897": "#cfefff" }
+    if (g) mat.setEmissiveFactor([1, 3, 5].map(i => lin(parseInt(g.slice(i, i + 2), 16) / 255)));
+    mesh.addPrimitive(doc.createPrimitive().setMaterial(mat)
+      .setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setIndices(acc('SCALAR', new Uint32Array(I))));
+    mat.setDoubleSided(true);
+    console.log(`material "${mn}" #${c.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('')} ${ids.length / 3} tris`);
+  }
+  doc.createScene().addChild(doc.createNode(name).setMesh(mesh));
+} else if (cfg.src.endsWith('.obj')) {
   // textures first: the 8K source images need the memory before the mesh is loaded
   const S = cfg.texSize || 2048, T = {};
   if (cfg.tex.base) T.base = cfg.baseLevel   // [multiply, add], e.g. to lift a too-dark game texture
@@ -198,12 +303,13 @@ if (cfg.src.endsWith('.obj')) {
 await doc.transform(
   weld(),
   simplify({ simplifier: MeshoptSimplifier, ratio: cfg.ratio ?? 0.25, error: cfg.error ?? 0.0008 }),
+  ...(cfg.flat ? [unweld(), creaseNormals(cfg.crease ?? 40), weld()] : []),
   dedup({ propertyTypes: [PropertyType.ACCESSOR, PropertyType.MESH, PropertyType.TEXTURE] }), prune(),   // keep materials: the page repaints them by name
   quantize(),
   meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
 );
 let tris = 0;
-for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) tris += p.getIndices().getCount() / 3;
+for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) tris += (p.getIndices() || p.getAttribute('POSITION')).getCount() / 3;
 await io.write(out, doc);
 const kb = Math.round(readFileSync(out).length / 1024);
 console.log(`${out}: ${tris} triangles, ${kb} KB`);

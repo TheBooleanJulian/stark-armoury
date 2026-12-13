@@ -24,7 +24,7 @@ rip whenever one turns up.
 - [ ] **Hall of Armor wiki page** (https://ironman.fandom.com/wiki/Hall_of_Armor): fandom blocks automated reads, so
       save it as a PDF or screenshots into `refs/imgs/` if the code names and types should be checked against it.
       Arc reactor shapes were checked 2026-12-13 against `hall-grid-I-XLVII-complete.png` instead.
-- [ ] **Still without a model**: Legion VIII to XVI, XVIII to XXI, XXIII, XXIV, XXVI to XXXII, XXXIV, XXXVI, XLI,
+- [ ] **Still without a model**: Legion VIII to XVI, XVIII, XX, XXI, XXIII, XXIV, XXVII to XXXII, XXXIV, XLI,
       XLIX Rescue. Leads below and in the prompt.
 - [ ] **Fabio D.'s Iron Legion series on 3D Warehouse** (found 2026-12-13): one hand-built SketchUp model per Mark,
       VIII to XLI, 2013–14, 50–100k polygons, flat colours (no textures), arms down. A step below the game models in
@@ -32,7 +32,7 @@ rip whenever one turns up.
       of three, compare on the wall, then do the rest. Download **GLB** if offered (else the Collada .zip) into
       `refs/incoming/`; search "IRON MAN MARK <n>" by Fabio D. on 3dwarehouse.sketchup.com.
       - Colours match the Hall of Armor: VIII, IX, X, XI, XIV, XVIII, XIX Tiger, XX, XXI Midas, XXVI Gamma, XXIX,
-        XXX Blue Steel, XXXIV Southpaw, XXXVI Peacemaker, XLI Bones. Suggested pilot: XIX, XXVI, XXXVI.
+        XXX Blue Steel, XXXIV Southpaw, XXXVI Peacemaker, XLI Bones. Pilot XIX, XXVI, XXXVI built 2026-12-13 (`flat` builds, see tools/README.md); the rest await Julian's go-ahead and downloads.
       - Off and would need repainting on the page: XII, XIII, XV (white/gold, not gunmetal), XVI (red, titled
         "stealth"; Nightclub is dark), XXIII (camouflage; Shades is silver), XXIV (Tank should be brown),
         XXVII, XXVIII, XXXI ("Typhon", dark green), XXXII (red/gold; Romeo is black).

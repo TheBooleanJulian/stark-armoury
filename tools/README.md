@@ -43,6 +43,13 @@ python dae2obj.py <in.dae> <out.obj>
 Standard library only. It walks SketchUp's nested components (which Blender's Collada importer leaves
 unplaced), applies their transforms, turns Z-up into Y-up and writes OBJ + MTL. Point `models.json` at the OBJ.
 
+Hand-built SketchUp models (flat colours, dozens of materials, no texture atlas) take `"flat": true` instead of
+`tex`: one primitive per material, coloured from the MTL (a textured material becomes its texture's average colour).
+The build welds vertices by position, drops SketchUp's duplicate back faces (materials are double-sided), reduces,
+then shades with `crease` (degrees, default 40): smooth across gentler angles, sharp panel edges otherwise.
+`glow: { "<material>": "#rrggbb" }` makes a material emissive, e.g. the arc reactor; the build prints every
+material's colour to find it.
+
 ## .blend and .fbx downloads
 
 Convert with Blender first (a portable Blender, kept outside the repo, is enough):

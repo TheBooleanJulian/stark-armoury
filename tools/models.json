@@ -321,5 +321,45 @@
     "dropMtl": [
       "ID18"
     ]
+  },
+  "xix": {
+    "about": "Mark XIX Tiger: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-19",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "glow": {
+      "ID2897": "#d8f4ff",
+      "ID674": "#7fdfff"
+    },
+    "error": 0.004
+  },
+  "xxvi": {
+    "about": "Mark XXVI Gamma: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-26",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "glow": {
+      "ID3158": "#d8f4ff",
+      "ID2844": "#8cff5a"
+    },
+    "error": 0.004
+  },
+  "xxxvi": {
+    "about": "Mark XXXVI Peacemaker: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-36",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "glow": {
+      "ID9": "#d8f4ff",
+      "ID565": "#d8f4ff",
+      "ID796": "#7fdfff"
+    },
+    "error": 0.004
   }
 }
