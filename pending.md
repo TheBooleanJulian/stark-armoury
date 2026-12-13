@@ -25,8 +25,19 @@ rip whenever one turns up.
       save it as a PDF or screenshots into `refs/imgs/` if the code names and types should be checked against it.
       Arc reactor shapes were checked 2026-12-13 against `hall-grid-I-XLVII-complete.png` instead.
 - [ ] **Still without a model**: XLIX Rescue. Rescue searched again 2026-12-13 (Sketchfab, 3D Warehouse, web):
-      - "Rescue MFF" by 20062020year (Sketchfab, CC BY, from Marvel Future Fight): rejected, it is the white-and-gold
-        comic design, not the film's suit. https://sketchfab.com/3d-models/cc3cda941fe74c50a5c07bbd9d521500
+      - "Rescue MFF" by 20062020year (Sketchfab, CC BY, from Marvel Future Fight; original by sidgara,
+        https://www.deviantart.com/sidgara/art/Rescue-MFF01-887792212): the white-and-gold comic design. Downloaded
+        2026-12-13 into `refs/models/mff-rescue/rescue_mff.glb` (9,574 triangles, three textured materials
+        `hero_rescue02_01/02/03`; `_02` also has a glow map). Not on the site.
+      - [ ] **Julian: recolour it yourself** (white plates to blue, keep the gold), if you want it:
+            1. Blender: delete the cube, File → Import → glTF 2.0 → `rescue_mff.glb`. Save the .blend, then
+               File → External Data → Unpack Resources → "Write files to current directory" (PNGs in `textures/`).
+            2. Per PNG in GIMP / Photopea: duplicate the layer; select the white plates (GIMP Select → By Color,
+               threshold ~40; Photopea Select → Color Range; shift-click more shades); Select → Grow 1–2 px; fill
+               a new layer with the colour in **Multiply** mode (or Color / Overlay, or lower opacity); flatten and
+               export as PNG with the same name and size.
+            3. Blender Shading tab: Image → Reload on each texture; touch up in Texture Paint mode, Image → Save.
+            4. File → Export → glTF 2.0, glTF Binary (.glb), defaults, e.g. `rescue_mff_tbj.glb`, into `refs/incoming/`.
       - Lead: a GTA V player mod, "Rescue Armor (Pepper Potts)", https://ro.gta5-mods.com/player/rescue-armor-avengers-endgame-pepper-potts-iron-man
         (GTA formats; origin unknown). Paid: RenderHub "Rescue Low Poly" (IP-restricted licence).
       - Julian found a front photo of the Hot Toys figure (2026-12-13, `refs/imgs/rescue-hottoys-xxmcufan2020xx.png`): used
