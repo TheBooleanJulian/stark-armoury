@@ -4,7 +4,8 @@
 
 Blender's Collada importer cannot place SketchUp's nested components (instance_node), so this walks the
 scene graph itself, applies every node matrix, turns Z-up into Y-up and writes one OBJ group per
-geometry instance, with `usemtl` per material and the texture file named in the MTL. Standard library only.
+geometry instance, with `usemtl` per material and the texture file (or the flat colour, `Kd`) in the MTL.
+Standard library only.
 """
 import os
 import sys
@@ -56,6 +57,14 @@ def texture_of(material_id):
                     sid = np2.find('.//' + q('init_from')).text
     img = byid.get(sid)
     return img.find(q('init_from')).text if img is not None else None
+
+
+def colour_of(material_id):
+    """Diffuse colour (r, g, b) of an untextured material, or None."""
+    mat = byid.get(material_id)
+    effect = ref(mat.find(q('instance_effect')).get('url')) if mat is not None else None
+    col = effect.find('.//' + q('diffuse') + '/' + q('color')) if effect is not None else None
+    return tuple(floats(col)[:3]) if col is not None else None
 
 
 V, T, faces = [], [], []          # faces: (group, material, [(vi, ti), ...])
@@ -124,6 +133,8 @@ with open(mtl, 'w', encoding='utf-8') as fh:
         img = texture_of(name)
         if img:
             fh.write(f'map_Kd {img}\n')
+        elif colour_of(name):
+            fh.write('Kd %.4f %.4f %.4f\n' % colour_of(name))
 with open(out, 'w', encoding='utf-8') as fh:
     fh.write(f'mtllib {os.path.basename(mtl)}\n')
     for v in V:
