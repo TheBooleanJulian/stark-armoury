@@ -24,9 +24,7 @@ rip whenever one turns up.
 - [ ] **Hall of Armor wiki page** (https://ironman.fandom.com/wiki/Hall_of_Armor): fandom blocks automated reads, so
       save it as a PDF or screenshots into `refs/imgs/` if the code names and types should be checked against it.
       Arc reactor shapes were checked 2026-12-13 against `hall-grid-I-XLVII-complete.png` instead.
-- [ ] **Still without a model**: Marks X and XIII (Fabio D.'s are on 3D Warehouse, not yet downloaded:
-      https://3dwarehouse.sketchup.com/model/af2e568fcb6a6031449b5c0fdc42d2a1 and
-      https://3dwarehouse.sketchup.com/model/7762a73d587a6de8bad1c4b3cf3e15e1), XLIX Rescue. Rescue searched again 2026-12-13 (Sketchfab, 3D Warehouse, web):
+- [ ] **Still without a model**: XLIX Rescue. Rescue searched again 2026-12-13 (Sketchfab, 3D Warehouse, web):
       - "Rescue MFF" by 20062020year (Sketchfab, CC BY, from Marvel Future Fight): rejected, it is the white-and-gold
         comic design, not the film's suit. https://sketchfab.com/3d-models/cc3cda941fe74c50a5c07bbd9d521500
       - Lead: a GTA V player mod, "Rescue Armor (Pepper Potts)", https://ro.gta5-mods.com/player/rescue-armor-avengers-endgame-pepper-potts-iron-man
@@ -36,7 +34,7 @@ rip whenever one turns up.
       [CGTrader](https://cgtrader.com/3d-models/character/sci-fi/hulkbuster-marvel-avengers-ironman-mk-44-veronica-hulk-3d))
       are the Hulkbuster itself under the name Veronica, not the satellite. Julian's call: buy one, or have the page build
       a simple Veronica pod in code beside the Hulkbuster.
-- [x] **Fabio D.'s Iron Legion series on 3D Warehouse**: 23 built 2026-12-13 (all but X and XIII), (found 2026-12-13): one hand-built SketchUp model per Mark,
+- [x] **Fabio D.'s Iron Legion series on 3D Warehouse**: all 25 built 2026-12-13 (X and XIII last), (found 2026-12-13): one hand-built SketchUp model per Mark,
       VIII to XLI, 2013–14, 50–100k polygons, flat colours (no textures), arms down. A step below the game models in
       polish (faceted, flat paint), but hand-made. Decide whether that bar is acceptable; if so, start with a pilot
       of three, compare on the wall, then do the rest. Download **GLB** if offered (else the Collada .zip) into
