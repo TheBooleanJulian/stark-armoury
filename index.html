@@ -1319,7 +1319,7 @@ const looks = {
   XXXV:     { core:'rect', p:RED, s:SILVERFACE, scheme:'trim', claws:true, model:'models/xxxv.glb', anchors:HUMAN },
   XXXVI:    { core:'rect', p:'#c8862a', s:'#4a4a4e', build:'heavy', scheme:'trim', z:{ face:'p' }, model:'models/xxxvi.glb', anchors:HUMAN },
   XXXVII:   { p:'#3f6b54', s:'#5c605c', build:'heavy', scheme:'mono', z:{ face:'p' }, model:'models/xxxvii.glb', anchors:HUMAN },
-  XXXVIII:  { core:'bar', p:'#2f5fae', s:'#9aa4b0', build:'bulk', span:2, sc:1.0, model:'models/xxxviii.glb', paint:{ 'Material.003': { c:'#1f3f86', metal:0.8, rough:0.38 } }, anchors:{ eye:[0,2.45,0.3], core:[0,2.0,0.45], palm:[0.95,1.15,0.3], foot:[-0.45,0.1,0.5] } },
+  XXXVIII:  { core:'bar', p:'#2f5fae', s:'#9aa4b0', build:'bulk', span:2, sc:1.0, model:'models/xxxviii.glb', paint:{ 'Material.003': { c:'#1f3f86', metal:0.8, rough:0.38 }, 'Material.005': { c:'#b8bec6', metal:0.9, rough:0.28 }, 'Material.010': { c:'#b8bec6', metal:0.9, rough:0.28 }, 'Material.008': { c:'#b8bec6', metal:0.9, rough:0.28 } }, anchors:{ eye:[0,2.45,0.3], core:[0,2.0,0.45], palm:[0.95,1.15,0.3], foot:[-0.45,0.1,0.5] } },
   XXXIX:    { core:'tri', p:'#e2e6ec', s:'#3a3d44', build:'heavy', sc:1.05, scheme:'mono', z:{ face:GOLDFACE }, model:'models/xxxix.glb', anchors:HUMAN },
   XL:       { core:'rect', p:'#a3adb9', s:'#3c4450', build:'slim', scheme:'mono', z:{ face:'p' }, model:'models/xl.glb', anchors:HUMAN },
   XLI:      { p:'#9a7a3e', s:'#2a2a2c', build:'slim', skel:true, sc:0.97, scheme:'mono', z:{ face:'p' }, model:'models/xli.glb', anchors:HUMAN },
@@ -1491,19 +1491,32 @@ const DPR = Math.min(2, window.devicePixelRatio || 1);
 const suitMesh = s => Forge.suit(s.mark, lookOf(s));
 
 // Real 3D model (js/real3d.js, three.js) for suits that have one: returned once loaded, otherwise the
-// download starts and the procedural render stands in until onReady fires.
+// download starts and onReady fires when it arrives. Until then the bay stays empty: the procedural render
+// (js/forge.js) is only for Marks without a model, or one whose file failed to load.
 const waitingForReal3D = new Set();     // callbacks from before js/real3d.js (a module) had loaded
+const failedModels = new Set();
 function realModel(s, onReady) {
   const L = lookOf(s);
-  if (!L.model) return null;
   if (!window.Real3D) { if (onReady) waitingForReal3D.add(onReady); return null; }
   const m = Real3D.get(L.model, L.paint);
-  if (!m) Real3D.load(L.model, L.anchors, L.paint).then(() => onReady && onReady(), () => {});
+  if (!m) Real3D.load(L.model, L.anchors, L.paint).then(() => onReady && onReady(),
+    () => { failedModels.add(L.model); if (onReady) onReady(); });
   return m;
 }
 const drawModel = (cv, mesh, o) => (mesh.kind === 'real' ? Real3D.draw : Forge.draw)(cv, mesh, o);
-const modelOf = (s, onReady) => realModel(s, onReady) || suitMesh(s);
-function real3dReady() { waitingForReal3D.forEach(f => f()); waitingForReal3D.clear(); }
+const modelOf = (s, onReady) => {
+  const L = lookOf(s);
+  return L.model && !failedModels.has(L.model) ? realModel(s, onReady) : suitMesh(s);
+};
+// every model starts downloading as the page opens, in wall order (Mark I first), a few at a time;
+// bays near the viewport jump the queue because drawing them asks for their model directly
+function preloadModels() {
+  const urls = [...new Map(suits.map(s => lookOf(s)).filter(L => L.model).map(L => [L.model + JSON.stringify(L.paint || null), L])).values()];
+  let i = 0;
+  const next = () => { const L = urls[i++]; if (L) Real3D.load(L.model, L.anchors, L.paint).then(next, next); };
+  for (let k = 0; k < 4; k++) next();
+}
+function real3dReady() { waitingForReal3D.forEach(f => f()); waitingForReal3D.clear(); preloadModels(); }
 if (window.Real3D) real3dReady(); else window.addEventListener('real3d-ready', real3dReady);
 
 // a still render, filled in when it scrolls near the viewport
@@ -1520,6 +1533,7 @@ function renderStill(img) {
   if (img.dataset.done === key) return;
   workCanvas.width = w; workCanvas.height = h;
   const mesh = modelOf(s, () => { delete img.dataset.done; queueStill(img); });
+  if (!mesh) return;                                     // its real model is still downloading
   if (img.dataset.mode === 'bay') {
     // fixed pixels-per-metre for every bay, so the suits stay to scale with each other
     const ch = parseFloat(getComputedStyle(document.getElementById('wall')).gridAutoRows) * DPR;
