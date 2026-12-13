@@ -29,6 +29,8 @@ rip whenever one turns up.
         comic design, not the film's suit. https://sketchfab.com/3d-models/cc3cda941fe74c50a5c07bbd9d521500
       - Lead: a GTA V player mod, "Rescue Armor (Pepper Potts)", https://ro.gta5-mods.com/player/rescue-armor-avengers-endgame-pepper-potts-iron-man
         (GTA formats; origin unknown). Paid: RenderHub "Rescue Low Poly" (IP-restricted licence).
+      - Julian found a front photo of the Hot Toys figure (2026-12-13, `refs/imgs/rescue-hottoys-xxmcufan2020xx.png`): used
+        to repaint the code-built suit; a picture only, so no model from it (image-to-3D would be AI-made).
 - [ ] **Veronica** (the Hulkbuster's satellite and drop pod), searched 2026-12-13: no free model. Sketchfab and 3D Warehouse
       have none; paid listings ([TurboSquid, editorial only](https://www.turbosquid.com/3d-models/hulkbuster-iron-man-mk-44-veronica-922586),
       [CGTrader](https://cgtrader.com/3d-models/character/sci-fi/hulkbuster-marvel-avengers-ironman-mk-44-veronica-hulk-3d))

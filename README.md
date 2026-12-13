@@ -113,6 +113,7 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-13**: Rescue (XLIX), still code-built, repainted after a photo of the film suit: royal blue with champagne-gold faceplate and trim, triangular reactor (was blue and purple)
 - **2026-12-13**: Marks X and XIII get their models too (Fabio D.), completing the Iron Legion; only XLIX Rescue is still code-built
 - **2026-12-13**: The wall opens straight onto the real models (every model starts downloading with the page; the code-built suit now stands in only for Marks without one: X, XIII and XLIX). The game models and Igor are glossier, so every suit shares the same polished-metal look
 - **2026-12-13**: The Iron Legion gets real models: 23 of Marks VIII to XLI are hand-built SketchUp suits by Fabio D. (3D Warehouse), some recoloured to match the film's Hall of Armor, with glowing reactors and eyes. Mark II is now bare metallic silver. Red Snapper's and Striker's arms hang clear of the torso
