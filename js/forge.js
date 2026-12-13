@@ -362,6 +362,10 @@ function suitModel(L) {
   if (L.core === 'tri') {
     cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.002], 0.06, chrome, { nu: 3, flip: true });
     cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], 0.044, glow, { nu: 3, flip: true });
+  } else if (L.core === 'rect' || L.core === 'bar') {     // upright or horizontal rectangle
+    const [w, h] = L.core === 'rect' ? [0.026, 0.05] : [0.06, 0.024];
+    cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.002], w + 0.012, chrome, { rz: h + 0.012, sq: 8 });
+    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], w, glow, { rz: h, sq: 8 });
   } else if (L.core === 'hex') {
     cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.002], 0.05, chrome, { nu: 6 });
     cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], 0.036, glow, { nu: 6 });
