@@ -28,7 +28,7 @@ Stark Armoury is a single-file, zero-dependency web page cataloguing every Iron 
 - **7 AI systems** — J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U, and Butterfingers
 - Search suits by name, function, or mark number
 - Filter by film (Iron Man 1–3, Avengers, Age of Ultron, Civil War, Infinity War, Endgame, Homecoming)
-- **3D-rendered suits**: real 3D models (credited fan models, game assets and hand-built SketchUp suits, see `models/CREDITS.md`) for all but three Marks; those three are real-time WebGL models built in code from primitives, driven by a per-suit look table (plating colours, frame size, reactor shape, helmet, extras like nanotech or claws). Painted-metal shading, light-strip reflections and glowing eyes, reactor and repulsors. These are original renders, not film assets. Browsers without WebGL get the older flat SVG figures
+- **3D-rendered suits**: real 3D models (credited fan models, game assets and hand-built SketchUp suits, see `models/CREDITS.md`) for all but one Mark (XLIX Rescue), which is real-time WebGL models built in code from primitives, driven by a per-suit look table (plating colours, frame size, reactor shape, helmet, extras like nanotech or claws). Painted-metal shading, light-strip reflections and glowing eyes, reactor and repulsors. These are original renders, not film assets. Browsers without WebGL get the older flat SVG figures
 - **Armoury wall** (landing view): one tall wall in an underground shaft (rock face with parallax, riveted steel pilasters, girders, pipe runs, level plates and beacons, blast doors at the top, a grated workshop floor at the bottom). Five alcoves per row, each with side light strips, a downlight and a holographic placard (Mark, name, specialty) above the helmet line. Large suits (Hulkbuster, Igor) take a 2×2 bay and are drawn to scale against the standard suits. A platform console shows level, depth and era
 - **Inspection view**: 3D model you can drag to rotate (it turns slowly on its own), HUD callouts that follow the model, an Armor / Schematic (wireframe) toggle, frame and core specs, and prev/next browsing (arrow keys work too)
 - **AI HUD mock-ups**: J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H. and K.A.R.E.N. each show an original, animated SVG mock-up of their heads-up display
@@ -113,6 +113,7 @@ stark-armoury/
 
 ## Changelog
 
+- **2026-12-13**: Marks X and XIII get their models too (Fabio D.), completing the Iron Legion; only XLIX Rescue is still code-built
 - **2026-12-13**: The wall opens straight onto the real models (every model starts downloading with the page; the code-built suit now stands in only for Marks without one: X, XIII and XLIX). The game models and Igor are glossier, so every suit shares the same polished-metal look
 - **2026-12-13**: The Iron Legion gets real models: 23 of Marks VIII to XLI are hand-built SketchUp suits by Fabio D. (3D Warehouse), some recoloured to match the film's Hall of Armor, with glowing reactors and eyes. Mark II is now bare metallic silver. Red Snapper's and Striker's arms hang clear of the torso
 - **2026-12-13**: Marks XLIII and XLV get their own models (3D Warehouse, The Captain) instead of recoloured Mark 85s; no Mark is a recolour any more

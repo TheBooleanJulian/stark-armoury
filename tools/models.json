@@ -738,5 +738,33 @@
     "ratio": 0.1,
     "error": 0.004,
     "glow": {}
+  },
+  "x": {
+    "about": "Mark X: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-10",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID2635": "#d8f4ff"
+    }
+  },
+  "xiii": {
+    "about": "Mark XIII: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-13",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID38": "#d8f4ff"
+    },
+    "recolor": {
+      "white": "#6a6e74",
+      "black": "#34363b"
+    }
   }
 }
