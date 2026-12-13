@@ -171,7 +171,7 @@
       "base": "maps/red snapper.png"
     },
     "armsDown": {
-      "deg": 55,
+      "deg": 46,
       "x": 0.32,
       "y": 1.62,
       "back": 35
@@ -288,7 +288,7 @@
       "base": "maps/Thumper.png"
     },
     "armsDown": {
-      "deg": 45,
+      "deg": 32,
       "x": 0.22,
       "y": 1.65
     }
