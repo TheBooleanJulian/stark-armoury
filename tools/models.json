@@ -63,10 +63,11 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/42.png"
-    }
+    },
+    "rough": 0.32
   },
   "i": {
     "about": "Iron Man - Mark 1 by Nathang30 (Dolga's Studio), CC BY-NC-SA 4.0, re-textured from a Marvel Duel (NetEase) model, https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386",
@@ -128,10 +129,15 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/heart.png"
-    }
+    },
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
+    ]
   },
   "xxii": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -141,11 +147,12 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/wm2.png"
     },
-    "pattern": "hotrod"
+    "pattern": "hotrod",
+    "rough": 0.32
   },
   "xxxiii": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -155,10 +162,15 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/SC.png"
-    }
+    },
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
+    ]
   },
   "xxxv": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -168,7 +180,7 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/red snapper.png"
     },
@@ -177,7 +189,12 @@
       "x": 0.32,
       "y": 1.62,
       "back": 35
-    }
+    },
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
+    ]
   },
   "xxxvii": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -187,10 +204,11 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/deep sea.png"
-    }
+    },
+    "rough": 0.32
   },
   "xxxix": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -200,10 +218,11 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/orbital.png"
-    }
+    },
+    "rough": 0.32
   },
   "xl": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -213,10 +232,11 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/Shotgun.png"
-    }
+    },
+    "rough": 0.32
   },
   "l": {
     "about": "Iron Man Bleeding Edge, uploaded by Shivam.Yadav, source not stated (probably a game), https://sketchfab.com/3d-models/iron-man-bleeding-edge-46b3422fe06a426aa1b7bc541d9d00c6",
@@ -226,7 +246,7 @@
     "rotY": -1.5707963,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "IronMan_Movie_Diff.png",
       "normal": "IronMan_Movie_Norm.png"
@@ -236,7 +256,12 @@
       "x": 0.2,
       "y": 1.55,
       "zMin": -0.12
-    }
+    },
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
+    ]
   },
   "iii": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -246,10 +271,15 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/mk3.png"
-    }
+    },
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
+    ]
   },
   "iv": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -259,10 +289,15 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/mark 4.png"
-    }
+    },
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
+    ]
   },
   "vi": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -272,10 +307,15 @@
     "rotY": 1.5707963,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/mk6.png"
-    }
+    },
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
+    ]
   },
   "xxv": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -285,7 +325,7 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "maps/Thumper.png"
     },
@@ -293,7 +333,8 @@
       "deg": 32,
       "x": 0.22,
       "y": 1.65
-    }
+    },
+    "rough": 0.32
   },
   "xliii": {
     "about": "Iron Man Mark 43 uploaded to 3D Warehouse by The Captain (2015, \"From Avengers 2\"), probably a game asset; fan use only, https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc; Collada converted with blend2glb.py",
@@ -303,10 +344,15 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "model/Material__2.jpg"
-    }
+    },
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
+    ]
   },
   "xlv": {
     "about": "Iron Man Mark 45 uploaded to 3D Warehouse by The Captain (2015, \"From Avengers 2\"), probably a game asset; fan use only, https://3dwarehouse.sketchup.com/model/u45389ecb-c17f-4484-977c-6de1a085f8e7; Collada converted with blend2glb.py",
@@ -316,12 +362,17 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 0.9,
     "tex": {
       "base": "model/Material__2.jpg"
     },
     "dropMtl": [
       "ID18"
+    ],
+    "rough": 0.32,
+    "baseLevel": [
+      1.2,
+      0
     ]
   },
   "xix": {
