@@ -22,6 +22,27 @@ texture files), then `npm run model -- <name>`.
 For a GLB, the build bakes node transforms, turns the model by `rotY` to face +z, scales it to `height`, and
 prints every material's name. Those names are what the page repaints.
 
+Options for OBJ sources (game rips are often unrigged and dark):
+
+- `drop: [group names]` skips OBJ groups (`g` lines), e.g. an effect plane; `dropMtl: [material names]` skips
+  faces by material, e.g. the duplicate back faces SketchUp exports.
+- `baseLevel: [multiply, add]` brightens the base texture, e.g. `[1.9, 10]` turns the Mark II's grey into bare silver.
+- `armsDown: { deg, x, y, zMin }` lowers T- or A-posed arms without a rig: everything beyond the shoulder at `x`
+  (metres, after scaling) turns down `deg` degrees about the shoulder at height `y`, blended across the shoulder.
+  `zMin` keeps back-mounted parts, such as wings, in place. `back` (degrees) swings arms that also reach forward
+  back to the body's side (Red Snapper).
+- `pattern: "<name>"` paints the base texture by 3D position, so it works whatever the UV layout. Patterns live
+  in `patterns.mjs` (e.g. `hotrod`: red forearms and legs with flames up the shins).
+
+## Collada (.dae) downloads, e.g. 3D Warehouse
+
+```
+python dae2obj.py <in.dae> <out.obj>
+```
+
+Standard library only. It walks SketchUp's nested components (which Blender's Collada importer leaves
+unplaced), applies their transforms, turns Z-up into Y-up and writes OBJ + MTL. Point `models.json` at the OBJ.
+
 ## .blend and .fbx downloads
 
 Convert with Blender first (a portable Blender, kept outside the repo, is enough):
@@ -38,7 +59,7 @@ GLB. `drop: [material names]` removes parts such as a display stand before the m
 In `index.html`, a Mark's `looks` entry points at the base and repaints materials by name:
 
 ```js
-VI: { model: 'models/mk7.glb', paint: { Red: '#9a1c17', Gold: { c: '#c9a23a', metal: 1, rough: 0.3 } } },
+XLIII: { model: 'models/mk85.glb', paint: { Red: '#9a1c17', Gold: { c: '#c9a23a', metal: 1, rough: 0.3 } } },
 ```
 
 A value is a colour or `{ c, metal, rough, glow, flat }`. `flat: true` drops a texture so the colour is exact;

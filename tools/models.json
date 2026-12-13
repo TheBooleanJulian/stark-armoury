@@ -56,7 +56,7 @@
     ]
   },
   "xlii": {
-    "about": "Iron Man Mark 42 by thesilent33 (Joe Nicolas), CC BY 4.0, https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891",
+    "about": "Iron Man Mark 42 uploaded by thesilent33 (Joe Nicolas), CC BY 4.0 on Sketchfab, https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891; the same files as Balmung's 2013 extraction from Iron Man 3: The Official Game (Gameloft)",
     "dir": "../refs/models/iron-man-mark-42/x/Iron_Man_Mark_42",
     "src": "Mark 42.obj",
     "height": 1.95,
@@ -99,6 +99,227 @@
     "texSize": 1024,
     "drop": [
       "enviroment"
+    ]
+  },
+  "ii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Mark 2",
+    "src": "Mark2.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/mk2.png"
+    },
+    "baseLevel": [
+      1.9,
+      10
+    ]
+  },
+  "xvii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Heartbreaker",
+    "src": "Heartbreaker.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/heart.png"
+    }
+  },
+  "xxii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Hot rod",
+    "src": "Hot rod.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/wm2.png"
+    },
+    "pattern": "hotrod"
+  },
+  "xxxiii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Silver Centurion",
+    "src": "Silver Centurion.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/SC.png"
+    }
+  },
+  "xxxv": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Red Snapper",
+    "src": "Red Snapper.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/red snapper.png"
+    },
+    "armsDown": {
+      "deg": 55,
+      "x": 0.32,
+      "y": 1.62,
+      "back": 35
+    }
+  },
+  "xxxvii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Hammerhead",
+    "src": "Hammerhead.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/deep sea.png"
+    }
+  },
+  "xxxix": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Gemini",
+    "src": "Gemini.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/orbital.png"
+    }
+  },
+  "xl": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Shotgun",
+    "src": "Shotgun.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/Shotgun.png"
+    }
+  },
+  "l": {
+    "about": "Iron Man Bleeding Edge, uploaded by Shivam.Yadav, source not stated (probably a game), https://sketchfab.com/3d-models/iron-man-bleeding-edge-46b3422fe06a426aa1b7bc541d9d00c6",
+    "dir": "../refs/models/bleeding-edge",
+    "src": "iron man.obj",
+    "height": 1.95,
+    "rotY": -1.5707963,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "IronMan_Movie_Diff.png",
+      "normal": "IronMan_Movie_Norm.png"
+    },
+    "armsDown": {
+      "deg": 48,
+      "x": 0.2,
+      "y": 1.55,
+      "zMin": -0.12
+    }
+  },
+  "iii": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Mark 3",
+    "src": "Mark 3.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/mk3.png"
+    }
+  },
+  "iv": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Mark 4",
+    "src": "Mark 4.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/mark 4.png"
+    }
+  },
+  "vi": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Mark 6",
+    "src": "Mark 6.obj",
+    "height": 1.95,
+    "rotY": 1.5707963,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/mk6.png"
+    }
+  },
+  "xxv": {
+    "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
+    "dir": "../refs/models/im3-gameloft/Thumper",
+    "src": "Thumper.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "maps/Thumper.png"
+    },
+    "armsDown": {
+      "deg": 45,
+      "x": 0.22,
+      "y": 1.65
+    }
+  },
+  "xliii": {
+    "about": "Iron Man Mark 43 uploaded to 3D Warehouse by The Captain (2015, \"From Avengers 2\"), probably a game asset; fan use only, https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc; Collada converted with blend2glb.py",
+    "dir": "../refs/models/w3d-immark43",
+    "src": "model.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "model/Material__2.jpg"
+    }
+  },
+  "xlv": {
+    "about": "Iron Man Mark 45 uploaded to 3D Warehouse by The Captain (2015, \"From Avengers 2\"), probably a game asset; fan use only, https://3dwarehouse.sketchup.com/model/u45389ecb-c17f-4484-977c-6de1a085f8e7; Collada converted with blend2glb.py",
+    "dir": "../refs/models/w3d-immark46",
+    "src": "model.obj",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "metal": 0.6,
+    "tex": {
+      "base": "model/Material__2.jpg"
+    },
+    "dropMtl": [
+      "ID18"
     ]
   }
 }
