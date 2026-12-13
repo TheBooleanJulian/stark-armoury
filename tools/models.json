@@ -109,14 +109,16 @@
     "rotY": 0,
     "ratio": 1,
     "texSize": 1024,
-    "metal": 0.6,
+    "metal": 1,
     "tex": {
       "base": "maps/mk2.png"
     },
     "baseLevel": [
-      1.9,
-      10
-    ]
+      1.6,
+      6
+    ],
+    "saturation": 0.1,
+    "rough": 0.3
   },
   "xvii": {
     "about": "Iron Man 3: The Official Game (Gameloft, 2013), extracted by Balmung (TheRPF, 2013); game asset, fan use only",
@@ -361,5 +363,329 @@
       "ID796": "#7fdfff"
     },
     "error": 0.004
+  },
+  "viii": {
+    "about": "Mark VIII: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-8",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID5301": "#d8f4ff",
+      "ID5332": "#d8f4ff",
+      "ID6204": "#d8f4ff",
+      "ID3292": "#d8f4ff"
+    }
+  },
+  "ix": {
+    "about": "Mark IX: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-9",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID3190": "#d8f4ff",
+      "ID5205": "#d8f4ff"
+    }
+  },
+  "xi": {
+    "about": "Mark XI: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-11",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID3327": "#d8f4ff",
+      "ID3169": "#d8f4ff"
+    }
+  },
+  "xii": {
+    "about": "Mark XII: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-12",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID3542": "#d8f4ff",
+      "ID5639": "#d8f4ff",
+      "ID6416": "#d8f4ff",
+      "ID4501": "#d8f4ff"
+    },
+    "recolor": {
+      "black": "#3b3e44",
+      "gold": "#9a9ea4"
+    }
+  },
+  "xiv": {
+    "about": "Mark XIV: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-14",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID3037": "#d8f4ff"
+    }
+  },
+  "xv": {
+    "about": "Mark XV: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-15",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID2316": "#d8f4ff",
+      "ID2438": "#d8f4ff",
+      "ID3217": "#d8f4ff",
+      "ID2157": "#d8f4ff"
+    },
+    "recolor": {
+      "white": "#7d8188",
+      "gold": "#5a5d63"
+    }
+  },
+  "xvi": {
+    "about": "Mark XVI: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-16",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID1231": "#d8f4ff",
+      "ID2012": "#d8f4ff",
+      "ID3055": "#d8f4ff"
+    },
+    "recolor": {
+      "red": "#2a2b30",
+      "gold": "#4a4d54"
+    }
+  },
+  "xviii": {
+    "about": "Mark XVIII: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-18",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID4283": "#d8f4ff",
+      "ID3698": "#d8f4ff",
+      "ID3921": "#d8f4ff",
+      "ID3539": "#d8f4ff",
+      "ID8924": "#d8f4ff"
+    },
+    "recolor": {
+      "white": "#8d9197"
+    }
+  },
+  "xx": {
+    "about": "Mark XX: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-20",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID1667": "#d8f4ff",
+      "ID3690": "#d8f4ff"
+    }
+  },
+  "xxi": {
+    "about": "Mark XXI: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-21",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID3088": "#d8f4ff",
+      "ID5007": "#d8f4ff"
+    },
+    "recolor": {
+      "gold": "#c9a85a"
+    }
+  },
+  "xxiii": {
+    "about": "Mark XXIII: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-23",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID5161": "#d8f4ff"
+    },
+    "recolor": {
+      "black": "#55585d",
+      "green": "#b7babe",
+      "blue": "#4a4d52"
+    }
+  },
+  "xxiv": {
+    "about": "Mark XXIV: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-24",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID2659": "#d8f4ff",
+      "ID3146": "#d8f4ff",
+      "ID3369": "#d8f4ff",
+      "ID2992": "#d8f4ff",
+      "ID5600": "#d8f4ff"
+    },
+    "recolor": {
+      "red": "#5e3e2a",
+      "gold": "#9a6a3c",
+      "grey": "#7a5a40",
+      "white": "#a88a6a"
+    }
+  },
+  "xxvii": {
+    "about": "Mark XXVII: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-27",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID3103": "#d8f4ff",
+      "ID4676": "#d8f4ff",
+      "ID5455": "#d8f4ff",
+      "ID4062": "#d8f4ff"
+    },
+    "recolor": {
+      "red": "#c8601a"
+    }
+  },
+  "xxviii": {
+    "about": "Mark XXVIII: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-28",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID6573": "#d8f4ff",
+      "ID7258": "#d8f4ff",
+      "ID8035": "#d8f4ff",
+      "ID492": "#d8f4ff"
+    },
+    "recolor": {
+      "grey": "#3d3f44",
+      "red": "#d0601a"
+    }
+  },
+  "xxix": {
+    "about": "Mark XXIX: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-29",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID5849": "#d8f4ff",
+      "ID6589": "#d8f4ff",
+      "ID7366": "#d8f4ff",
+      "ID4923": "#d8f4ff"
+    },
+    "recolor": {
+      "red": "#4a4440"
+    }
+  },
+  "xxx": {
+    "about": "Mark XXX: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-30",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID184": "#d8f4ff",
+      "ID4736": "#d8f4ff",
+      "ID5515": "#d8f4ff"
+    }
+  },
+  "xxxi": {
+    "about": "Mark XXXI: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-31",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID4824": "#d8f4ff",
+      "ID4915": "#d8f4ff"
+    },
+    "recolor": {
+      "black": "#1f6e68"
+    }
+  },
+  "xxxii": {
+    "about": "Mark XXXII: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-32",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID3167": "#d8f4ff",
+      "ID231": "#d8f4ff",
+      "ID2759": "#d8f4ff",
+      "ID2394": "#d8f4ff",
+      "ID6053": "#d8f4ff"
+    },
+    "recolor": {
+      "red": "#2a2b2f",
+      "gold": "#5b5e64"
+    }
+  },
+  "xxxiv": {
+    "about": "Mark XXXIV: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-34",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {
+      "ID6476": "#d8f4ff",
+      "ID6567": "#d8f4ff"
+    }
+  },
+  "xli": {
+    "about": "Mark XLI: hand-built SketchUp model by Fabio D. (3D Warehouse), converted with dae2obj.py",
+    "dir": "../refs/models/w3d-fabio-41",
+    "src": "model.obj",
+    "flat": true,
+    "height": 1.95,
+    "ratio": 0.1,
+    "error": 0.004,
+    "glow": {}
   }
 }

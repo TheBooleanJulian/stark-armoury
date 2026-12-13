@@ -148,6 +148,24 @@ const creaseNormals = deg => doc => {
   }
 };
 
+// Colour families for `recolor` (SketchUp models): { red: '#2b2d33', white: '#8a8f96', ... }. The family's
+// average (over the model's triangles) becomes the target colour; each part keeps its brightness relative to
+// that average, so shading variations between plates survive.
+function colourClass([r, g, b]) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), s = mx ? (mx - mn) / mx : 0;
+  if (mx < 0.16) return 'black';
+  if (s < 0.2) return mx > 0.72 ? 'white' : 'grey';
+  const h = (mx === r ? ((g - b) / (mx - mn) + 6) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4) * 60;
+  return h < 18 || h >= 330 ? 'red' : h < 38 ? 'orange' : h < 70 ? 'gold' : h < 160 ? 'green' : h < 200 ? 'teal' : h < 260 ? 'blue' : 'purple';
+}
+function recolor(c, map, mean) {
+  const cls = colourClass(c), to = map[cls];
+  if (!to) return c;
+  const t = [1, 3, 5].map(i => parseInt(to.slice(i, i + 2), 16) / 255);
+  const k = Math.min(1.4, Math.max(0.6, Math.max(...c) / mean[cls]));
+  return t.map(v => Math.min(1, v * k));
+}
+
 // ---------- textures ----------
 const tex = f => `${cfg.dir}/${f}`;
 async function webp(file, size, q = 86) {
@@ -157,7 +175,7 @@ async function orm(size) {          // glTF reads occlusion from R, roughness fr
   const ch = async (f, fallback) => f
     ? sharp(tex(f), { limitInputPixels: false }).resize(size, size).extractChannel(0).raw().toBuffer()
     : Buffer.alloc(size * size, fallback);
-  const [ao, ro, me] = await Promise.all([ch(cfg.tex.ao, 255), ch(cfg.tex.roughness, 128), ch(cfg.tex.metal, Math.round((cfg.metal ?? 1) * 255))]);
+  const [ao, ro, me] = await Promise.all([ch(cfg.tex.ao, 255), ch(cfg.tex.roughness, Math.round((cfg.rough ?? 0.5) * 255)), ch(cfg.tex.metal, Math.round((cfg.metal ?? 1) * 255))]);
   const rgb = Buffer.alloc(size * size * 3);
   for (let i = 0; i < size * size; i++) { rgb[i * 3] = ao[i]; rgb[i * 3 + 1] = ro[i]; rgb[i * 3 + 2] = me[i]; }
   return sharp(rgb, { raw: { width: size, height: size, channels: 3 } }).webp({ quality: 90 }).toBuffer();
@@ -202,10 +220,19 @@ if (cfg.flat) {
     byMat.get(m.tmat[t]).push(m.idx[t * 3], m.idx[t * 3 + 1], m.idx[t * 3 + 2]);
   }
   const mesh = doc.createMesh(name), lin = v => Math.pow(v, 2.2);   // MTL colours are sRGB, glTF factors linear
+  const SRC = new Map(), sum = {}, cnt = {};
   for (const [mn, ids] of byMat) {
     const info = lib[mn] || {};
     let c = info.kd || [0.7, 0.7, 0.7];
     if (info.map) c = (await sharp(tex(info.map)).stats()).channels.slice(0, 3).map(ch => ch.mean / 255);
+    SRC.set(mn, c);
+    const cls = colourClass(c);
+    sum[cls] = (sum[cls] || 0) + Math.max(...c) * ids.length; cnt[cls] = (cnt[cls] || 0) + ids.length;
+  }
+  const mean = Object.fromEntries(Object.keys(sum).map(k => [k, sum[k] / cnt[k]]));
+  for (const [mn, ids] of byMat) {
+    const src = SRC.get(mn);
+    const c = cfg.recolor ? recolor(src, cfg.recolor, mean) : src;
     const remap = new Map(), P = [], I = [];   // compact: each primitive gets only its own vertices
     for (const v of ids) {
       let n = remap.get(v);
@@ -219,14 +246,19 @@ if (cfg.flat) {
     mesh.addPrimitive(doc.createPrimitive().setMaterial(mat)
       .setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setIndices(acc('SCALAR', new Uint32Array(I))));
     mat.setDoubleSided(true);
-    console.log(`material "${mn}" #${c.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('')} ${ids.length / 3} tris`);
+    const lo = [9, 9, 9], hi = [-9, -9, -9];
+    for (const v of ids) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], m.pos[v * 3 + k]); hi[k] = Math.max(hi[k], m.pos[v * 3 + k]); }
+    const hex = a => '#' + a.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+    console.log(`material "${mn}" ${hex(src)} ${colourClass(src).padEnd(6)}${c !== src ? ' -> ' + hex(c) : ''} ${ids.length / 3} tris, ` +
+      `centre ${lo.map((v, k) => ((v + hi[k]) / 2).toFixed(2))} size ${lo.map((v, k) => (hi[k] - v).toFixed(2))}`);
   }
   doc.createScene().addChild(doc.createNode(name).setMesh(mesh));
 } else if (cfg.src.endsWith('.obj')) {
   // textures first: the 8K source images need the memory before the mesh is loaded
   const S = cfg.texSize || 2048, T = {};
-  if (cfg.tex.base) T.base = cfg.baseLevel   // [multiply, add], e.g. to lift a too-dark game texture
-    ? await sharp(tex(cfg.tex.base)).resize(S, S).linear(...cfg.baseLevel).webp({ quality: 86 }).toBuffer()
+  if (cfg.tex.base) T.base = cfg.baseLevel || cfg.saturation !== undefined
+    // baseLevel [multiply, add] lifts a too-dark game texture; saturation (0 = grey) takes out a colour cast
+    ? await sharp(tex(cfg.tex.base)).resize(S, S).linear(...(cfg.baseLevel || [1, 0])).modulate({ saturation: cfg.saturation ?? 1 }).webp({ quality: 86 }).toBuffer()
     : await webp(cfg.tex.base, S);
   if (cfg.tex.normal) T.normal = await webp(cfg.tex.normal, S, 92);
   T.orm = await orm(S);
