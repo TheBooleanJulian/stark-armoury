@@ -24,13 +24,23 @@ rip whenever one turns up.
 - [ ] **Hall of Armor wiki page** (https://ironman.fandom.com/wiki/Hall_of_Armor): fandom blocks automated reads, so
       save it as a PDF or screenshots into `refs/imgs/` if the code names and types should be checked against it.
       Arc reactor shapes were checked 2026-12-13 against `hall-grid-I-XLVII-complete.png` instead.
-- [ ] **Still without a model**: XLIX Rescue. Rescue searched again 2026-12-13 (Sketchfab, 3D Warehouse, web):
-      - "Rescue MFF" by 20062020year (Sketchfab, CC BY, from Marvel Future Fight): rejected, it is the white-and-gold
-        comic design, not the film's suit. https://sketchfab.com/3d-models/cc3cda941fe74c50a5c07bbd9d521500
-      - Lead: a GTA V player mod, "Rescue Armor (Pepper Potts)", https://ro.gta5-mods.com/player/rescue-armor-avengers-endgame-pepper-potts-iron-man
-        (GTA formats; origin unknown). Paid: RenderHub "Rescue Low Poly" (IP-restricted licence).
-      - Julian found a front photo of the Hot Toys figure (2026-12-13, `refs/imgs/rescue-hottoys-xxmcufan2020xx.png`): used
-        to repaint the code-built suit; a picture only, so no model from it (image-to-3D would be AI-made).
+- [x] **Mark XLIX Rescue**: built 2026-12-21 (`models/xlix.glb`, 5,208 triangles, 1.4 MB) from the *Marvel Future Fight*
+      Endgame Rescue armour, extracted and shared by SkyfallX18 on DeviantArt (2025):
+      https://www.deviantart.com/skyfallx18/art/Rescue-%28Avengers-Endgame%29-1231579741
+      (free MediaFire FBX with 2K textures; game asset, fan use only; Marvel Future Fight is Netmarble). Source in
+      `refs/models/mff-rescue-endgame/`; converted with a one-off Blender script (`mff2glb.py`) that wires the
+      `_1/2/3` base, normal and ORM maps plus `_emissive.png` glow masks cut from the cyan lights (the pack's `_S`
+      maps are just darkened albedo), then `npm run model -- xlix` (GLB `baseLevel` brightens the dark base maps).
+      - Other leads checked 2026-12-21, not used: "pepper potts" by Casttelan2 (Sketchfab, CC BY 4.0, 165k faces,
+        face exposed, helmet in hand; probably a MFF rip; download needs a Sketchfab login); "Iron Man Mark XLIX (49)
+        Rescue" by ShaggyDawg (Printables, free STL/3MF 150 mm figure, made from pics); "Pepper Potts Rescue Armour"
+        by Jace1969 (Thingiverse, CC BY-NC-SA, 2017 pepakura OBJ, pre-Endgame fan papercraft); "Rescue (Invisible
+        Iron Man)" and "Rescue s02 Invincible Iron Man MFF" (other MFF skins); nsh3t's GTA V player mod (same MFF
+        Endgame model in GTA formats). Paid, no reuse licence: Do3D, RenderHub, CGTrader, Etsy, specialstl, stlgratis,
+        BuyFullBodyArmors. Helmets only: Pinshape, Thingiverse (HappyMoon), MakerWorld, Budwin.
+      - Earlier finds kept for reference: "Rescue MFF" by 20062020year (Sketchfab, CC BY, white-and-gold comic
+        design; downloaded 2026-12-13 into `refs/models/mff-rescue/rescue_mff.glb`, not on the site); Julian's Hot Toys
+        photo `refs/imgs/rescue-hottoys-xxmcufan2020xx.png` (colour reference only).
 - [ ] **Veronica** (the Hulkbuster's satellite and drop pod), searched 2026-12-13: no free model. Sketchfab and 3D Warehouse
       have none; paid listings ([TurboSquid, editorial only](https://www.turbosquid.com/3d-models/hulkbuster-iron-man-mk-44-veronica-922586),
       [CGTrader](https://cgtrader.com/3d-models/character/sci-fi/hulkbuster-marvel-avengers-ironman-mk-44-veronica-hulk-3d))

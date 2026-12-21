@@ -1107,6 +1107,7 @@ footer {
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-v-rig-low-poly-ea6f480ebb0f42d58b34ea1913c457e0" target="_blank" rel="noopener">Iron Man Mark V</a> by wonderstark, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark V.</li>
     <li>Game assets from <i>Iron Man 3: The Official Game</i> (Gameloft, 2013), extracted and <a href="https://www.therpf.com/forums/threads/iron-man-3-armors-3d-models-release-for-reference-or-foundation.183705/" target="_blank" rel="noopener">shared on TheRPF</a> by Balmung; fan use only: Marks II, III, IV, VI, XVII, XXII, XXV, XXXIII, XXXV, XXXVII, XXXIX and XL. The Mark XLII is the same game’s model, as <a href="https://sketchfab.com/3d-models/iron-man-mark-42-f09740d979074ada96753d797140d891" target="_blank" rel="noopener">uploaded to Sketchfab</a> by Joe Nicolas (thesilent33).</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-bleeding-edge-46b3422fe06a426aa1b7bc541d9d00c6" target="_blank" rel="noopener">Iron Man Bleeding Edge</a> uploaded by Shivam.Yadav; a game asset, source not stated; fan use only: Mark L, arms lowered for this site.</li>
+    <li>Rescue armour from <i>Marvel Future Fight</i> (Netmarble, 2019), extracted and shared by <a href="https://www.deviantart.com/skyfallx18/art/Rescue-%28Avengers-Endgame%29-1231579741" target="_blank" rel="noopener">SkyfallX18</a> on DeviantArt; game asset, fan use only: Mark XLIX.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68" target="_blank" rel="noopener">MK-38 Armour: IGOR</a> by JorelPaul, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: Mark XXXVIII.</li>
     <li><a href="https://sketchfab.com/3d-models/iron-man-mark-1-57b18282c1a84c5899fcc7f67762a386" target="_blank" rel="noopener">Iron Man - Mark 1</a> by Nathang30 (Dolga’s Studio, @dolgasstudio), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, fan art only: Mark I. Per its author, re-textured from a Marvel Duel model, property of NetEase Games Global. The reduced copy here is shared under the same licence, non-commercially.</li>
   </ul>
@@ -1340,7 +1341,7 @@ const looks = {
               'Material.005': { c:'#2a2c30', metal:0.8, rough:0.45 }, 'Material': '#2a2c30',
               'emmision': { c:'#d8f6ff', glow:'#a8ecff' }, 'Red': '#9a1419' } },
   L:        { core:'hex', nano:true, model:'models/l.glb', anchors:HUMAN },
-  XLIX:     { core:'tri', p:'#1c2f8c', s:'#c9b27c', build:'slim', scheme:'trim', sc:0.93 },
+  XLIX:     { core:'tri', p:'#1c2f8c', s:'#c9b27c', build:'slim', scheme:'trim', sc:0.93, model:'models/xlix.glb', anchors:HUMAN },
   LXXXV:    { p:'#a61c1c', nano:true, model:MK85, paint:mk85Paint('#a8191b', '#c79a3c', '#2f3136'), anchors:HUMAN },
 };
 
@@ -1840,6 +1841,7 @@ const BY = (u, who, lic) => `3D model: <a href="${u}" target="_blank" rel="noope
 const CCBY = 'CC BY 4.0';
 const FABIO = 'hand-built in SketchUp, 3D Warehouse terms of use';
 const IM3 = 'game asset from Iron Man 3: The Official Game (Gameloft, 2013); fan use only';
+const MFF = 'game asset from Marvel Future Fight (Netmarble, 2019); fan use only';
 const MODEL_CREDIT = {
   'models/mk7.glb':     BY('https://sketchfab.com/3d-models/iron-man-mark-7-0217589c832a4384b2531c0eb69f7ba5', 'Iron Man Mark 7 by Gource', CCBY),
   'models/xliii.glb':   BY('https://3dwarehouse.sketchup.com/model/u060eb09f-836b-454c-8447-c22d44a53bbc', 'Iron Man Mark 43 uploaded by The Captain', 'probably a game asset; fan use only'),
@@ -1876,6 +1878,7 @@ const MODEL_CREDIT = {
   ...Object.fromEntries(['ii', 'iii', 'iv', 'vi', 'xvii', 'xxii', 'xxv', 'xxxiii', 'xxxv', 'xxxvii', 'xxxix', 'xl'].map(n => [`models/${n}.glb`,
     BY('https://www.therpf.com/forums/threads/iron-man-3-armors-3d-models-release-for-reference-or-foundation.183705/', 'extracted by Balmung', IM3)])),
   'models/l.glb':       BY('https://sketchfab.com/3d-models/iron-man-bleeding-edge-46b3422fe06a426aa1b7bc541d9d00c6', 'Iron Man Bleeding Edge uploaded by Shivam.Yadav', 'game asset, source not stated; fan use only'),
+  'models/xlix.glb':    BY('https://www.deviantart.com/skyfallx18/art/Rescue-%28Avengers-Endgame%29-1231579741', 'Rescue (Avengers Endgame) by SkyfallX18', MFF),
   'models/xxxviii.glb': BY('https://sketchfab.com/3d-models/iron-mans-mk-38-armour-igor-blender-283-ea7d93f269aa42f090d0f3fb42d98b68', 'MK-38 Armour: IGOR by JorelPaul', CCBY),
   'models/xlvi.glb':   BY('https://sketchfab.com/3d-models/iron-man-mark-46-99b32a84c0d04a88b3d1c0ca8eecd354', 'Iron Man Mark 46 by Keycon, shared by Gource', CCBY),
   'models/xlvii.glb':  BY('https://sketchfab.com/3d-models/iron-man-mark-47-c6c675b3b6ed47f188408815f284c0e2', 'Iron Man Mark 47 by Gource (same rig and parts as Keycon’s Mark 46)', CCBY),

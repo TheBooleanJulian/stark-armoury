@@ -322,11 +322,15 @@ if (cfg.flat) {
     sc * (-c * cx - s * cz), -sc * min[1], sc * (s * cx - c * cz), 1];
   for (const mesh of doc.getRoot().listMeshes()) transformMesh(mesh, M);
   await doc.transform(join({ keepNamed: false }));        // one draw per material instead of one per part
+  const baseTex = new Set(doc.getRoot().listMaterials().map(m => m.getBaseColorTexture()).filter(Boolean));
   for (const t of doc.getRoot().listTextures()) {          // textures: WebP, capped at texSize
     const img = t.getImage();
     if (!img) continue;
     const S = cfg.texSize || 2048;
-    t.setImage(await sharp(Buffer.from(img)).resize(S, S, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 88 }).toBuffer()).setMimeType('image/webp');
+    let pipe = sharp(Buffer.from(img)).resize(S, S, { fit: 'inside', withoutEnlargement: true });
+    if (baseTex.has(t) && (cfg.baseLevel || cfg.saturation !== undefined))
+      pipe = pipe.linear(...(cfg.baseLevel || [1, 0])).modulate({ saturation: cfg.saturation ?? 1 });
+    t.setImage(await pipe.webp({ quality: 88 }).toBuffer()).setMimeType('image/webp');
   }
   if (doc.getRoot().listTextures().length) doc.createExtension(EXTTextureWebP).setRequired(true);
   for (const m of doc.getRoot().listMaterials()) console.log(`material "${m.getName()}" base ${m.getBaseColorFactor().map(v => v.toFixed(2))} metal ${m.getMetallicFactor()} rough ${m.getRoughnessFactor()}${m.getBaseColorTexture() ? ' +texture' : ''}`);
