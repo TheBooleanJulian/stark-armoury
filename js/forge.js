@@ -366,9 +366,12 @@ function suitModel(L) {
     const [w, h] = L.core === 'rect' ? [0.026, 0.05] : [0.06, 0.024];
     cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.002], w + 0.012, chrome, { rz: h + 0.012, sq: 8 });
     cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], w, glow, { rz: h, sq: 8 });
-  } else if (L.core === 'hex') {
+  } else if (L.core === 'hex' || L.core === 'heart') {
     cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.002], 0.05, chrome, { nu: 6 });
     cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], 0.036, glow, { nu: 6 });
+  } else if (L.core === 'pent') {
+    cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.002], 0.052, chrome, { nu: 5, flip: true });
+    cyl(m, [0, cy, cz - 0.01], [0, cy, cz + 0.006], 0.038, glow, { nu: 5, flip: true });
   } else {
     const r = L.core === 'big' ? 0.07 : 0.04;
     cyl(m, [0, cy, cz - 0.03], [0, cy, cz + 0.003], r + 0.014, chrome, { nu: 32 });
