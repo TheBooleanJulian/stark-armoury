@@ -27,6 +27,7 @@ Options for OBJ sources (game rips are often unrigged and dark):
 - `drop: [group names]` skips OBJ groups (`g` lines), e.g. an effect plane; `dropMtl: [material names]` skips
   faces by material, e.g. the duplicate back faces SketchUp exports.
 - `baseLevel: [multiply, add]` brightens the base texture, e.g. `[1.9, 10]` turns the Mark II's grey into bare silver.
+  It also works on GLB sources (applied to every material's base-colour texture), e.g. the MFF Rescue's `[1.45, 10]`.
 - `armsDown: { deg, x, y, zMin }` lowers T- or A-posed arms without a rig: everything beyond the shoulder at `x`
   (metres, after scaling) turns down `deg` degrees about the shoulder at height `y`, blended across the shoulder.
   `zMin` keeps back-mounted parts, such as wings, in place. `back` (degrees) swings arms that also reach forward
