@@ -766,5 +766,18 @@
       "white": "#6a6e74",
       "black": "#34363b"
     }
+  },
+  "xlix": {
+    "about": "Marvel Future Fight (Netmarble, 2019) Endgame Rescue armour, extracted by SkyfallX18, https://www.deviantart.com/skyfallx18/art/Rescue-%28Avengers-Endgame%29-1231579741; game asset, fan use only",
+    "dir": "../refs/models/mff-rescue-endgame",
+    "src": "hero_rescue01_pbr.glb",
+    "height": 1.95,
+    "rotY": 0,
+    "ratio": 1,
+    "texSize": 1024,
+    "baseLevel": [
+      1.45,
+      10
+    ]
   }
 }
