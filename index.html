@@ -358,7 +358,12 @@ main {
   font-size: 10px; color: var(--text-dim);
   margin-bottom: 3px; letter-spacing: 0.05em;
 }
-.suit-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 7px; line-height: 1.3; }
+.suit-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; line-height: 1.3; }
+.suit-role {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--gold-light); line-height: 1.35; margin-bottom: 6px;
+}
 .suit-fn { font-size: 11px; color: var(--text-muted); line-height: 1.55; }
 
 /* Film badges */
@@ -611,7 +616,12 @@ main {
 .modal-name {
   font-family: 'Orbitron', monospace;
   font-size: 17px; font-weight: 700;
-  color: var(--text); margin-bottom: 5px;
+  color: var(--text); margin-bottom: 3px;
+}
+.modal-role {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gold-light); line-height: 1.4; margin-bottom: 6px;
 }
 .modal-meta {
   font-family: 'Share Tech Mono', monospace;
@@ -1057,6 +1067,7 @@ footer {
     </div>
     <div class="modal-body">
       <div class="modal-name" id="modal-name"></div>
+      <div class="modal-role" id="modal-role"></div>
       <div class="modal-meta" id="modal-meta"></div>
       <div style="margin-bottom:14px;" id="modal-badge-wrap"></div>
       <blockquote class="modal-quote" id="modal-quote" hidden></blockquote>
@@ -1093,7 +1104,7 @@ footer {
   <h3>CHARACTERS &amp; NAMES</h3>
   <p>Iron Man, Tony Stark, the Mark armours, J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., DUM-E, U and Butterfingers are trademarks of Marvel. This is an unofficial fan site, not affiliated with or endorsed by Marvel Studios or The Walt Disney Company.</p>
   <h3>ARTWORK</h3>
-  <p>Film quotes are short excerpts from the Iron Man and Avengers films (Marvel Studios), as transcribed on <a href="https://en.wikiquote.org" target="_blank" rel="noopener">Wikiquote</a>.</p>
+  <p>Film quotes are short excerpts from the Iron Man and Avengers films (Marvel Studios), as transcribed on <a href="https://en.wikiquote.org" target="_blank" rel="noopener">Wikiquote</a> and film transcripts.</p>
   <p>360° scenes behind the AI HUDs: “Qwantani Dusk 2”, “Roofless Ruins”, “Cobblestone Parish Road” and “Modern Buildings Night” from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). The HUDs drawn over them are original, modelled on the look of the films.</p>
   <p>Most suit, robot and HUD visuals are original procedural renders made for this site. They are not film stills or studio assets.</p>
   <p>3D models, all reduced and re-encoded for the web; rendered with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT):</p>
@@ -1135,58 +1146,57 @@ footer {
 // ================================================================
 
 const suits = [
-  { mark:"I",       name:"Mark I",                  era:"im1", badge:"badge-im1", movie:"Iron Man",                       year:2008, special:"",                 fn:"Escape weapon — built from scraps in a cave in Afghanistan to break out of captivity. No aerodynamics; basic flamethrowers and foot rockets. The suit that started everything." },
-  { mark:"II",      name:"Mark II",                 era:"im2", badge:"badge-im2", movie:"Iron Man",                       year:2008, special:"",                 fn:"Flight prototype — Tony's first proper flight test suit, focused purely on proving the repulsor-powered flight concept. Nearly killed him with ice icing at high altitude." },
-  { mark:"III",     name:"Mark III",                era:"im1", badge:"badge-im1", movie:"Iron Man",                       year:2008, special:"",                 fn:"First combat-ready suit — full weapons suite including repulsor blasts, missiles, and flares. The iconic red-and-gold design that defined Iron Man to the world." },
-  { mark:"IV",      name:"Mark IV",                 era:"im2", badge:"badge-im2", movie:"Iron Man 2",                     year:2010, special:"",                 fn:"Refined combat suit — upgraded version of Mark III with improved durability, aesthetics, and weapons system responsiveness." },
-  { mark:"V",       name:"Mark V",                  era:"im2", badge:"badge-im2", movie:"Iron Man 2",                     year:2010, special:"special-suitcase", fn:"Portable suitcase suit — folds into a briefcase for rapid emergency deployment. Lighter construction with fewer weapons, built for on-the-go crisis response." },
-  { mark:"VI",      name:"Mark VI",                 era:"im2", badge:"badge-im2", movie:"Iron Man 2",                     year:2010, special:"",                 fn:"Upgraded core suit — powered by a new arc reactor with a triangular chest piece. Stronger repulsors capable of cutting through Whiplash's electric whips." },
-  { mark:"VII",     name:"Mark VII",                era:"av",  badge:"badge-av",  movie:"The Avengers",                   year:2012, special:"",                 fn:"Rapid deployment suit — launched via bracelet triggers; designed to auto-suit Tony mid-air during the Battle of New York." },
-  { mark:"VIII",    name:"Mark VIII",               era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Iron Legion — improved speed and responsiveness over Mark VII. Part of Tony's obsessive Extremis-era build phase." },
-  { mark:"IX",      name:"Mark IX",                 era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Iron Legion — enhanced structural integrity upgrades. Deployed remotely during the Malibu mansion attack." },
-  { mark:"X",       name:"Mark X",                  era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Iron Legion — streamlined build for improved agility and air maneuverability." },
-  { mark:"XI",      name:"Mark XI",                 era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Iron Legion — early experiments in extended remote piloting and autonomous battlefield response." },
-  { mark:"XII",     name:"Mark XII",                era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Iron Legion — advanced repulsor calibration for improved energy efficiency and targeting precision." },
-  { mark:"XIII",    name:"Mark XIII",               era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Iron Legion — deployed during the Extremis battle at the Roxxon tanker off Miami." },
-  { mark:"XIV",     name:"Mark XIV",                era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Iron Legion — heavier armor plating variant for increased damage resistance against high-yield attacks." },
-  { mark:"XV",      name:"Mark XV — Sneaky",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Stealth suit — low-profile dark design for covert reconnaissance. Minimised radar cross-section." },
-  { mark:"XVI",     name:"Mark XVI — Nightclub",    era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Covert entry suit — sleek design optimised for infiltrating secured high-value facilities without detection." },
-  { mark:"XVII",    name:"Mark XVII — Heartbreaker",era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"special-heartbreaker", fn:"Heavy artillery suit — features an oversized chest repulsor for maximum concentrated firepower, at the cost of speed and agility." },
-  { mark:"XVIII",   name:"Mark XVIII — Casanova",   era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Magnetic suit — uses magnetic field manipulation to attract, deflect, and redirect metallic threats and shrapnel in combat." },
-  { mark:"XIX",     name:"Mark XIX — Tiger",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"High-speed pursuit suit — optimised propulsion system for intercepting fast-moving aerial and ground targets." },
-  { mark:"XX",      name:"Mark XX — Python",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Constriction suit — limb design enabling the suit to wrap around and physically restrain targets with mechanical crushing force." },
-  { mark:"XXI",     name:"Mark XXI — Midas",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"High-altitude suit — gold finish with systems optimised for extreme stratospheric altitude and pressure." },
-  { mark:"XXII",    name:"Mark XXII — Hot Rod",     era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Speed suit — propulsion-focused design for rapid aerial pursuit and long-distance interception." },
-  { mark:"XXIII",   name:"Mark XXIII — Shades",     era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Covert ops suit — dark-tinted visor and light-absorbing surface plating for stealth reconnaissance missions." },
-  { mark:"XXIV",    name:"Mark XXIV — Tank",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Heavy armor suit — maximally bulked-up plating sacrificing speed for near-impenetrable physical protection." },
-  { mark:"XXV",     name:"Mark XXV — Striker",      era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Heavy construction suit — designed for industrial-strength tasks including heavy lifting, demolition, and structural support." },
-  { mark:"XXVI",    name:"Mark XXVI — Gamma",       era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Radiation-resistant suit — shielded plating and sealed life support for operating safely in high-radiation environments." },
-  { mark:"XXVII",   name:"Mark XXVII — Disco",      era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Multi-sensor suit — expanded array of environmental and electromagnetic sensors for intelligence gathering." },
-  { mark:"XXVIII",  name:"Mark XXVIII — Jack",      era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Heavy weapons suit — reinforced chassis with an expanded missile and ordnance payload capacity for hard targets." },
-  { mark:"XXIX",    name:"Mark XXIX — Fiddler",     era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Sonic suit — emits targeted sonic blasts and vibration pulses to disorient and incapacitate enemies." },
-  { mark:"XXX",     name:"Mark XXX — Blue Steel",   era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Deep-sea suit — pressure-resistant design for underwater operations, with sealed life support and sonar systems." },
-  { mark:"XXXI",    name:"Mark XXXI — Piston",      era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Hydraulic power suit — pneumatic limb actuators for delivering extreme crushing force in close-quarters combat." },
-  { mark:"XXXII",   name:"Mark XXXII — Romeo",      era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Rapid response suit — optimised for the fastest possible deployment speed in emergency crisis situations." },
-  { mark:"XXXIII",  name:"Mark XXXIII — Silver Centurion", era:"im3", badge:"badge-im3", movie:"Iron Man 3",              year:2013, special:"",                 fn:"Energy redirection suit — channels and redirects incoming energy blasts back at attackers. Visual homage to the classic Silver Centurion comics design." },
-  { mark:"XXXIV",   name:"Mark XXXIV — Southpaw",   era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Left-dominant suit — weapon mounts reconfigured for left-side dominant combat angles and attack vectors." },
-  { mark:"XXXV",    name:"Mark XXXV — Red Snapper",  era:"im3", badge:"badge-im3", movie:"Iron Man 3",                    year:2013, special:"",                 fn:"Rescue and recovery suit — extending claw arms for reaching into collapsed structures and extracting survivors." },
-  { mark:"XXXVI",   name:"Mark XXXVI — Peacemaker", era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Heavy ordnance suit — large-frame armor carrying military-grade weapons payload for engaging armored threats." },
-  { mark:"XXXVII",  name:"Mark XXXVII — Hammerhead", era:"im3", badge:"badge-im3", movie:"Iron Man 3",                    year:2013, special:"",                 fn:"Underwater battering ram — reinforced prow design specifically for penetrating submarine hulls and underwater barriers." },
-  { mark:"XXXVIII", name:"Mark XXXVIII — Igor",     era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Heavy lifting suit — massive load-bearing frame for structural support tasks during building collapses and large-scale disasters." },
-  { mark:"XXXIX",   name:"Mark XXXIX — Gemini",     era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"special-space",    fn:"Space suit — designed for orbital and sub-orbital flight with full pressure sealing, radiation hardening, and zero-gravity manoeuvring capability." },
-  { mark:"XL",      name:"Mark XL — Shotgun",       era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Hypersonic speed suit — the fastest suit in the Iron Legion, built purely for extreme acceleration and long-distance interception at near-hypersonic velocities." },
-  { mark:"XLI",     name:"Mark XLI — Bones",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Lightweight exoskeleton — minimal armour plating over a skeletal frame. Maximum agility and maneuverability at the cost of protection." },
-  { mark:"XLII",    name:"Mark XLII",               era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Telepathic control suit — the first Iron Man armor controllable via a subdermal implant connected to Tony's nervous system. Assembles piece by piece onto any target remotely." },
-  { mark:"XLIII",   name:"Mark XLIII",              era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"Refined combat suit — improved post-IM3 design used during the Hydra NEXUS raid and early Ultron conflict. Upgraded repulsor output over Mark XLII." },
-  { mark:"XLIV",    name:"Mark XLIV — Hulkbuster",  era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"special-hulkbuster", fn:"Hulk containment armor — a massive modular shell worn over Mark XLIII. Extreme structural durability and physical strength engineered specifically to match and restrain the Hulk." },
-  { mark:"XLV",     name:"Mark XLV",               era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"Sokovia battle suit — stronger repulsors, improved flight systems, and significant structural upgrades over Mark XLIII. Used during the Ultron siege." },
-  { mark:"XLVI",    name:"Mark XLVI",              era:"cw",  badge:"badge-cw",  movie:"Captain America: Civil War",     year:2016, special:"",                 fn:"Tony's suit for the Accords conflict — worn at the Leipzig airport battle and in the fight against Rogers and Barnes in Siberia. A conventional plated armour, not nanotech (that arrived with Mark L); its helmet folds away fully into the suit." },
-  { mark:"XLVII",   name:"Mark XLVII",             era:"sm",  badge:"badge-sm",  movie:"Spider-Man: Homecoming",         year:2017, special:"",                 fn:"Tony's suit in Spider-Man: Homecoming, often flown remotely: it pulls Peter out of the lake after the Vulture drops him, with Tony far away. Red over a silver body." },
-  { mark:"L",       name:"Mark L — Bleeding Edge",  era:"iw",  badge:"badge-iw",  movie:"Avengers: Infinity War",         year:2018, special:"special-nano",     fn:"Nanotech suit — stored entirely within a compact arc reactor chest piece. Assembles from nanobots on demand and can form any weapon, shield, or tool in real time during combat." },
-  { mark:"XLIX",    name:"Mark XLIX — Rescue",      era:"eg",  badge:"badge-eg",  movie:"Avengers: Endgame",              year:2019, special:"",                 fn:"Built for Pepper Potts — a full-capability rescue and support suit. Debuted during the final battle against Thanos's army." },
-  { mark:"LXXXV",   name:"Mark LXXXV",              era:"eg",  badge:"badge-eg",  movie:"Avengers: Endgame",              year:2019, special:"special-nano",     fn:"Tony's final and most advanced suit — upgraded nanotech architecture capable of housing all six Infinity Stones simultaneously. Used to perform the Stark Snap that reversed the Blip, at the cost of Tony's life." },
+  { mark:"I",       name:"Mark I",                  role:"Escape armor",                    era:"im1", badge:"badge-im1", movie:"Iron Man",                       year:2008, special:"",                 fn:"Built from scraps in a cave in Afghanistan to break out of captivity. No aerodynamics; basic flamethrowers and foot rockets. The suit that started everything." },
+  { mark:"II",      name:"Mark II",                 role:"Flight prototype",                era:"im2", badge:"badge-im2", movie:"Iron Man",                       year:2008, special:"",                 fn:"Tony's first proper flight-test suit, focused purely on proving the repulsor-powered flight concept. Nearly killed him with ice icing at high altitude." },
+  { mark:"III",     name:"Mark III",                role:"First combat-ready suit",         era:"im1", badge:"badge-im1", movie:"Iron Man",                       year:2008, special:"",                 fn:"Gold-titanium alloy fixes the icing problem, with wrist missiles, hip flares and shoulder guns. The iconic red-and-gold design that defined Iron Man to the world." },
+  { mark:"IV",      name:"Mark IV",                 role:"Refined combat suit",             era:"im2", badge:"badge-im2", movie:"Iron Man 2",                     year:2010, special:"",                 fn:"Upgraded Mark III with improved durability, aesthetics and weapons responsiveness. The public-facing Iron Man suit before the Mark V." },
+  { mark:"V",       name:"Mark V",                  role:"Portable suitcase suit",          era:"im2", badge:"badge-im2", movie:"Iron Man 2",                     year:2010, special:"special-suitcase", fn:"Folds into a briefcase for rapid emergency deployment. Lighter construction with fewer weapons, built for on-the-go crisis response." },
+  { mark:"VI",      name:"Mark VI",                 role:"Upgraded core suit",              era:"im2", badge:"badge-im2", movie:"Iron Man 2",                     year:2010, special:"",                 fn:"First suit powered by a non-palladium arc reactor with a triangular chest piece. Stronger repulsors and new weapons carried it through the Battle of New York." },
+  { mark:"VII",     name:"Mark VII",                role:"Rapid deployment suit",           era:"av",  badge:"badge-av",  movie:"The Avengers",                   year:2012, special:"",                 fn:"Triggered by sensor bracelets, it flies to Tony and assembles around him in mid-air. Bulkier and more heavily armed, with extra repulsor thrusters." },
+  { mark:"VIII",    name:"Mark VIII",               role:"Iron Legion · first post-NY armor", era:"im3", badge:"badge-im3", movie:"Iron Man 3",                   year:2013, special:"",                 fn:"First new armor Tony built after the Battle of New York and the start of the Iron Legion. Called in for the House Party Protocol in Iron Man 3." },
+  { mark:"IX",      name:"Mark IX",                 role:"Iron Legion · early upgrade",     era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Second post-New York armor, almost identical to the Mark VIII. Deployed remotely during the House Party Protocol." },
+  { mark:"X",       name:"Mark X",                  role:"Iron Legion · advanced-series armor", era:"im3", badge:"badge-im3", movie:"Iron Man 3",                 year:2013, special:"",                 fn:"First of Tony's advanced post-New York armors. Deployed in the House Party Protocol and later destroyed by Pepper during the Extremis fight." },
+  { mark:"XI",      name:"Mark XI",                 role:"Iron Legion · advanced-series armor", era:"im3", badge:"badge-im3", movie:"Iron Man 3",                 year:2013, special:"",                 fn:"Second of the advanced-series armors built after New York. Deployed remotely during the House Party Protocol." },
+  { mark:"XII",     name:"Mark XII",                role:"Iron Legion · stealth-type armor", era:"im3", badge:"badge-im3", movie:"Iron Man 3",                    year:2013, special:"",                 fn:"New stealth-type armor with black plating. Deployed remotely during the House Party Protocol." },
+  { mark:"XIII",    name:"Mark XIII",               role:"Iron Legion · stealth-type upgrade", era:"im3", badge:"badge-im3", movie:"Iron Man 3",                 year:2013, special:"",                 fn:"Upgraded stealth-type armor following the Mark XII. Deployed remotely during the House Party Protocol." },
+  { mark:"XIV",     name:"Mark XIV",                role:"Iron Legion · stealth-type upgrade", era:"im3", badge:"badge-im3", movie:"Iron Man 3",                 year:2013, special:"",                 fn:"Final upgrade in the early stealth line, following the Mark XIII. Deployed remotely during the House Party Protocol." },
+  { mark:"XV",      name:"Mark XV — Sneaky",        role:"Stealth armor",                   era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Nicknamed Sneaky, the first individually named Iron Man armor, with a cloaking system built in for covert work." },
+  { mark:"XVI",     name:"Mark XVI — Nightclub",    role:"Black stealth armor",             era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Nightclub is an upgraded stealth suit whose name comes from its cloaking system, like Sneaky." },
+  { mark:"XVII",    name:"Mark XVII — Heartbreaker",role:"Artillery-level RT armor",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"special-heartbreaker", fn:"Heartbreaker carries an oversized chest RT for heavy artillery blasts, trading speed and agility for firepower." },
+  { mark:"XVIII",   name:"Mark XVIII — Casanova",   role:"Stealth artillery RT armor",      era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Casanova is a hybrid of the Mark XVI and Mark XVII, pairing stealth systems with an oversized chest RT and heavier armor." },
+  { mark:"XIX",     name:"Mark XIX — Tiger",        role:"High-velocity prototype armor",   era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Tiger was built for speed as a prototype for the Mark XL Shotgun, and was the fastest armor until Shotgun arrived." },
+  { mark:"XX",      name:"Mark XX — Python",        role:"Long-distance armor",             era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Python is built for long-distance travel, named for its ability to cover great distances; deployed in the House Party Protocol." },
+  { mark:"XXI",     name:"Mark XXI — Midas",        role:"High-altitude armor",             era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Midas is optimised for extreme altitude and pressure and finished in gold; deployed in the House Party Protocol." },
+  { mark:"XXII",    name:"Mark XXII — Hot Rod",     role:"War Machine 2.0 prototype",       era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Hot Rod was designed as a prototype for James Rhodes's next War Machine armor, with red extremities and flame decals on the legs." },
+  { mark:"XXIII",   name:"Mark XXIII — Shades",     role:"Extreme-heat armor",              era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Shades is built to withstand extreme temperatures, named for its heat-resistant design; deployed in the House Party Protocol." },
+  { mark:"XXIV",    name:"Mark XXIV — Tank",        role:"Heavy combat armor",              era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Tank is built to withstand heavy damage, sacrificing speed for near-impenetrable physical protection." },
+  { mark:"XXV",     name:"Mark XXV — Striker",      role:"Heavy construction armor",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Striker, called Thumper in the game, is the brawn of the Iron Legion, built around powerful jackhammer-like hands for heavy construction." },
+  { mark:"XXVI",    name:"Mark XXVI — Gamma",       role:"Heavy construction upgrade",      era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Gamma upgrades Striker's heavy construction frame with resistance to gamma radiation; deployed in the House Party Protocol." },
+  { mark:"XXVII",   name:"Mark XXVII — Disco",      role:"Chameleon armor",                 era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Disco is a chameleon suit named for its blue and orange colouring, which resembles a disco ball." },
+  { mark:"XXVIII",  name:"Mark XXVIII — Jack",      role:"Radiation-zone armor",            era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Jack is built for radiation zones, named for its orange-and-black colour scheme." },
+  { mark:"XXIX",    name:"Mark XXIX — Fiddler",     role:"Nimble construction armor",       era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Fiddler is a nimble construction suit with a single jackhammer-like arm on its left side." },
+  { mark:"XXX",     name:"Mark XXX — Blue Steel",   role:"Silver Centurion upgrade",        era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Blue Steel is an upgrade of the Silver Centurion design, named for its blue colour scheme." },
+  { mark:"XXXI",    name:"Mark XXXI — Piston",      role:"High-velocity Centurion armor",   era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Piston is a high-velocity suit based on the Silver Centurion line; deployed in the House Party Protocol." },
+  { mark:"XXXII",   name:"Mark XXXII — Romeo",      role:"Enhanced RT armor",               era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Romeo carries an enhanced chest RT that gives the suit a heart-like look; deployed in the House Party Protocol." },
+  { mark:"XXXIII",  name:"Mark XXXIII — Silver Centurion", role:"Enhanced-energy armor",      era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Silver Centurion channels and redirects incoming energy; a visual homage to the classic comics design." },
+  { mark:"XXXIV",   name:"Mark XXXIV — Southpaw",   role:"Disaster-rescue prototype",       era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Southpaw was the first prototype of the disaster-rescue line that led to Red Snapper." },
+  { mark:"XXXV",    name:"Mark XXXV — Red Snapper", role:"Disaster-rescue armor",           era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Red Snapper is built for rescue and recovery in dangerous places, with large extendable claw arms for reaching survivors." },
+  { mark:"XXXVI",   name:"Mark XXXVI — Peacemaker", role:"Riot-control armor",              era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Peacemaker is a heavy riot-control suit built to disperse crowds and control hostile situations." },
+  { mark:"XXXVII",  name:"Mark XXXVII — Hammerhead", role:"Deep-sea armor",                 era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Hammerhead is built for the deepest ocean pressure, with high-power work lights for murky water; deployed in the House Party Protocol." },
+  { mark:"XXXVIII", name:"Mark XXXVIII — Igor",     role:"Heavy-lifting armor",             era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Igor is a massive heavy-lifting frame built for construction and heavy loads, not combat; it steadies the Norco platform during the House Party Protocol." },
+  { mark:"XXXIX",   name:"Mark XXXIX — Gemini",     role:"Suborbital armor",                era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"special-space",    fn:"Gemini, also called Starboost, is built for suborbital flight, with external repulsors that can reach escape velocity but not orbit." },
+  { mark:"XL",      name:"Mark XL — Shotgun",       role:"Hyper-velocity armor",            era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Shotgun is the fastest suit in the Iron Legion, built purely for extreme acceleration and near-hypersonic interception." },
+  { mark:"XLI",     name:"Mark XLI — Bones",        role:"Skeleton armor",                  era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Bones is a lightweight skeletal frame built for speed and agility, and the first armor to feature prehensile propulsion." },
+  { mark:"XLII",    name:"Mark XLII",               role:"Prehensile propulsion armor",     era:"im3", badge:"badge-im3", movie:"Iron Man 3",                     year:2013, special:"",                 fn:"Prototype armor whose individual pieces are summoned remotely by chips in Tony's body, and can be operated externally; powerful but prone to system failures." },
+  { mark:"XLIII",   name:"Mark XLIII",              role:"Sentry-mode combat armor",        era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"First suit built after the Clean Slate Protocol, with an unmanned sentry mode and the base frame for the Mark XLIV Hulkbuster add-on. Used at the Hydra NEXUS raid and the Battle of Sokovia." },
+  { mark:"XLIV",    name:"Mark XLIV — Hulkbuster",  role:"Hulk containment armor",          era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"special-hulkbuster", fn:"A massive modular add-on developed by Tony and Bruce Banner to contain the Hulk and minimise collateral damage. Deployed as 'Veronica' during the Battle of Sokovia." },
+  { mark:"XLV",     name:"Mark XLV",                role:"Sokovia combat armor",            era:"aou", badge:"badge-aou", movie:"Avengers: Age of Ultron",        year:2015, special:"",                 fn:"First suit to use F.R.I.D.A.Y. as its onboard interface, worn in the final confrontation with Ultron in Sokovia." },
+  { mark:"XLVI",    name:"Mark XLVI",               role:"Civil War combat armor",          era:"cw",  badge:"badge-cw",  movie:"Captain America: Civil War",     year:2016, special:"",                 fn:"Worn at the Leipzig airport battle and in the Siberia confrontation with Rogers and Barnes. Its helmet folds fully away into the back of the suit." },
+  { mark:"XLVII",   name:"Mark XLVII",              role:"Remote-controlled combat armor",  era:"sm",  badge:"badge-sm",  movie:"Spider-Man: Homecoming",         year:2017, special:"",                 fn:"A repainted Mark XLVI operated remotely by Stark during Spider-Man: Homecoming, including the rescue of Peter from the lake after the Vulture drops him." },
+  { mark:"L",       name:"Mark L — Bleeding Edge",  role:"Nanotech armor",                  era:"iw",  badge:"badge-iw",  movie:"Avengers: Infinity War",         year:2018, special:"special-nano",     fn:"Stored entirely within a compact arc reactor chest piece. Assembles from nanobots on demand and can form any weapon, shield or tool in real time, with thrusters for deep space." },
+  { mark:"XLIX",    name:"Mark XLIX — Rescue",      role:"Rescue and support armor",        era:"eg",  badge:"badge-eg",  movie:"Avengers: Endgame",              year:2019, special:"",                 fn:"Built by Tony Stark for Pepper Potts, a full-capability rescue and support suit. Debuted during the final battle against Thanos's army." },
+  { mark:"LXXXV",   name:"Mark LXXXV",              role:"Nanotech armor · Infinity Gauntlet", era:"eg", badge:"badge-eg", movie:"Avengers: Endgame",             year:2019, special:"special-nano",     fn:"Tony's final and most advanced suit, upgrading the Mark L nanotech architecture to form an Infinity Gauntlet. Used to perform the Stark Snap that reversed the Blip, at the cost of Tony's life." },
 ];
-
 const films = [
   { key:'all',                              label:'ALL' },
   { key:'Iron Man',                         label:'IRON MAN' },
@@ -1642,7 +1652,7 @@ function renderSuits() {
   const q = document.getElementById('suit-search').value.trim().toLowerCase();
   visibleSuits = suits.filter(s => {
     const filmMatch = activeFilm === 'all' || s.movie === activeFilm;
-    const textMatch = !q || s.name.toLowerCase().includes(q) || s.fn.toLowerCase().includes(q) || s.mark.toLowerCase().includes(q);
+    const textMatch = !q || s.name.toLowerCase().includes(q) || s.role.toLowerCase().includes(q) || s.fn.toLowerCase().includes(q) || s.mark.toLowerCase().includes(q);
     return filmMatch && textMatch;
   });
 
@@ -1658,6 +1668,7 @@ function renderSuits() {
       <div class="suit-body">
         <div class="suit-mark-label">MARK ${s.mark} &nbsp;·&nbsp; ${s.year}</div>
         <div class="suit-name">${hl(s.name, q)}</div>
+        <div class="suit-role">${hl(s.role, q)}</div>
         <div><span class="film-badge ${s.badge}">${s.movie}</span></div>
         <div class="suit-fn">${hl(truncate(s.fn, 85), q)}</div>
       </div>
@@ -1672,8 +1683,6 @@ function renderSuits() {
 // ================================================================
 const COLS = 5;
 let wallRows = 0, wallPlaced = [];
-
-const specialty = s => s.fn.split(' — ')[0];
 
 function layoutWall() {
   const occ = [];                                   // occ[rowFromTop][col]
@@ -1712,7 +1721,7 @@ function renderWall() {
       <div class="holo">
         <div class="holo-mark"><span class="mk-l">MARK</span><span class="mk-s">MK</span> ${s.mark}</div>
         <div class="holo-name">${nick || s.movie}</div>
-        <div class="holo-spec">${specialty(s)}</div>
+        <div class="holo-spec">${s.role}</div>
       </div>
       ${still(s, 'bay', ((c + (n - 1) / 2) - 2) * 0.07)}
     </div>`;
@@ -1817,15 +1826,50 @@ const FEATURES = {
   LXXXV:  [['core', 'NANOTECH'], ['palm', 'HOLDS ALL SIX STONES']],
 };
 
-// One line from the films per Mark, verbatim as transcribed on Wikiquote, spoken in or about that suit.
-// A Mark without a line that can be checked gets none (no invented quotes).
+// One line from the films per Mark, verbatim from Wikiquote or the film transcripts, spoken in or about that suit.
+// No invented quotes: every line can be checked against the film.
 const QUOTES = {
   I:     ['TONY STARK WAS ABLE TO BUILD THIS IN A CAVE! WITH A BOX OF SCRAPS!', 'Obadiah Stane, Iron Man (2008)'],
   II:    ['You don’t know better. I didn’t give it to him. He took it.', 'Tony Stark, Iron Man 2 (2010), after Rhodey flies off in the Mark II'],
   III:   ['How’d you solve the icing problem?', 'Iron Man, Iron Man (2008)'],
   IV:    ['I am Iron Man. The suit and I are one.', 'Tony Stark, Iron Man 2 (2010)'],
+  V:     ['Give me the case! Please! Come on!', 'Tony Stark, Iron Man 2 (2010), during the Monaco attack'],
   VI:    ['Tastes like coconut... ...and metal. OH, WOW! YEAH!', 'Tony Stark, Iron Man 2 (2010), fitting the new arc reactor'],
   VII:   ['Deploy! Deploy!', 'Tony Stark, The Avengers (2012)'],
+  VIII:  ['Nothing’s been the same since New York.', 'Tony Stark, Iron Man 3 (2013)'],
+  IX:    ['A famous man once said, “We create our own demons.”', 'Tony Stark, Iron Man 3 (2013)'],
+  X:     ['You start with something pure. Something exciting. Then come the mistakes, the compromises.', 'Tony Stark, Iron Man 3 (2013)'],
+  XI:    ['Failure is the fog through which we glimpse triumph.', 'Aldrich Killian, Iron Man 3 (2013)'],
+  XII:   ['That’s actually a good idea. Maybe I’ll build one.', 'Tony Stark, Iron Man 3 (2013), after Harley suggests a stealth mode'],
+  XIII:  ['You want a stealth mode?', 'Tony Stark, Iron Man 3 (2013), talking with Harley'],
+  XIV:   ['No more false faces.', 'Aldrich Killian, Iron Man 3 (2013)'],
+  XV:    ['You’re wearing this in the house now? What is that, like Mark 15?', 'Pepper Potts, Iron Man 3 (2013), on seeing the Mark XV'],
+  XVI:   ['You know who I am. You don’t know where I am. And you’ll never see me coming.', 'Trevor Slattery, Iron Man 3 (2013), as the Mandarin'],
+  XVII:  ['JARVIS, target Extremis heat signatures. Disable with extreme prejudice.', 'Tony Stark, Iron Man 3 (2013), ordering the House Party Protocol'],
+  XVIII: ['That’s the thing about smart guys, we always cover our ass.', 'Tony Stark, Iron Man 3 (2013)'],
+  XIX:   ['I’m the best.', 'Tony Stark, Iron Man 3 (2013)'],
+  XX:    ['I prepared a flight plan. This was the location.', 'JARVIS, Iron Man 3 (2013), after the cross-country flight from Malibu'],
+  XXI:   ['18,000 feet. 10,000 feet. 6,000 feet.', 'JARVIS, Iron Man 3 (2013), during the Air Force One rescue'],
+  XXII:  ['It’s Iron Patriot now.', 'Tony Stark, Iron Man 3 (2013), correcting Harley about War Machine'],
+  XXIII: ['I’m a piping hot mess. It’s been going on for a while, I haven’t said anything.', 'Tony Stark, Iron Man 3 (2013)'],
+  XXIV:  ['What are you waiting for? It’s Christmas. Take them to church.', 'Tony Stark, Iron Man 3 (2013), to the Iron Legion'],
+  XXV:   ['I know what I’m doing, I make this stuff.', 'Tony Stark, Iron Man 3 (2013)'],
+  XXVI:  ['The early bird gets the worm, but the second mouse gets the cheese.', 'Aldrich Killian, Iron Man 3 (2013)'],
+  XXVII: ['It’s just a role. “The Mandarin,” see, it’s not real.', 'Trevor Slattery, Iron Man 3 (2013)'],
+  XXVIII:['The heat from the blast was in excess of 3000 degrees Celsius.', 'JARVIS, Iron Man 3 (2013), analysing the Extremis explosions'],
+  XXIX:  ['Why don’t you just build something?', 'Harley Keener, Iron Man 3 (2013)'],
+  XXX:   ['Nice haircut, suits you.', 'Tony Stark, Iron Man 3 (2013)'],
+  XXXI:  ['Open eject. That’s brisk!', 'Tony Stark, Iron Man 3 (2013), ejecting from the Mark XLII'],
+  XXXII: ['Normally, I’d go for that sort of thing, but now I’m in a committed relationship. It’s...with her.', 'Tony Stark, Iron Man 3 (2013)'],
+  XXXIII:['Oh, I’m sorry, they’re only coded to me.', 'Tony Stark, Iron Man 3 (2013), when Rhodey asks for a suit'],
+  XXXIV: ['I think they all made it.', 'Tony Stark, Iron Man 3 (2013), after the Air Force One rescue'],
+  XXXV:  ['Heartbreaker, help Red Snapper out, will you?', 'Tony Stark, Iron Man 3 (2013), during the House Party Protocol'],
+  XXXVI: ['Nice work, guys! Excellent. Good team effort all around. Go us.', 'Tony Stark, Iron Man 3 (2013), after the Air Force One rescue'],
+  XXXVII:['Viking funeral. Public execution.', 'Tony Stark, Iron Man 3 (2013), on the Roxxon Norco oil tanker'],
+  XXXVIII:['Jarvis, get Igor to steady this thing.', 'Tony Stark, Iron Man 3 (2013), during the House Party Protocol'],
+  XXXIX: ['Good evening, Colonel. Can I give you a lift?', 'JARVIS, Iron Man 3 (2013), through a suit'],
+  XL:    ['Incoming!', 'Tony Stark, Iron Man 3 (2013), as the House Party Protocol armors arrive'],
+  XLI:   ['I got a ton of new tech, I got a prehensile, I got a... I got a new bomb disposal. Catches explosions mid-air.', 'Tony Stark, Iron Man 3 (2013), on his new armor tech'],
   XLII:  ['You can take away my house, all my tricks and toys. One thing you can’t take away...I am Iron Man.', 'Tony Stark, Iron Man 3 (2013)'],
   XLIII: ['Guys, stop. We gotta talk this through… It was a good talk.', 'Iron Man, Avengers: Age of Ultron (2015)'],
   XLIV:  ['Go to sleep. Go to sleep. Go to sleep.', 'Tony Stark, Avengers: Age of Ultron (2015)'],
@@ -1833,6 +1877,7 @@ const QUOTES = {
   XLVI:  ['Alright. I’ve run out of patience. Underoos!', 'Iron Man, Captain America: Civil War (2016)'],
   XLVII: ['If you’re nothing without this suit, then you shouldn’t have it, okay?', 'Tony Stark, Spider-Man: Homecoming (2017)'],
   L:     ['I’m sorry, Earth is closed today!', 'Tony Stark, Avengers: Infinity War (2018)'],
+  XLIX:  ['Hang on. I got you, kid.', 'Pepper Potts, Avengers: Endgame (2019), as Rescue'],
   LXXXV: ['And I... am... Iron Man.', 'Iron Man, Avengers: Endgame (2019)'],
 };
 
@@ -1989,6 +2034,7 @@ function showModal() {
   }
   document.getElementById('modal-credit').innerHTML = creditOf(L);
   document.getElementById('modal-name').textContent = s.name;
+  document.getElementById('modal-role').textContent = s.role;
   document.getElementById('modal-meta').textContent = `MARK ${s.mark}  ·  ${s.movie.toUpperCase()}  ·  ${s.year}`;
   document.getElementById('modal-badge-wrap').innerHTML = `<span class="film-badge ${s.badge}">${s.movie}</span>`;
   document.getElementById('modal-fn').textContent = s.fn;
