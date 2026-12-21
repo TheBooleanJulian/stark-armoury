@@ -185,7 +185,7 @@
       "base": "maps/red snapper.png"
     },
     "armsDown": {
-      "deg": 46,
+      "deg": 30,
       "x": 0.32,
       "y": 1.62,
       "back": 35
@@ -252,7 +252,7 @@
       "normal": "IronMan_Movie_Norm.png"
     },
     "armsDown": {
-      "deg": 48,
+      "deg": 22,
       "x": 0.2,
       "y": 1.55,
       "zMin": -0.12
@@ -330,7 +330,7 @@
       "base": "maps/Thumper.png"
     },
     "armsDown": {
-      "deg": 32,
+      "deg": 22,
       "x": 0.22,
       "y": 1.65
     },
